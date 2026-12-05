@@ -282,7 +282,7 @@ function render(){
   const w=W(),h=H(),k=view.k;
   gMap.setAttribute('transform',`translate(${w/2} ${h/2}) scale(${k}) translate(${-view.x} ${-view.y})`);
   // 라벨: 화면 좌표로 계산, 배율에 따라 단계적으로
-  const showAll=k>=TR_K*ZSTEP*ZSTEP*.999,showTr=k>=TR_K;
+  const showAll=k>=TR_K*ZSTEP*.999,showTr=k>=TR_K; // 환승역 이름이 보이는 배율에서 "+" 한 번 더 → 모든 역 이름
   let L='';
   for(const c of clusters){
     if(!visibleC(c))continue;
