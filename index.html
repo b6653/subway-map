@@ -31,6 +31,7 @@ button,input{font:inherit}
 .head p{margin:6px 0 0;color:var(--mute);max-width:64ch}
 .kpi{display:flex;gap:22px}
 .kpi div{text-align:right}.kpi b{display:block;font-size:28px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}.kpi span{font-size:13px;color:var(--mute)}
+@media(max-width:600px){.head h1{font-size:22px}.head p,.kpi{display:none}.head{padding-top:14px!important}}
 </style>
 <header class="band head" style="padding-bottom:10px">
   <div class="wrap">
@@ -62,7 +63,10 @@ button,input{font:inherit}
 .mapbox.drag{cursor:grabbing}
 .mapbox>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .legend2 svg{flex:none}
-@media(max-width:600px){.mapbox{height:56vh;min-height:380px}}
+@media(max-width:600px){
+  /* 휴대폰: 지도 아래 끝(축척·범례)이 브라우저 도구 막대에 가리지 않도록, 실제 보이는 높이(svh)에 맞춤 */
+  .mapbox{height:calc(100vh - 150px);height:calc(100svh - 150px);min-height:340px}
+}
 .ctrls{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
 .cbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .cbtn.w{width:auto;padding:0 12px;font-size:14px}
