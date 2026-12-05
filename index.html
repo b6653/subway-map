@@ -61,10 +61,13 @@ button,input{font:inherit}
 .mapbox{position:relative;height:max(480px,72vh);border-radius:16px;overflow:hidden;background:var(--paper);border:1px solid var(--line);touch-action:none;cursor:grab}
 .mapbox.drag{cursor:grabbing}
 .mapbox svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-@media(max-width:600px){.mapbox{height:64vh;min-height:420px}}
+@media(max-width:600px){.mapbox{height:56vh;min-height:380px}}
 .ctrls{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
 .cbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .cbtn.w{width:auto;padding:0 12px;font-size:14px}
+.cbtn.me{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.toast{position:absolute;left:12px;right:68px;bottom:40px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none}
+.toast b{color:#E8336D}
 .scale{position:absolute;left:14px;bottom:12px;font-size:12px;color:var(--mute);pointer-events:none}
 .scale div{height:6px;border:2px solid var(--ink);border-top:0;margin-bottom:2px}
 .north{position:absolute;left:14px;top:12px;font-size:13px;font-weight:700;color:var(--mute);pointer-events:none}
@@ -114,12 +117,14 @@ button,input{font:inherit}
       <svg id="svg"><g id="gMap"></g><g id="gLbl"></g></svg>
       <div class="north">N ↑</div>
       <div class="ctrls">
+        <button class="cbtn w me" id="vMe">내 위치</button>
         <button class="cbtn" id="zin" aria-label="확대">+</button>
         <button class="cbtn" id="zout" aria-label="축소">−</button>
         <button class="cbtn w" id="vCity">도심</button>
         <button class="cbtn w" id="vAll">전체</button>
       </div>
       <div class="scale" id="scale"><div></div><span></span></div>
+      <div class="toast" id="toast" role="status" hidden></div>
     </div>
     <aside class="side">
       <div class="card search">
@@ -366,7 +371,8 @@ $('chips').addEventListener('click',e=>{
 // ── 내 위치와 가장 가까운 역 ──
 let tapMode=false;
 function setTap(v){tapMode=v;$('mTap').setAttribute('aria-pressed',v);box.classList.toggle('tap',v);if(v)msg('지도에서 내 위치를 한 번 누르세요.')}
-const msg=t=>{$('mMsg').textContent=t};
+let toastT=0;
+const msg=(t,html)=>{$('mMsg').textContent=t;const el=$('toast');if(html)el.innerHTML=html;else el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,7000)};
 function hav(la1,lo1,la2,lo2){const r=Math.PI/180,a=Math.sin((la2-la1)*r/2)**2+Math.cos(la1*r)*Math.cos(la2*r)*Math.sin((lo2-lo1)*r/2)**2;return 2*6371000*Math.asin(Math.sqrt(a))}
 const dist=m=>m<1000?`${Math.round(m/10)*10}m`:`${(m/1000).toFixed(m<10000?1:0)}km`;
 function setMe(lat,lon,acc,label,fit=true){
@@ -380,21 +386,24 @@ function setMe(lat,lon,acc,label,fit=true){
   $('gMe').innerHTML=g;
   me={x,y,name:'내 위치'};
   $('mList').innerHTML=ranked.map((r,i)=>`<button data-go="${r.c.i}"><span class="rk">${i+1}</span><span><span class="nm">${esc(r.c.name)}</span> ${r.c.lines.map(l=>`<span class="badge" style="background:${COLOR[l]||'#888'}">${esc(lname(l))}</span>`).join(' ')}</span><span class="d">${dist(r.d)}<small>${r.d<3000&&!(acc>1000)?`걸어서 약 ${Math.max(1,Math.round(r.d*1.3/80))}분`:'직선거리'}</small></span></button>`).join('');
-  msg(`${label} 기준 (위도 ${lat.toFixed(5)}, 경도 ${lon.toFixed(5)}${acc?`, 오차 약 ${dist(acc)}`:''})${acc>1000?' · 오차가 커서 순위가 실제와 다를 수 있습니다.':''}${ranked[0].d>5000?' · 가장 가까운 역도 5km 넘게 떨어져 있습니다.':''}`);
+  const top=ranked[0];
+  msg(`${label} 기준 (위도 ${lat.toFixed(5)}, 경도 ${lon.toFixed(5)}${acc?`, 오차 약 ${dist(acc)}`:''})${acc>1000?' · 오차가 커서 순위가 실제와 다를 수 있습니다.':''}${ranked[0].d>5000?' · 가장 가까운 역도 5km 넘게 떨어져 있습니다.':''}`,`가장 가까운 역: <b>${esc(top.c.name)}</b> ${dist(top.d)}${acc>1000?' (위치 오차가 큼)':''}`);
   select(near,false,true);
   if(fit){const pad=Math.max(ranked[0].d*1.4,acc&&acc<4000?acc:0,1500);view.x=(x+near.x)/2;view.y=(y+near.y)/2;view.k=Math.min(W(),H())/(2*pad+200);schedule()}
 }
 $('mList').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)select(clusters[+b.dataset.go])});
-$('mGps').addEventListener('click',()=>{
+function findMe(){
   if(!navigator.geolocation){msg('이 브라우저는 위치 기능을 지원하지 않습니다. 아래 다른 방법을 쓰세요.');return}
   msg('기기 위치를 요청하는 중…');
   try{
     navigator.geolocation.getCurrentPosition(
       p=>setMe(p.coords.latitude,p.coords.longitude,Math.round(p.coords.accuracy),'기기 위치'),
       ()=>msg('이 화면에서는 기기 위치(GPS)를 받을 수 없습니다. 보안상 막혀 있는 환경입니다. "지도에서 찍기"나 좌표 입력을 이용하세요. 휴대폰 지도 앱에서 내 위치 좌표를 복사해 붙여 넣으면 됩니다.'),
-      {enableHighAccuracy:true,timeout:8000,maximumAge:60000});
+      {enableHighAccuracy:true,timeout:10000,maximumAge:30000});
   }catch(err){msg('이 화면에서는 기기 위치를 쓸 수 없습니다. 다른 방법을 이용하세요.')}
-});
+}
+$('mGps').addEventListener('click',findMe);
+$('vMe').addEventListener('click',findMe);
 $('mTap').addEventListener('click',()=>setTap(!tapMode));
 $('mForm').addEventListener('submit',e=>{
   e.preventDefault();
