@@ -60,7 +60,8 @@ button,input{font:inherit}
 @media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
 .mapbox{position:relative;height:max(480px,72vh);border-radius:16px;overflow:hidden;background:var(--paper);border:1px solid var(--line);touch-action:none;cursor:grab}
 .mapbox.drag{cursor:grabbing}
-.mapbox svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mapbox>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.legend2 svg{flex:none}
 @media(max-width:600px){.mapbox{height:56vh;min-height:380px}}
 .ctrls{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
 .cbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
@@ -80,6 +81,8 @@ button,input{font:inherit}
 #fStat i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#16a34a;margin-right:6px;vertical-align:1px}
 .scale{position:absolute;left:14px;bottom:12px;font-size:12px;color:var(--mute);pointer-events:none}
 .scale div{height:6px;border:2px solid var(--ink);border-top:0;margin-bottom:2px}
+.legend2{position:absolute;right:12px;bottom:12px;display:flex;gap:10px;font-size:12px;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 8px;pointer-events:none}
+.legend2 span{display:flex;align-items:center;gap:4px}
 .north{position:absolute;left:14px;top:12px;font-size:13px;font-weight:700;color:var(--mute);pointer-events:none}
 .lbl{font-size:12px;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:3.5px;stroke-linejoin:round;pointer-events:none}
 .lbl.t{font-weight:700;font-size:13px}
@@ -134,6 +137,7 @@ button,input{font:inherit}
         <button class="cbtn w" id="vCity">도심</button>
         <button class="cbtn w" id="vAll">전체</button>
       </div>
+      <div class="legend2" aria-hidden="true"><span><svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="#2b3038"/><circle cx="8" cy="8" r="5" fill="#fff"/><circle cx="8" cy="8" r="3" fill="#2b3038"/></svg>환승역</span><span><svg width="16" height="16"><circle cx="8" cy="8" r="5.5" fill="#fff" stroke="#EF7C1C" stroke-width="3"/></svg>일반역</span></div>
       <div class="scale" id="scale"><div></div><span></span></div>
       <div class="toast" id="toast" role="status" hidden></div>
       <div class="fbar" id="fbar" hidden>
@@ -223,6 +227,7 @@ $('chips').innerHTML=`<button class="chip" id="allOn" aria-pressed="true">전체
 
 // ── 지도 그리기 (한 번만; 이후엔 transform만 바꿈) ──
 const gMap=$('gMap'),gLbl=$('gLbl'),svg=$('svg'),box=$('mapbox');
+const TRC='#2b3038'; // 환승역 색
 const dot=(x,y,w,col)=>`<path d="M${x.toFixed(1)} ${y.toFixed(1)}h0" stroke="${col}" stroke-width="${w}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
 function buildMap(){
   let grid='<g stroke="var(--grid)" stroke-width="1" vector-effect="non-scaling-stroke">';
@@ -237,7 +242,7 @@ function buildMap(){
     nodes.filter(n=>n.line===l&&!n.c.tr).forEach(n=>{s+=dot(n.x,n.y,7,col)+dot(n.x,n.y,3.5,'#fff')});
     s+='</g>';
   });
-  s+='<g id="gTr">'+clusters.filter(c=>c.tr).map(c=>`<g data-c="${c.i}">${dot(c.x,c.y,11,'var(--ink)')}${dot(c.x,c.y,7,'#fff')}</g>`).join('')+'</g>';
+  s+='<g id="gTr">'+clusters.filter(c=>c.tr).map(c=>`<g data-c="${c.i}">${dot(c.x,c.y,15,TRC)}${dot(c.x,c.y,11,'#fff')}${dot(c.x,c.y,7,TRC)}</g>`).join('')+'</g>';
   s+='<g id="gMe"></g><g id="gSel"></g>';
   gMap.innerHTML=s;
 }
@@ -245,6 +250,7 @@ buildMap();
 
 // ── 보기 상태: 중심(미터)과 배율(px/m) ──
 const view={x:0,y:-1500,k:.045};
+const ZSTEP=1.5,TR_K=.03; // 확대 버튼 한 단계 배율, 환승역 이름이 나오는 배율
 const W=()=>box.clientWidth,H=()=>box.clientHeight;
 let sel=null,raf=0,me=null,selBlink=false;
 function visibleC(c){return c.lines.some(l=>on.has(l))}
@@ -253,7 +259,7 @@ function render(){
   const w=W(),h=H(),k=view.k;
   gMap.setAttribute('transform',`translate(${w/2} ${h/2}) scale(${k}) translate(${-view.x} ${-view.y})`);
   // 라벨: 화면 좌표로 계산, 배율에 따라 단계적으로
-  const showAll=k>=.085,showTr=k>=.03;
+  const showAll=k>=TR_K*ZSTEP*ZSTEP*.999,showTr=k>=TR_K;
   let L='';
   for(const c of clusters){
     if(!visibleC(c))continue;
@@ -320,8 +326,8 @@ box.addEventListener('keydown',e=>{
   if(e.key==='+'||e.key==='=')zoomAt(1.4,W()/2,H()/2);
   if(e.key==='-')zoomAt(1/1.4,W()/2,H()/2);
 });
-$('zin').addEventListener('click',()=>zoomAt(1.5,W()/2,H()/2));
-$('zout').addEventListener('click',()=>zoomAt(1/1.5,W()/2,H()/2));
+$('zin').addEventListener('click',()=>zoomAt(ZSTEP,W()/2,H()/2));
+$('zout').addEventListener('click',()=>zoomAt(1/ZSTEP,W()/2,H()/2));
 const city=()=>{view.x=0;view.y=-1500;view.k=Math.min(W(),H()*1.3)/22000;schedule()};
 $('vCity').addEventListener('click',city);
 $('vAll').addEventListener('click',()=>fitTo(clusters.filter(visibleC)));
