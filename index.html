@@ -77,7 +77,7 @@ button,input{font:inherit}
 #fStat b{color:#E8336D}
 #fStat.err{color:#c2410c}
 @keyframes livepulse{0%,100%{opacity:1}50%{opacity:.3}}
-#fStat i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#16a34a;margin-right:6px;vertical-align:1px;animation:livepulse 1.6s ease-in-out infinite}
+#fStat i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#16a34a;margin-right:6px;vertical-align:1px}
 .scale{position:absolute;left:14px;bottom:12px;font-size:12px;color:var(--mute);pointer-events:none}
 .scale div{height:6px;border:2px solid var(--ink);border-top:0;margin-bottom:2px}
 .north{position:absolute;left:14px;top:12px;font-size:13px;font-weight:700;color:var(--mute);pointer-events:none}
@@ -452,7 +452,7 @@ $('mGps').addEventListener('click',findMe);
 $('vMe').addEventListener('click',findMe);
 
 // ── 따라가기 모드 ──
-const follow={on:false,watch:null,timer:null,tick:null,last:0,first:true,top:null,err:null,fails:0,low:false,acc:null};
+const follow={on:false,watch:null,timer:null,tick:null,last:0,first:true,top:null,err:null,fails:0,low:false,acc:null,count:0,nextAt:0};
 const fInt=$('fInt');
 try{const v=localStorage.getItem('followInterval');if(v!==null&&[...fInt.options].some(o=>o.value===v))fInt.value=v}catch(e){}
 function clearFollowSources(){
@@ -471,14 +471,14 @@ function runFollow(){
     if(n===0){
       follow.watch=navigator.geolocation.watchPosition(onFix,onFixErr,{enableHighAccuracy:hi,maximumAge:hi?0:15000,timeout:hi?25000:15000});
     }else{
-      const once=()=>navigator.geolocation.getCurrentPosition(onFix,onFixErr,{enableHighAccuracy:hi,maximumAge:hi?0:15000,timeout:Math.max(Math.min(n*1000,20000),10000)});
+      const once=()=>{follow.nextAt=Date.now()+n*1000;navigator.geolocation.getCurrentPosition(onFix,onFixErr,{enableHighAccuracy:hi,maximumAge:hi?0:15000,timeout:Math.max(Math.min(n*1000,20000),10000)})};
       once();follow.timer=setInterval(once,n*1000);
     }
   }catch(e){stopFollow();msg(geoErr())}
 }
 function startFollow(){
   if(!navigator.geolocation){msg('이 브라우저는 위치 기능을 지원하지 않습니다.');return}
-  follow.on=true;follow.first=true;follow.last=0;follow.err=null;follow.fails=0;follow.low=false;
+  follow.on=true;follow.first=true;follow.last=0;follow.err=null;follow.fails=0;follow.low=false;follow.count=0;follow.nextAt=0;
   $('toast').hidden=true;
   $('vFollow').setAttribute('aria-pressed','true');$('fbar').hidden=false;
   if(tapMode)setTap(false);
@@ -491,6 +491,9 @@ function stopFollow(){
 }
 function onFix(p){
   if(!follow.on)return;
+  const n=+fInt.value;
+  if(n>0&&follow.last&&Date.now()-follow.last<n*1000-1500)return; // 주기보다 일찍 온 위치는 무시
+  follow.count++;
   follow.last=Date.now();follow.err=null;follow.fails=0;follow.acc=Math.round(p.coords.accuracy);
   setMe(p.coords.latitude,p.coords.longitude,Math.round(p.coords.accuracy),'따라가기',follow.first?'fit':'follow');
   follow.first=false;updStat();
@@ -506,10 +509,11 @@ function updStat(){
   const el=$('fStat');
   const why=e=>!e?'':e.code===3?'응답 시간 초과':e.code===2?'기기가 위치를 확인 못 함':'오류';
   if(!follow.last){el.className=follow.err?'err':'';el.textContent=follow.err?`위치를 아직 못 찾았습니다 (${why(follow.err)}). ${follow.low?'저정밀 위치로 다시 시도 중…':'계속 시도 중…'}`:'위치 찾는 중… (실내에서는 10~20초 걸릴 수 있습니다)';return}
-  const ago=Math.round((Date.now()-follow.last)/1000);
-  const t=follow.top;
+  const t=follow.top,n=+fInt.value,d=new Date(follow.last);
+  const hms=[d.getHours(),d.getMinutes(),d.getSeconds()].map(v=>String(v).padStart(2,'0')).join(':');
+  const left=Math.max(0,Math.ceil((follow.nextAt-Date.now())/1000));
   el.className=follow.err?'err':'';
-  el.innerHTML=`<i></i>${t?`<b>${esc(t.c.name)}</b> ${dist(t.d)} · `:''}${ago<2?'방금':ago+'초 전'} 갱신${follow.acc?` · 오차 ${dist(follow.acc)}`:''}${follow.low?' · 저정밀':''}${follow.err?` · 최근 시도 실패(${why(follow.err)})`:''}`;
+  el.innerHTML=`<i></i>${t?`<b>${esc(t.c.name)}</b> ${dist(t.d)}`:''}<br>${hms} 갱신 (${follow.count}회)${n>0?` · 다음 갱신 ${left}초 후`:' · 움직이면 갱신'}${follow.acc?` · 오차 ${dist(follow.acc)}`:''}${follow.low?' · 저정밀':''}${follow.err?` · 최근 시도 실패(${why(follow.err)})`:''}`;
 }
 $('vFollow').addEventListener('click',()=>follow.on?stopFollow():startFollow());
 fInt.addEventListener('change',()=>{try{localStorage.setItem('followInterval',fInt.value)}catch(e){}if(follow.on)runFollow()});
