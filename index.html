@@ -12,7 +12,7 @@
    PICTURE: 화면을 채우는 확대·이동 가능한 실좌표 노선도
    COLOUR and TYPE: 종이색 바탕, 먹색 글자, 각 노선 공식 색. Noto Sans KR
    LAYOUT: 제목 띠 → 노선 선택 → 지도(+역 정보 패널) → 출처 */
-:root{--water:light-dark(#cde3f4,#1b3447);--waterInk:light-dark(#3f7fb3,#7fb2dc);color-scheme:light dark;--bg:light-dark(#f7f6f2,#141518);--ink:light-dark(#16181b,#ecebe7);--mute:light-dark(#646a72,#9da3ab);--paper:light-dark(#fbfaf6,#1b1d21);--grid:light-dark(#e6e3da,#2a2d33);--line:light-dark(#dcd9d0,#32353b);--panel:light-dark(#ffffff,#212328);--acc:#1f4fd1}
+:root{--water:light-dark(#cde3f4,#1b3447);color-scheme:light dark;--bg:light-dark(#f7f6f2,#141518);--ink:light-dark(#16181b,#ecebe7);--mute:light-dark(#646a72,#9da3ab);--paper:light-dark(#fbfaf6,#1b1d21);--grid:light-dark(#e6e3da,#2a2d33);--line:light-dark(#dcd9d0,#32353b);--panel:light-dark(#ffffff,#212328);--acc:#1f4fd1}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
@@ -103,7 +103,6 @@ button,input{font:inherit}
 .lbl{font-size:12px;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:3.5px;stroke-linejoin:round;pointer-events:none}
 .lbl.t{font-weight:700;font-size:13px}
 .lbl.s{font-weight:900;font-size:16px}
-.rlbl{font-size:15px;font-weight:700;font-style:italic;letter-spacing:.3em;fill:var(--waterInk);pointer-events:none}
 /* 현위치에서 찾은 가장 가까운 역: 깜박임 + 퍼지는 고리 */
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.12}}
 @keyframes halo{from{stroke-width:14px;opacity:.75}to{stroke-width:56px;opacity:0}}
@@ -312,8 +311,6 @@ function styleOverlaps(k){
 
 // ── 보기 상태: 중심(미터)과 배율(px/m) ──
 const view={x:0,y:-1500,k:.045};
-// 한강 이름 표시 위치: 중심선 위에서 경도가 가장 가까운 점
-const RLBL=[126.865,126.99,127.115].map(t=>{let b=null,bd=1e9;for(const seg of RIVER)for(const[lo,la]of seg){const d=Math.abs(lo-t);if(d<bd){bd=d;b=[lo,la]}}return P([0,0,b[1],b[0]])});
 const ZSTEP=1.5,TR_K=.03; // 확대 버튼 한 단계 배율, 환승역 이름이 나오는 배율
 const W=()=>box.clientWidth,H=()=>box.clientHeight;
 let sel=null,raf=0,me=null,selBlink=false;
@@ -335,7 +332,6 @@ function render(){
     L+=`<text class="lbl${c.tr?' t':''}${isSel?' s':''}${isSel&&selBlink?' blink':''}" x="${(sx+(c.tr?9:7)).toFixed(1)}" y="${(sy+4).toFixed(1)}">${esc(c.name)}</text>`;
   }
   if(me){const sx=w/2+(me.x-view.x)*k,sy=h/2+(me.y-view.y)*k;L+=`<text class="lbl s" style="fill:var(--acc)" x="${(sx-12).toFixed(1)}" y="${(sy+24).toFixed(1)}" text-anchor="end">내 위치</text>`}
-  if(k>=.006)for(const[rx,ry]of RLBL){const sx=w/2+(rx-view.x)*k,sy=h/2+(ry-view.y)*k;if(sx>-40&&sx<w+40&&sy>-20&&sy<h+20)L=`<text class="rlbl" x="${sx.toFixed(1)}" y="${(sy+5).toFixed(1)}" text-anchor="middle">한강</text>`+L}
   gLbl.innerHTML=L;
   // 축척 막대
   const target=(w<600?110:150)/k,mag=10**Math.floor(Math.log10(target)),nice=[1,2,5,10].map(m=>m*mag).filter(v=>v<=target).pop()||mag;
