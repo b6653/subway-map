@@ -68,6 +68,16 @@ button,input{font:inherit}
 .cbtn.me{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
 .toast{position:absolute;left:12px;right:68px;bottom:40px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none}
 .toast b{color:#E8336D}
+.cbtn.fol[aria-pressed=true]{background:#E8336D;border-color:#E8336D;color:#fff;font-weight:700}
+.fbar{position:absolute;left:12px;top:38px;width:min(250px,calc(100% - 132px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.15);font-size:13px;cursor:default}
+.fbar label{display:block;color:var(--mute);margin-bottom:4px}
+.fbar select{width:100%;min-height:44px;font-size:16px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:0 8px}
+.fbar select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#fStat{margin-top:6px;font-variant-numeric:tabular-nums;line-height:1.35}
+#fStat b{color:#E8336D}
+#fStat.err{color:#c2410c}
+@keyframes livepulse{0%,100%{opacity:1}50%{opacity:.3}}
+#fStat i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#16a34a;margin-right:6px;vertical-align:1px;animation:livepulse 1.6s ease-in-out infinite}
 .scale{position:absolute;left:14px;bottom:12px;font-size:12px;color:var(--mute);pointer-events:none}
 .scale div{height:6px;border:2px solid var(--ink);border-top:0;margin-bottom:2px}
 .north{position:absolute;left:14px;top:12px;font-size:13px;font-weight:700;color:var(--mute);pointer-events:none}
@@ -118,6 +128,7 @@ button,input{font:inherit}
       <div class="north">N ↑</div>
       <div class="ctrls">
         <button class="cbtn w me" id="vMe">내 위치</button>
+        <button class="cbtn w fol" id="vFollow" aria-pressed="false">따라가기</button>
         <button class="cbtn" id="zin" aria-label="확대">+</button>
         <button class="cbtn" id="zout" aria-label="축소">−</button>
         <button class="cbtn w" id="vCity">도심</button>
@@ -125,6 +136,17 @@ button,input{font:inherit}
       </div>
       <div class="scale" id="scale"><div></div><span></span></div>
       <div class="toast" id="toast" role="status" hidden></div>
+      <div class="fbar" id="fbar" hidden>
+        <label for="fInt">갱신 주기</label>
+        <select id="fInt">
+          <option value="0">움직일 때마다</option>
+          <option value="5">5초</option>
+          <option value="10">10초</option>
+          <option value="30">30초</option>
+          <option value="60">1분</option>
+        </select>
+        <div id="fStat" aria-live="polite">위치 찾는 중…</div>
+      </div>
     </div>
     <aside class="side">
       <div class="card search">
@@ -264,7 +286,7 @@ function fitTo(items,pad=50){
 // ── 이동·확대 (마우스, 터치, 휠, 키보드) ──
 const ptrs=new Map();let drag=null,moved=false,pinch=null;
 box.addEventListener('pointerdown',e=>{
-  if(e.target.closest('.ctrls'))return;
+  if(e.target.closest('.ctrls,.fbar'))return;
   box.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;
   if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};
   if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:view.k};drag=null}
@@ -308,7 +330,7 @@ function pickAt(sx,sy){
   const w=W(),h=H();
   if(tapMode){ // 지도에서 찍은 곳을 내 위치로
     const x=view.x+(sx-w/2)/view.k,y=view.y+(sy-h/2)/view.k;
-    setMe(LAT0-y/KY,LON0+x/KX,null,'지도에서 찍은 위치',false);setTap(false);return;
+    setMe(LAT0-y/KY,LON0+x/KX,null,'지도에서 찍은 위치','none');setTap(false);return;
   }
   let best=null,bd=18;
   for(const c of clusters){if(!visibleC(c))continue;const d=Math.hypot(w/2+(c.x-view.x)*view.k-sx,h/2+(c.y-view.y)*view.k-sy);if(d<bd){bd=d;best=c}}
@@ -375,7 +397,8 @@ let toastT=0;
 const msg=(t,html)=>{$('mMsg').textContent=t;const el=$('toast');if(html)el.innerHTML=html;else el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,7000)};
 function hav(la1,lo1,la2,lo2){const r=Math.PI/180,a=Math.sin((la2-la1)*r/2)**2+Math.cos(la1*r)*Math.cos(la2*r)*Math.sin((lo2-lo1)*r/2)**2;return 2*6371000*Math.asin(Math.sqrt(a))}
 const dist=m=>m<1000?`${Math.round(m/10)*10}m`:`${(m/1000).toFixed(m<10000?1:0)}km`;
-function setMe(lat,lon,acc,label,fit=true){
+let lastNear=null;
+function setMe(lat,lon,acc,label,mode='fit'){
   if(!isFinite(lat)||!isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){msg('좌표를 읽을 수 없습니다. "37.8546, 126.7875"처럼 입력해 주세요.');return}
   const ranked=clusters.map(c=>({c,d:Math.min(...c.ns.map(n=>hav(lat,lon,n.lat,n.lon)))})).sort((a,b)=>a.d-b.d).slice(0,3);
   const[x,y]=P([0,0,lat,lon]),near=ranked[0].c;
@@ -386,24 +409,112 @@ function setMe(lat,lon,acc,label,fit=true){
   $('gMe').innerHTML=g;
   me={x,y,name:'내 위치'};
   $('mList').innerHTML=ranked.map((r,i)=>`<button data-go="${r.c.i}"><span class="rk">${i+1}</span><span><span class="nm">${esc(r.c.name)}</span> ${r.c.lines.map(l=>`<span class="badge" style="background:${COLOR[l]||'#888'}">${esc(lname(l))}</span>`).join(' ')}</span><span class="d">${dist(r.d)}<small>${r.d<3000&&!(acc>1000)?`걸어서 약 ${Math.max(1,Math.round(r.d*1.3/80))}분`:'직선거리'}</small></span></button>`).join('');
-  const top=ranked[0];
-  msg(`${label} 기준 (위도 ${lat.toFixed(5)}, 경도 ${lon.toFixed(5)}${acc?`, 오차 약 ${dist(acc)}`:''})${acc>1000?' · 오차가 커서 순위가 실제와 다를 수 있습니다.':''}${ranked[0].d>5000?' · 가장 가까운 역도 5km 넘게 떨어져 있습니다.':''}`,`가장 가까운 역: <b>${esc(top.c.name)}</b> ${dist(top.d)}${acc>1000?' (위치 오차가 큼)':''}`);
-  select(near,false,true);
-  if(fit){const pad=Math.max(ranked[0].d*1.4,acc&&acc<4000?acc:0,1500);view.x=(x+near.x)/2;view.y=(y+near.y)/2;view.k=Math.min(W(),H())/(2*pad+200);schedule()}
+  const top=ranked[0];follow.top=top;
+  const say=(mode==='follow'||label==='따라가기')?(t=>{$('mMsg').textContent=t}):msg; // 따라가기 중엔 지도 위 안내창 대신 상태줄만
+  say(`${label} 기준 (위도 ${lat.toFixed(5)}, 경도 ${lon.toFixed(5)}${acc?`, 오차 약 ${dist(acc)}`:''})${acc>1000?' · 오차가 커서 순위가 실제와 다를 수 있습니다.':''}${ranked[0].d>5000?' · 가장 가까운 역도 5km 넘게 떨어져 있습니다.':''}`,`가장 가까운 역: <b>${esc(top.c.name)}</b> ${dist(top.d)}${acc>1000?' (위치 오차가 큼)':''}`);
+  if(mode!=='follow'||near!==lastNear)select(near,false,true); // 따라가는 중에는 가장 가까운 역이 바뀔 때만 다시 선택
+  lastNear=near;
+  if(mode==='follow'){ // 내 위치가 화면 가장자리로 가면 다시 가운데로
+    const sx=W()/2+(x-view.x)*view.k,sy=H()/2+(y-view.y)*view.k;
+    if(sx<W()*.2||sx>W()*.8||sy<H()*.2||sy>H()*.8){view.x=x;view.y=y}
+    schedule();
+  }
+  if(mode==='fit'){const pad=Math.max(ranked[0].d*1.4,acc&&acc<4000?acc:0,1500);view.x=(x+near.x)/2;view.y=(y+near.y)/2;view.k=Math.min(W(),H())/(2*pad+200);schedule()}
 }
 $('mList').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)select(clusters[+b.dataset.go])});
+// 위치 실패 원인별 안내
+function geoErr(err){
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua);
+  const inApp=/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp/i.test(ua);
+  const framed=window.self!==window.top;
+  if(framed)return '이 화면은 다른 페이지 안에 들어 있어 기기 위치를 받을 수 없습니다. 주소를 브라우저에서 직접 열거나 "지도에서 찍기"를 이용하세요.';
+  if(inApp)return `카카오톡 같은 앱 안의 브라우저에서는 위치를 받지 못할 수 있습니다. ${ios?'Safari':'Chrome'}로 열어 주세요. (공유 버튼 › ${ios?'Safari로 열기':'다른 브라우저로 열기'})`;
+  if(err&&err.code===1)return ios?'위치 사용이 거부되었습니다. 설정 › 개인정보 보호 및 보안 › 위치 서비스 › Safari 웹 사이트를 "앱을 사용하는 동안"으로 바꾸고, 주소창의 "가가" › 웹 사이트 설정 › 위치를 "허용"으로 바꾼 뒤 다시 눌러 주세요.':'위치 사용이 거부되었습니다. 주소창 왼쪽 자물쇠(사이트 설정) › 위치 › 허용으로 바꾸고, 기기의 위치 서비스가 켜져 있는지 확인한 뒤 다시 눌러 주세요.';
+  if(err&&err.code===3)return '위치를 찾는 데 시간이 너무 걸렸습니다. 지하나 실내라면 잠시 뒤 다시 눌러 보거나 "지도에서 찍기"를 이용하세요.';
+  return '기기가 지금 위치를 확인하지 못했습니다. 위치 서비스가 켜져 있는지 확인하고 다시 눌러 주세요.';
+}
 function findMe(){
   if(!navigator.geolocation){msg('이 브라우저는 위치 기능을 지원하지 않습니다. 아래 다른 방법을 쓰세요.');return}
   msg('기기 위치를 요청하는 중…');
   try{
     navigator.geolocation.getCurrentPosition(
       p=>setMe(p.coords.latitude,p.coords.longitude,Math.round(p.coords.accuracy),'기기 위치'),
-      ()=>msg('이 화면에서는 기기 위치(GPS)를 받을 수 없습니다. 보안상 막혀 있는 환경입니다. "지도에서 찍기"나 좌표 입력을 이용하세요. 휴대폰 지도 앱에서 내 위치 좌표를 복사해 붙여 넣으면 됩니다.'),
-      {enableHighAccuracy:true,timeout:10000,maximumAge:30000});
+      err=>{
+        if(err&&err.code!==1){ // GPS 실패 → 저정밀로 한 번 더
+          msg('GPS 위치가 늦어 Wi-Fi·기지국 위치로 다시 찾는 중…');
+          navigator.geolocation.getCurrentPosition(p=>setMe(p.coords.latitude,p.coords.longitude,Math.round(p.coords.accuracy),'기기 위치(저정밀)'),e2=>msg(geoErr(e2)),{enableHighAccuracy:false,timeout:12000,maximumAge:120000});
+        }else msg(geoErr(err));
+      },
+      {enableHighAccuracy:true,timeout:15000,maximumAge:30000});
   }catch(err){msg('이 화면에서는 기기 위치를 쓸 수 없습니다. 다른 방법을 이용하세요.')}
 }
 $('mGps').addEventListener('click',findMe);
 $('vMe').addEventListener('click',findMe);
+
+// ── 따라가기 모드 ──
+const follow={on:false,watch:null,timer:null,tick:null,last:0,first:true,top:null,err:null,fails:0,low:false,acc:null};
+const fInt=$('fInt');
+try{const v=localStorage.getItem('followInterval');if(v!==null&&[...fInt.options].some(o=>o.value===v))fInt.value=v}catch(e){}
+function clearFollowSources(){
+  if(follow.watch!==null){navigator.geolocation.clearWatch(follow.watch);follow.watch=null}
+  if(follow.timer){clearInterval(follow.timer);follow.timer=null}
+}
+function runFollow(){
+  clearFollowSources();
+  const n=+fInt.value,hi=!follow.low;
+  try{
+    // 1) 빠른 첫 위치: 정밀도는 낮아도 몇 초 안에 나오는 값(Wi-Fi·기지국, 최근 측정값)
+    if(!follow.last)navigator.geolocation.getCurrentPosition(onFix,()=>{},{enableHighAccuracy:false,maximumAge:120000,timeout:8000});
+    // 잘 동작하던 '내 위치'와 같은 조건(최근 30초 측정값 허용)으로도 한 번 요청
+    if(!follow.last)navigator.geolocation.getCurrentPosition(onFix,()=>{},{enableHighAccuracy:true,maximumAge:30000,timeout:15000});
+    // 2) 계속 갱신: 기본은 GPS(고정밀), 연달아 실패하면 저정밀로 전환
+    if(n===0){
+      follow.watch=navigator.geolocation.watchPosition(onFix,onFixErr,{enableHighAccuracy:hi,maximumAge:hi?0:15000,timeout:hi?25000:15000});
+    }else{
+      const once=()=>navigator.geolocation.getCurrentPosition(onFix,onFixErr,{enableHighAccuracy:hi,maximumAge:hi?0:15000,timeout:Math.max(Math.min(n*1000,20000),10000)});
+      once();follow.timer=setInterval(once,n*1000);
+    }
+  }catch(e){stopFollow();msg(geoErr())}
+}
+function startFollow(){
+  if(!navigator.geolocation){msg('이 브라우저는 위치 기능을 지원하지 않습니다.');return}
+  follow.on=true;follow.first=true;follow.last=0;follow.err=null;follow.fails=0;follow.low=false;
+  $('toast').hidden=true;
+  $('vFollow').setAttribute('aria-pressed','true');$('fbar').hidden=false;
+  if(tapMode)setTap(false);
+  runFollow();
+  follow.tick=setInterval(updStat,1000);updStat();
+}
+function stopFollow(){
+  follow.on=false;clearFollowSources();clearInterval(follow.tick);
+  $('vFollow').setAttribute('aria-pressed','false');$('fbar').hidden=true;
+}
+function onFix(p){
+  if(!follow.on)return;
+  follow.last=Date.now();follow.err=null;follow.fails=0;follow.acc=Math.round(p.coords.accuracy);
+  setMe(p.coords.latitude,p.coords.longitude,Math.round(p.coords.accuracy),'따라가기',follow.first?'fit':'follow');
+  follow.first=false;updStat();
+}
+function onFixErr(e){
+  if(!follow.on)return;
+  if(e&&e.code===1){stopFollow();msg(geoErr(e));return} // 권한 거부: 따라가기 끔
+  follow.err=e;follow.fails++;
+  if(!follow.low&&follow.fails>=2){follow.low=true;follow.fails=0;runFollow()} // GPS가 안 잡히면 Wi-Fi·기지국 위치로
+  updStat();
+}
+function updStat(){
+  const el=$('fStat');
+  const why=e=>!e?'':e.code===3?'응답 시간 초과':e.code===2?'기기가 위치를 확인 못 함':'오류';
+  if(!follow.last){el.className=follow.err?'err':'';el.textContent=follow.err?`위치를 아직 못 찾았습니다 (${why(follow.err)}). ${follow.low?'저정밀 위치로 다시 시도 중…':'계속 시도 중…'}`:'위치 찾는 중… (실내에서는 10~20초 걸릴 수 있습니다)';return}
+  const ago=Math.round((Date.now()-follow.last)/1000);
+  const t=follow.top;
+  el.className=follow.err?'err':'';
+  el.innerHTML=`<i></i>${t?`<b>${esc(t.c.name)}</b> ${dist(t.d)} · `:''}${ago<2?'방금':ago+'초 전'} 갱신${follow.acc?` · 오차 ${dist(follow.acc)}`:''}${follow.low?' · 저정밀':''}${follow.err?` · 최근 시도 실패(${why(follow.err)})`:''}`;
+}
+$('vFollow').addEventListener('click',()=>follow.on?stopFollow():startFollow());
+fInt.addEventListener('change',()=>{try{localStorage.setItem('followInterval',fInt.value)}catch(e){}if(follow.on)runFollow()});
+// 다른 탭으로 갔다 오면 바로 한 번 갱신
+document.addEventListener('visibilitychange',()=>{if(follow.on&&!document.hidden)runFollow()});
 $('mTap').addEventListener('click',()=>setTap(!tapMode));
 $('mForm').addEventListener('submit',e=>{
   e.preventDefault();
