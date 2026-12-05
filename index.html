@@ -255,6 +255,11 @@ $('chips').innerHTML=`<button class="chip" id="allOn" aria-pressed="true">전체
 const gMap=$('gMap'),gLbl=$('gLbl'),svg=$('svg'),box=$('mapbox');
 const TRC='#2b3038'; // 환승역 색
 const dot=(x,y,w,col)=>`<path d="M${x.toFixed(1)} ${y.toFixed(1)}h0" stroke="${col}" stroke-width="${w}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+// 여러 노선이 같은 두 역 사이를 함께 지나는 구간(예: 4호선·수인분당선 한대앞~오이도)
+const pairKey=e=>{const a=nodes[e.a].c.i,b=nodes[e.b].c.i;return a<b?a+'-'+b:b+'-'+a};
+const OV=new Map();
+edges.forEach(e=>{const k=pairKey(e);if(!OV.has(k))OV.set(k,new Set());OV.get(k).add(e.line)});
+for(const[k,s]of OV)if(s.size<2)OV.delete(k);
 function buildMap(){
   let grid='<g stroke="var(--grid)" stroke-width="1" vector-effect="non-scaling-stroke">';
   for(let v=-100000;v<=100000;v+=5000){grid+=`<path d="M${v} -120000V120000" vector-effect="non-scaling-stroke"/><path d="M-120000 ${v}H120000" vector-effect="non-scaling-stroke"/>`}
@@ -263,7 +268,12 @@ function buildMap(){
   LINES.forEach(l=>{
     const col=COLOR[l]||'#888';
     s+=`<g data-l="${esc(l)}"><g stroke="${col}" stroke-width="4" stroke-linecap="round" fill="none">`;
-    edges.filter(e=>e.line===l).forEach(e=>{const A=nodes[e.a],B=nodes[e.b];s+=`<path d="M${A.px.toFixed(1)} ${A.py.toFixed(1)}L${B.px.toFixed(1)} ${B.py.toFixed(1)}" vector-effect="non-scaling-stroke"/>`});
+    edges.filter(e=>e.line===l).forEach(e=>{
+      let A=nodes[e.a],B=nodes[e.b];const k=pairKey(e);
+      if(A.c.i>B.c.i)[A,B]=[B,A]; // 같은 구간은 모두 같은 방향으로 그려야 줄무늬가 번갈아 맞물림
+      const d=`M${A.px.toFixed(1)} ${A.py.toFixed(1)}L${B.px.toFixed(1)} ${B.py.toFixed(1)}`;
+      s+=OV.has(k)?`<path class="ov" data-k="${k}" d="${d}" stroke-linecap="butt"/>`:`<path d="${d}" vector-effect="non-scaling-stroke"/>`;
+    });
     s+='</g>';
     nodes.filter(n=>n.line===l&&!n.c.tr).forEach(n=>{s+=dot(n.px,n.py,7,col)+dot(n.px,n.py,3.5,'#fff')});
     s+='</g>';
@@ -279,6 +289,20 @@ function buildMap(){
   gMap.innerHTML=s;
 }
 buildMap();
+// 겹치는 구간 줄무늬: 화면 기준 9px씩 노선 색을 번갈아 (켜진 노선만)
+const ovGroups=new Map();
+gMap.querySelectorAll('path.ov').forEach(el=>{el.dataset.l=el.closest('g[data-l]').dataset.l;const k=el.dataset.k;if(!ovGroups.has(k))ovGroups.set(k,[]);ovGroups.get(k).push(el)});
+function styleOverlaps(k){
+  const sw=4/k,D=9/k;
+  for(const els of ovGroups.values()){
+    const vis=els.filter(el=>on.has(el.dataset.l)),n=vis.length;
+    vis.forEach((el,i)=>{
+      el.style.strokeWidth=sw;
+      el.style.strokeDasharray=n>1?`${D} ${D*(n-1)}`:'none';
+      el.style.strokeDashoffset=n>1?-D*i:0;
+    });
+  }
+}
 
 // ── 보기 상태: 중심(미터)과 배율(px/m) ──
 const view={x:0,y:-1500,k:.045};
@@ -290,6 +314,7 @@ function render(){
   raf=0;
   const w=W(),h=H(),k=view.k;
   gMap.setAttribute('transform',`translate(${w/2} ${h/2}) scale(${k}) translate(${-view.x} ${-view.y})`);
+  styleOverlaps(k);
   // 라벨: 화면 좌표로 계산, 배율에 따라 단계적으로
   const showAll=k>=TR_K*ZSTEP*.999,showTr=k>=TR_K; // 환승역 이름이 보이는 배율에서 "+" 한 번 더 → 모든 역 이름
   let L='';
