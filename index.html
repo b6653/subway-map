@@ -66,6 +66,13 @@ button,input{font:inherit}
 .ctrls{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
 .cbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .cbtn.w{width:auto;padding:0 12px;font-size:14px}
+.ctrls{align-items:flex-end}
+.cset{display:flex;flex-direction:column;align-items:flex-end;gap:6px;transform-origin:top right;transition:opacity .15s,transform .15s}
+.ctrls[data-open=false] .cset{display:none}
+.cbtn.tog{display:grid;place-items:center;position:relative}
+.ctrls[data-open=true] .ic-open,.ctrls[data-open=false] .ic-close{display:none}
+.cbtn.tog.live::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#E8336D;box-shadow:0 0 0 2px var(--panel)}
+.mapbox.cclosed .fbar{width:min(250px,calc(100% - 80px))}
 .cbtn.me{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
 .toast{position:absolute;left:12px;right:68px;bottom:40px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none}
 .toast b{color:#E8336D}
@@ -129,13 +136,19 @@ button,input{font:inherit}
     <div class="mapbox" id="mapbox" tabindex="0" aria-label="실좌표 지하철 지도. 끌어서 이동, 휠이나 두 손가락으로 확대">
       <svg id="svg"><g id="gMap"></g><g id="gLbl"></g></svg>
       <div class="north">N ↑</div>
-      <div class="ctrls">
+      <div class="ctrls" id="ctrls" data-open="true">
+        <button class="cbtn tog" id="tog" aria-expanded="true" aria-controls="cset" aria-label="지도 버튼 접기">
+          <svg class="ic-close" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12.5l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="ic-open" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M4 10h12M4 14h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
+        <div class="cset" id="cset">
         <button class="cbtn w me" id="vMe">내 위치</button>
         <button class="cbtn w fol" id="vFollow" aria-pressed="false">따라가기</button>
         <button class="cbtn" id="zin" aria-label="확대">+</button>
         <button class="cbtn" id="zout" aria-label="축소">−</button>
         <button class="cbtn w" id="vCity">도심</button>
         <button class="cbtn w" id="vAll">전체</button>
+        </div>
       </div>
       <div class="legend2" aria-hidden="true"><span><svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="#2b3038"/><circle cx="8" cy="8" r="5" fill="#fff"/><circle cx="8" cy="8" r="3" fill="#2b3038"/></svg>환승역</span><span><svg width="16" height="16"><circle cx="8" cy="8" r="5.5" fill="#fff" stroke="#EF7C1C" stroke-width="3"/></svg>일반역</span></div>
       <div class="scale" id="scale"><div></div><span></span></div>
@@ -215,7 +228,11 @@ nodes.forEach(n=>{
   if(!c){c={name:n.name,x0:n.x,y0:n.y,ns:[]};clusters.push(c)}
   c.ns.push(n);n.c=c;
 });
-clusters.forEach((c,i)=>{c.i=i;c.x=c.ns.reduce((s,n)=>s+n.x,0)/c.ns.length;c.y=c.ns.reduce((s,n)=>s+n.y,0)/c.ns.length;c.lines=[...new Set(c.ns.map(n=>n.line))];c.tr=c.lines.length>1});
+clusters.forEach((c,i)=>{c.i=i;c.x=c.ns.reduce((s,n)=>s+n.x,0)/c.ns.length;c.y=c.ns.reduce((s,n)=>s+n.y,0)/c.ns.length;c.lines=[...new Set(c.ns.map(n=>n.line))];c.tr=c.lines.length>1;
+  // 노선별 좌표 차이가 300m 이하면 모든 노선을 한 점(평균 위치)에 모아 그림 → 선이 동그라미를 정확히 지남
+  c.spread=Math.max(...c.ns.map(n=>Math.hypot(n.x-c.x,n.y-c.y)));c.snap=c.spread<=300;
+  c.ns.forEach(n=>{n.px=c.snap?c.x:n.x;n.py=c.snap?c.y:n.y});
+});
 
 // KPI
 const km=edges.reduce((s,e)=>s+Math.hypot(nodes[e.a].x-nodes[e.b].x,nodes[e.a].y-nodes[e.b].y),0)/1000;
@@ -237,12 +254,18 @@ function buildMap(){
   LINES.forEach(l=>{
     const col=COLOR[l]||'#888';
     s+=`<g data-l="${esc(l)}"><g stroke="${col}" stroke-width="4" stroke-linecap="round" fill="none">`;
-    edges.filter(e=>e.line===l).forEach(e=>{const A=nodes[e.a],B=nodes[e.b];s+=`<path d="M${A.x.toFixed(1)} ${A.y.toFixed(1)}L${B.x.toFixed(1)} ${B.y.toFixed(1)}" vector-effect="non-scaling-stroke"/>`});
+    edges.filter(e=>e.line===l).forEach(e=>{const A=nodes[e.a],B=nodes[e.b];s+=`<path d="M${A.px.toFixed(1)} ${A.py.toFixed(1)}L${B.px.toFixed(1)} ${B.py.toFixed(1)}" vector-effect="non-scaling-stroke"/>`});
     s+='</g>';
-    nodes.filter(n=>n.line===l&&!n.c.tr).forEach(n=>{s+=dot(n.x,n.y,7,col)+dot(n.x,n.y,3.5,'#fff')});
+    nodes.filter(n=>n.line===l&&!n.c.tr).forEach(n=>{s+=dot(n.px,n.py,7,col)+dot(n.px,n.py,3.5,'#fff')});
     s+='</g>';
   });
-  s+='<g id="gTr">'+clusters.filter(c=>c.tr).map(c=>`<g data-c="${c.i}">${dot(c.x,c.y,15,TRC)}${dot(c.x,c.y,11,'#fff')}${dot(c.x,c.y,7,TRC)}</g>`).join('')+'</g>';
+  s+='<g id="gTr">'+clusters.filter(c=>c.tr).map(c=>{
+    const mk=(x,y)=>dot(x,y,15,TRC)+dot(x,y,11,'#fff')+dot(x,y,7,TRC);
+    if(c.snap)return`<g data-c="${c.i}">${mk(c.x,c.y)}</g>`;
+    // 300m 넘게 떨어진 환승(역 밖 환승): 노선별 동그라미 + 점선 통로
+    const pts=c.ns.map(n=>`${n.x.toFixed(1)} ${n.y.toFixed(1)}`).join('L');
+    return`<g data-c="${c.i}"><path d="M${pts}" stroke="${TRC}" stroke-width="3" stroke-dasharray="3 4" fill="none" vector-effect="non-scaling-stroke"/>${c.ns.map(n=>mk(n.x,n.y)).join('')}</g>`;
+  }).join('')+'</g>';
   s+='<g id="gMe"></g><g id="gSel"></g>';
   gMap.innerHTML=s;
 }
@@ -533,6 +556,19 @@ $('mForm').addEventListener('submit',e=>{
   let a=+m[0],b=+m[1];if(a>90){[a,b]=[b,a]} // 경도, 위도 순서로 넣어도 처리
   setMe(a,b,null,'입력한 좌표');
 });
+
+// 지도 버튼 접기/펴기 (선택을 기억; 처음엔 휴대폰에서 접힘)
+function setCtrls(open){
+  $('ctrls').dataset.open=open;$('tog').setAttribute('aria-expanded',open);
+  $('tog').setAttribute('aria-label',open?'지도 버튼 접기':'지도 버튼 펼치기');
+  box.classList.toggle('cclosed',!open);
+  try{localStorage.setItem('ctrlsOpen',open?'1':'0')}catch(e){}
+}
+{let v=null;try{v=localStorage.getItem('ctrlsOpen')}catch(e){}
+ setCtrls(v===null?innerWidth>=600:v==='1')}
+$('tog').addEventListener('click',()=>setCtrls($('ctrls').dataset.open!=='true'));
+// 접혀 있어도 따라가기 중이면 버튼에 분홍 점 표시
+new MutationObserver(()=>$('tog').classList.toggle('live',$('vFollow').getAttribute('aria-pressed')==='true')).observe($('vFollow'),{attributes:true,attributeFilter:['aria-pressed']});
 
 city();
 }
