@@ -164,6 +164,28 @@ button,input{font:inherit}
 .rauto input{width:18px;height:18px;margin-top:1px;flex:none;accent-color:var(--acc)}
 #rHere{margin:0 0 4px 42px}
 .rrow .here{flex:none;min-height:34px;padding:0 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--acc);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.rtime{margin:0 0 10px}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;min-height:40px;border:0;background:var(--panel);color:var(--ink);font-size:14px;cursor:pointer}
+.seg button+button{border-left:1.5px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff;font-weight:700}
+.dial{position:relative;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:4px;margin-top:8px;height:200px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.dial::before{content:'';position:absolute;left:6px;right:6px;top:80px;height:40px;border-radius:10px;background:var(--bg);pointer-events:none}
+.wheel{position:relative;height:200px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;
+  -webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);touch-action:pan-y}
+.wheel::-webkit-scrollbar{display:none}
+.wheel:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;border-radius:10px}
+.wheel div{height:40px;line-height:40px;text-align:center;scroll-snap-align:center;font-size:17px;font-variant-numeric:tabular-nums;color:var(--mute);cursor:pointer;user-select:none}
+.wheel div.on{color:var(--ink);font-weight:800;font-size:19px}
+.wheel .pad{height:80px;scroll-snap-align:none;cursor:default}
+.rday{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:13px;color:var(--mute)}
+.rday b{color:var(--ink)}
+.rday select{min-height:32px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-size:13px;margin-left:4px}
+.rtimes{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:2px 0 8px;font-variant-numeric:tabular-nums}
+.rtimes b{font-size:22px;font-weight:900}
+.rtimes span{color:var(--mute);font-size:13px}
+.rsteps .tm{font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink);margin-right:4px}
+.est{font-size:11px;color:#b45309;border:1px solid #f59e0b;border-radius:6px;padding:0 4px;margin-left:4px;white-space:nowrap}
 .rex{margin:0 0 10px;border:1px solid var(--line);border-radius:12px;padding:0 12px}
 .rex summary{cursor:pointer;min-height:42px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px}
 .rex summary #rExN{color:#fff;background:#dc2626;border-radius:999px;font-size:12px;padding:0 7px}
@@ -254,6 +276,19 @@ button,input{font:inherit}
           <button class="mbtn" id="rFew" aria-pressed="false">최소 환승</button>
           <button class="mbtn" id="rSwap" aria-label="출발역과 도착역 바꾸기">⇅ 바꾸기</button>
           <button class="mbtn" id="rClear">지우기</button>
+        </div>
+        <div class="rtime">
+          <div class="seg" id="rTm" role="group" aria-label="시간 기준">
+            <button data-tm="now" aria-pressed="true">지금 출발</button><button data-tm="dep" aria-pressed="false">출발 시각</button><button data-tm="arr" aria-pressed="false">도착 시각</button>
+          </div>
+          <div class="dial" id="rDial" hidden>
+            <div class="wheel" id="wDate" tabindex="0" role="spinbutton" aria-label="날짜"></div>
+            <div class="wheel" id="wHour" tabindex="0" role="spinbutton" aria-label="시"></div>
+            <div class="wheel" id="wMin" tabindex="0" role="spinbutton" aria-label="분"></div>
+          </div>
+          <div class="rday"><span id="rDayLbl"></span>
+            <label>시각표 <select id="rDayOv" aria-label="시각표 종류"><option value="">자동</option><option value="DAY">평일</option><option value="SAT">토요일</option><option value="END">일요일·공휴일</option></select></label>
+          </div>
         </div>
         <details class="rex" id="rEx">
           <summary>제외 노선 <span id="rExN"></span></summary>
@@ -727,10 +762,17 @@ function showRoute(fit=true){
     out.innerHTML=exBar+`<p class="hint">${role}역 <b>${esc(josa(c.name,'은','는'))}</b> 제외한 노선(${c.lines.map(l=>esc(lname(l))).join('·')})에만 있어 경로를 찾을 수 없습니다.</p><div class="rfix">${c.lines.map(inl).join('')}</div>`;
     applyLines();schedule();return;
   }
-  const r=findRoute(a,v,b,route.mode==='few');
+  const q=queryTime(),few=route.mode==='few';
+  HREF=q.sec>=86400?86400:0;
+  const r=tsel.mode==='arr'?timedRouteArrive(a,v,b,q.sec,q.days,few):timedRoute(a,v,b,q.sec,q.days,few);
+  if(r&&TT_INDEX){ // 이 경로에 쓰인 노선의 시각표가 있는데 아직 안 받았으면 받아서 다시 계산
+    const need=[...new Set(r.legs.map(l=>l.line))].map(loadTT).filter(Boolean);
+    if(need.length)Promise.all(need).then(()=>showRoute(false));
+  }
   if(!r||!r.legs.length){
     // 어떤 제외를 풀면 갈 수 있는지 하나씩 시험
     const fix=[...route.ex].filter(l=>{const ex=new Set(route.ex);ex.delete(l);const t=findRoute(a,v,b,route.mode==='few',ex);return t&&t.legs.length});
+    if(tsel.mode==='arr'&&findRoute(a,v,b,few)){out.innerHTML=exBar+`<p class="hint">${hhmm(q.sec)}까지 도착할 수 있는 열차를 찾지 못했습니다(그 전 5시간 안 출발 기준). 도착 시각을 늦춰 보세요.</p>`;applyLines();schedule();return}
     out.innerHTML=exBar+`<p class="hint">${route.ex.size?'제외한 노선 때문에 ':''}이어지는 경로를 찾지 못했습니다.${fix.length?' 아래 노선을 다시 포함하면 갈 수 있습니다.':''}</p>${fix.length?`<div class="rfix">${fix.map(inl).join('')}</div>`:''}`;
     applyLines();schedule();return;
   }
@@ -739,21 +781,192 @@ function showRoute(fit=true){
   route.key=new Set([a,b,...(v?[v]:[]),...r.legs.map(l=>l.ns[0].c)]);
   drawRoute(r);applyLines();
   const badge=l=>`<span class="badge" style="background:${COLOR[l]||'#888'}">${esc(lname(l))}</span>`;
-  let h=exBar+`<div class="rsum"><b>약 ${mm(r.total)}</b><span>환승 ${r.tf}회 · ${r.stops}개 역${r.via?` · ${esc(r.via.name)} 경유`:''}</span></div><ol class="rsteps">`;
+  const E=`<span class="est" title="이 노선은 시각표 데이터가 없어 배차 간격으로 추정">추정</span>`;
+  let h=exBar+`<div class="rtimes"><b>${hhmm(r.depart)} 승차 → ${hhmm(r.arrive)} 도착</b><span>${tsel.mode==='arr'?`${hhmm(q.sec)}까지 도착하려면`:`${hhmm(r.t0)} 출발 기준`} · ${DAYNAME[r.depart>=86400?q.days[1]:q.day]} 시각표</span></div>`+
+    `<div class="rsum"><b>약 ${mm(r.total)}</b><span>환승 ${r.tf}회 · ${r.stops}개 역${r.via?` · ${esc(r.via.name)} 경유`:''}${tsel.mode!=='arr'&&r.firstWait>=60?` · 첫 열차까지 ${mm(r.firstWait)} 기다림`:''}</span></div>`+
+    (tsel.mode!=='arr'&&r.firstWait>2*3600?`<p class="hint" style="color:#b45309">운행이 끝난 시간이라 첫차 기준으로 계산했습니다.</p>`:'')+`<ol class="rsteps">`;
   r.legs.forEach((l,i)=>{
     const mid=l.ns.slice(1,-1).map(n=>n.c===r.via?`<b>${esc(n.name)}(경유)</b>`:esc(n.name)).join(' · ');
-    const head=l.tfBefore?`<span class="st">${esc(l.ns[0].name)}</span> 환승 ${badge(l.tfBefore.from)} → ${badge(l.line)} <span class="m">· 걷기·기다리기 약 ${mm(l.tfBefore.s)}</span><br><span class="m">${esc(l.dir)}</span>`
-                         :`<span class="st">${esc(l.ns[0].name)}</span> 승차 ${badge(l.line)} <span class="m">${esc(l.dir)}</span>`;
+    const tm=`<span class="tm">${hhmm(l.dep)}</span>`;
+    const head=l.tfBefore?`${tm}<span class="st">${esc(l.ns[0].name)}</span> 환승 ${badge(l.tfBefore.from)} → ${badge(l.line)}${l.est?E:''}<br><span class="m">걷기 약 ${mm(l.tfBefore.walk)} · 기다리기 약 ${mm(Math.max(0,l.wait))} · ${esc(l.dir)}</span>`
+                         :`${tm}<span class="st">${esc(l.ns[0].name)}</span> 승차 ${badge(l.line)}${l.est?E:''} <span class="m">${esc(l.dir)}</span>`;
     h+=`<li${l.tfBefore?' class="tf"':''} style="--c:${COLOR[l.line]||'#888'}">${head}<br>`+
-       `<span class="m">${l.ns.length-1}개 역 · 약 ${mm(l.s)}</span> <button class="rxb" data-exl="${esc(l.line)}" aria-label="${esc(lname(l.line))} 빼고 다시 찾기">이 노선 빼고 다시 찾기</button>${mid?`<details><summary>지나는 역 보기</summary><span class="m">${mid}</span></details>`:''}</li>`;
+       `<span class="m">${l.ns.length-1}개 역 · 약 ${mm(l.s)} · ${hhmm(l.arr)} 도착</span> <button class="rxb" data-exl="${esc(l.line)}" aria-label="${esc(lname(l.line))} 빼고 다시 찾기">이 노선 빼고 다시 찾기</button>${mid?`<details><summary>지나는 역 보기</summary><span class="m">${mid}</span></details>`:''}</li>`;
   });
   const last=r.legs.at(-1).ns.at(-1);
-  h+=`<li style="--c:#dc2626"><span class="st">${esc(last.name)}</span> 하차</li></ol>`;
-  h+=`<p class="rnote">역간 평균 소요시간 합계에, 환승마다 통로 걷기 약 ${TF_WALK/60}분과 갈아탈 노선의 평소 배차 간격 절반(기다리는 시간)을 더한 추정입니다. 실제 열차 시간표·급행·첫차·막차는 반영하지 않습니다.</p>`;
+  h+=`<li style="--c:#dc2626"><span class="tm">${hhmm(r.arrive)}</span><span class="st">${esc(last.name)}</span> 하차</li></ol>`;
+  const ttLines=[...new Set(r.legs.filter(l=>!l.est).map(l=>lname(l.line)))];
+  h+=`<p class="rnote">${ttLines.length?`${ttLines.join('·')}: 서울교통공사 열차운행시각표(2026.9.1 기준, ${DAYNAME[r.depart>=86400?q.days[1]:q.day]})의 실제 출발 시각. `:''}${r.anyEst?`'추정' 표시 노선: 시각표 데이터가 없어 평소 배차 간격의 절반을 기다린다고 계산했습니다(운행 05:30~24:00 가정). `:''}역 사이 이동은 평균 소요시간, 환승 통로 걷기는 약 ${TF_WALK/60}분(역 밖 환승은 거리만큼 추가)입니다. 지연·임시 열차는 반영하지 않습니다.</p>`;
   out.innerHTML=h;
   if(fit){fitTo([...route.cs],60);if(innerWidth<900)box.scrollIntoView({behavior:'smooth',block:'start'})}
   schedule();
 }
+// ── 시간 기준 경로: 평일/토요일/휴일 시각표 + 열차를 기다리는 시간 ──
+// 공휴일(관공서 공휴일, 대체공휴일·선거일 포함). 지하철은 공휴일에 '일요일·공휴일' 시각표로 운행
+const HOLI={'2026-01-01':'신정','2026-02-16':'설날 연휴','2026-02-17':'설날','2026-02-18':'설날 연휴','2026-03-01':'삼일절','2026-03-02':'대체공휴일','2026-05-01':'노동절','2026-05-05':'어린이날',
+ '2026-05-24':'부처님오신날','2026-05-25':'대체공휴일','2026-06-03':'지방선거','2026-06-06':'현충일','2026-07-17':'제헌절','2026-08-15':'광복절','2026-08-17':'대체공휴일','2026-09-24':'추석 연휴','2026-09-25':'추석',
+ '2026-09-26':'추석 연휴','2026-10-03':'개천절','2026-10-05':'대체공휴일','2026-10-09':'한글날','2026-12-25':'성탄절',
+ '2027-01-01':'신정','2027-02-06':'설날 연휴','2027-02-07':'설날','2027-02-08':'설날 연휴','2027-02-09':'대체공휴일','2027-03-01':'삼일절','2027-05-01':'노동절','2027-05-03':'대체공휴일','2027-05-05':'어린이날',
+ '2027-05-13':'부처님오신날','2027-06-06':'현충일','2027-07-17':'제헌절','2027-07-19':'대체공휴일','2027-08-15':'광복절','2027-08-16':'대체공휴일','2027-09-14':'추석 연휴','2027-09-15':'추석','2027-09-16':'추석 연휴',
+ '2027-10-03':'개천절','2027-10-04':'대체공휴일','2027-10-09':'한글날','2027-10-11':'대체공휴일','2027-12-25':'성탄절','2027-12-27':'대체공휴일'};
+const DAYNAME={DAY:'평일',SAT:'토요일',END:'일요일·공휴일'};
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const WK='일월화수목금토';
+function dayTypeOf(d){const h=HOLI[ymd(d)];if(h)return{t:'END',why:h};if(d.getDay()===0)return{t:'END',why:'일요일'};if(d.getDay()===6)return{t:'SAT',why:'토요일'};return{t:'DAY',why:'평일'}}
+let HREF=0; // 표시 기준: 새벽(자정 넘김) 조회면 서비스일 다음날 0시가 기준
+const hhmm=s=>{s=Math.round((s-HREF)/60)*60;const d=Math.floor(s/86400),r=s-d*86400;return`${d>0?'다음날 ':''}${String(Math.floor(r/3600)).padStart(2,'0')}:${String(Math.floor(r%3600/60)).padStart(2,'0')}`};
+// 시각표: tt/index.json에 있는 노선만 tt/<번호>.json을 필요할 때 받음. {DAY|SAT|END:{"출발노드-다음노드":[출발 초...]}}
+const TT=new Map(),TT_LOADING=new Map();let TT_INDEX=null;
+fetch('tt/index.json').then(r=>r.ok?r.json():{}).then(j=>{TT_INDEX=j;if(route.res&&route.res.timed)showRoute(false)}).catch(()=>{TT_INDEX={}});
+function loadTT(line){
+  if(TT.has(line)||!TT_INDEX||TT_INDEX[line]==null)return null;
+  if(!TT_LOADING.has(line))TT_LOADING.set(line,fetch(`tt/${TT_INDEX[line]}.json`).then(r=>r.json()).then(j=>{TT.set(line,j)}).catch(()=>{}));
+  return TT_LOADING.get(line);
+}
+// 노선별 배차 간격(초) 추정: 평일 출퇴근 시간엔 촘촘하고 밤·주말엔 성김
+function headway(line,day,t){
+  const h=(t%86400)/3600;let k=1;
+  if(day==='DAY'&&((h>=7&&h<9)||(h>=18&&h<20)))k=.7;else if(h>=22||h<6)k=1.4;
+  if(day==='SAT')k*=1.15;else if(day==='END')k*=1.3;
+  return(HEADWAY[line]||8)*60*k;
+}
+const SVC0=5.5*3600,SVC1=24*3600; // 시각표 없는 노선의 운행 시간 추정: 05:30 ~ 24:00 출발
+// n역에서 m역 쪽으로 가는 열차의 출발 시각 (t 이후 가장 빠른 것). est=true면 배차 간격으로 추정한 값
+// t: 서비스일 0시 기준 초. days[0]=그날 시각표 종류, days[1]=다음날 (막차를 놓치면 다음날 첫차)
+function nextDep(n,m,days,t){
+  const line=nodes[n].line,tt=TT.get(line),key=n+'-'+m;
+  for(let k=0;k<2;k++){
+    const arr=tt&&tt[days[k]]&&tt[days[k]][key];
+    if(tt&&tt[days[k]]&&!arr)break; // 시각표에 이 구간이 없으면 추정으로
+    if(!arr)break;
+    const x=t-86400*k;let lo=0,hi=arr.length;
+    while(lo<hi){const mid=(lo+hi)>>1;if(arr[mid]<x)lo=mid+1;else hi=mid}
+    if(lo<arr.length)return{dep:86400*k+arr[lo],est:false};
+    if(k===1)return{dep:86400*2+arr[0],est:false};
+  }
+  for(let k=0;k<3;k++){ // 시각표가 없는 노선: 05:30~24:00 동안 평소 배차 간격의 절반을 기다린다고 봄
+    const x=t-86400*k,d=days[Math.min(k,1)];
+    if(x<=SVC1){const s0=Math.max(x,SVC0);return{dep:86400*k+s0+headway(line,d,s0)/2,est:true}}
+  }
+  return{dep:t+3600,est:true};
+}
+// 방향 있는 구간 목록 (on 상태 = 그 구간을 막 지나 도착한 열차 안)
+const DE=[];edges.forEach(e=>{DE.push({a:e.a,b:e.b,e});DE.push({a:e.b,b:e.a,e})});
+const DE_OUT=nodes.map(()=>[]);DE.forEach((d,i)=>DE_OUT[d.a].push(i));
+// 시간 기준 최단 도착(다익스트라, 상태 = 승강장에 내려 있음 / 열차를 타고 구간 도착)
+function tdSearch(seeds,days,few,ex){
+  const N=nodes.length,S=N+DE.length;
+  const cost=new Float64Array(S).fill(Infinity),time=new Float64Array(S),prev=new Int32Array(S).fill(-1),rode=new Uint8Array(S),board=new Float64Array(S).fill(-1),est=new Uint8Array(S),done=new Uint8Array(S);
+  const heap=[];const push=(c,s)=>{heap.push([c,s]);let i=heap.length-1;while(i){const p=(i-1)>>1;if(heap[p][0]<=heap[i][0])break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p}};
+  const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===i)break;[heap[m],heap[i]]=[heap[i],heap[m]];i=m}}return top};
+  const relax=(from,to,c,tm,rd,bd,es)=>{if(c<cost[to]){cost[to]=c;time[to]=tm;prev[to]=from;rode[to]=rd;board[to]=bd;est[to]=es;push(c,to)}};
+  for(const s of seeds){if(s.c<cost[s.s]){cost[s.s]=s.c;time[s.s]=s.t;rode[s.s]=s.r;prev[s.s]=-1;push(s.c,s.s)}}
+  while(heap.length){
+    const[c,u]=pop();if(done[u]||c>cost[u])continue;done[u]=1;const tu=time[u];
+    if(u<N){ // 승강장: 같은 역 다른 노선으로 걸어가기 / 열차 타기
+      const n=nodes[u];
+      for(const m of n.c.ns)if(m!==n&&!ex.has(m.line)){const w=TF_WALK+Math.round(Math.hypot(n.x-m.x,n.y-m.y)/1.2);relax(u,m.i,c+w,tu+w,rode[u],-1,0)}
+      if(ex.has(n.line))continue;
+      for(const di of DE_OUT[u]){const d=DE[di];if(ex.has(d.e.line))continue;
+        const q=nextDep(d.a,d.b,days,tu),pen=rode[u]?(few?TF_FEW:TF_PEN):0,arr=q.dep+d.e.s;
+        relax(u,N+di,c+(arr-tu)+pen,arr,1,q.dep,q.est?1:0)}
+    }else{ // 열차 안: 계속 가기 / 내리기
+      const d=DE[u-N];
+      relax(u,d.b,c,tu,1,-1,0);
+      for(const di of DE_OUT[d.b]){const d2=DE[di];if(d2.b===d.a||d2.e.line!==d.e.line||ex.has(d2.e.line))continue;relax(u,N+di,c+d2.e.s,tu+d2.e.s,1,-1,0)}
+    }
+  }
+  return{cost,time,prev,rode,board,est,N};
+}
+const stNode=(R,s)=>s<R.N?s:DE[s-R.N].b;
+function bestState(R,c,alighted=true){let b=-1;for(const n of c.ns){if(R.cost[n.i]<(b<0?Infinity:R.cost[b]))b=n.i}
+  if(!alighted)for(let di=0;di<DE.length;di++){const s=R.N+di;if(nodes[DE[di].b].c===c&&R.cost[s]<(b<0?Infinity:R.cost[b]))b=s}
+  return b>=0&&R.cost[b]<Infinity?b:-1}
+function chain(R,s){const p=[];for(;s>=0;s=R.prev[s])p.unshift(s);return p}
+// t0: 서비스일 0시 기준 초(새벽 3시 전은 전날 서비스일 24시 이후로 들어옴)
+function timedRoute(a,v,b,t0,days,few,ex=route.ex){
+  const seeds=a.ns.filter(n=>!ex.has(n.line)).map(n=>({s:n.i,c:0,t:t0,r:0}));if(!seeds.length)return null;
+  const R1=tdSearch(seeds,days,few,ex);let parts;
+  if(v){
+    // 경유역: 내려 있거나 그 역을 지나는 열차 안 상태를 모두 2구간 시작으로 (열차에서 내리지 않고 지나가도 됨)
+    const s2=[];const add=s=>{if(R1.cost[s]<Infinity)s2.push({s,c:R1.cost[s],t:R1.time[s],r:R1.rode[s]})};
+    v.ns.forEach(n=>add(n.i));DE.forEach((d,di)=>{if(nodes[d.b].c===v)add(R1.N+di)});if(!s2.length)return null;
+    const R2=tdSearch(s2,days,few,ex),end=bestState(R2,b);if(end<0)return null;
+    const c2=chain(R2,end);parts=[[R1,chain(R1,c2[0])],[R2,c2]];
+  }else{const end=bestState(R1,b);if(end<0)return null;parts=[[R1,chain(R1,end)]]}
+  // 상태 열 → 구간(같은 열차로 가는 덩어리)
+  const legs=[];let cur=null,pend=null;
+  for(const[R,ch]of parts)ch.forEach((s,k)=>{
+    if(R===parts[1]?.[0]&&k===0)return; // 경유 이음새 중복
+    if(s<R.N){ // 승강장
+      const p=R.prev[s];
+      if(p>=0&&p<R.N&&nodes[p].line!==nodes[s].line){pend={at:nodes[s].c,from:nodes[p].line,to:nodes[s].line,walk:R.time[s]-R.time[p]}}
+      cur=null;return;
+    }
+    const d=DE[s-R.N];
+    if(R.board[s]>=0||!cur){
+      const prevT=R.prev[s]>=0?R.time[R.prev[s]]:t0;
+      cur={line:d.e.line,ns:[nodes[d.a]],dep:R.board[s],wait:R.board[s]-prevT,est:!!R.est[s],s:0,tfBefore:null,arr:0};
+      if(legs.length&&pend){cur.tfBefore={at:pend.at,from:pend.from,to:cur.line,s:pend.walk+cur.wait,walk:pend.walk}}
+      pend=null;legs.push(cur);
+    }
+    cur.ns.push(nodes[d.b]);cur.arr=R.time[s];cur.s=cur.arr-cur.dep;
+  });
+  if(!legs.length)return null;
+  // 출발역 안에서 승강장만 옮긴 걷기는 첫 승차 대기에 포함
+  legs.forEach(l=>l.dir=dirLabel(l.ns[0],l.ns[1]));
+  const first=legs[0],last=legs.at(-1);
+  return{legs,timed:true,t0,days,depart:first.dep,firstWait:first.dep-t0,arrive:last.arr,total:last.arr-t0,ride:legs.reduce((s,l)=>s+l.s,0),
+    tf:legs.length-1,stops:legs.reduce((s,l)=>s+l.ns.length-1,0),from:a,via:v,to:b,anyEst:legs.some(l=>l.est),next:false};
+}
+// 도착 시각 기준: 늦어도 몇 시에 출발해야 그 시각까지 도착하는지 (출발 시각을 1분 단위로 이분 탐색)
+function timedRouteArrive(a,v,b,T,days,few,ex=route.ex){
+  let lo=T-5*3600,hi=T,best=null;
+  const f=t=>timedRoute(a,v,b,t,days,few,ex);
+  for(let it=0;it<14&&hi-lo>60;it++){const mid=Math.floor((lo+hi)/120)*60;const r=f(mid);if(r&&r.arrive<=T){best=r;lo=mid}else hi=mid}
+  if(!best){const r=f(lo);if(r&&r.arrive<=T)best=r}
+  if(best){const r=f(best.depart);if(r&&r.arrive<=T){r.t0=r.depart;r.firstWait=0;r.total=r.arrive-r.depart;best=r}}
+  return best;
+}
+// ── 시간 선택 다이얼 ──
+const tsel={mode:'now',date:0,h:8,m:0,ov:''};
+function makeWheel(el,items,onPick){
+  el.innerHTML='<div class="pad"></div>'+items.map((t,i)=>`<div data-i="${i}">${t}</div>`).join('')+'<div class="pad"></div>';
+  let idx=0,tmr=0;
+  const paint=()=>{el.querySelectorAll('[data-i]').forEach(d=>d.classList.toggle('on',+d.dataset.i===idx));el.setAttribute('aria-valuenow',idx);el.setAttribute('aria-valuetext',items[idx])};
+  const set=(i,smooth)=>{idx=Math.max(0,Math.min(items.length-1,i));el.scrollTo({top:idx*40,behavior:smooth?'smooth':'auto'});paint()};
+  el.addEventListener('scroll',()=>{const i=Math.round(el.scrollTop/40);if(i!==idx){idx=Math.max(0,Math.min(items.length-1,i));paint()}clearTimeout(tmr);tmr=setTimeout(()=>onPick(idx),180)});
+  el.addEventListener('click',e=>{const d=e.target.closest('[data-i]');if(d)set(+d.dataset.i,true)});
+  el.addEventListener('keydown',e=>{const k={ArrowUp:-1,ArrowDown:1,PageUp:-5,PageDown:5}[e.key];if(k){set(idx+k,true);e.preventDefault()}});
+  return{set,get:()=>idx};
+}
+const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const dayAt=i=>{const d=today0();d.setDate(d.getDate()+i);return d};
+const W_DATE=makeWheel($('wDate'),Array.from({length:31},(_,i)=>{const d=dayAt(i);return`${i===0?'오늘 ':i===1?'내일 ':''}${d.getMonth()+1}/${d.getDate()}(${WK[d.getDay()]})`}),i=>{tsel.date=i;timeChanged()});
+const W_HOUR=makeWheel($('wHour'),Array.from({length:24},(_,i)=>`${String(i).padStart(2,'0')}시`),i=>{tsel.h=i;timeChanged()});
+const W_MIN=makeWheel($('wMin'),Array.from({length:60},(_,i)=>`${String(i).padStart(2,'0')}분`),i=>{tsel.m=i;timeChanged()});
+function setDialNow(){const n=new Date();let m=Math.ceil((n.getMinutes()+1)/5)*5,h=n.getHours(),di=0;if(m>=60){m=0;h++}if(h>=24){h=0;di=1}
+  tsel.date=di;tsel.h=h;tsel.m=m;W_DATE.set(di);W_HOUR.set(h);W_MIN.set(m)}
+// 선택한 시각 → (서비스일, 그날 0시 기준 초). 새벽 3시 전이면 전날 시각표의 24시 이후
+function queryTime(){
+  let d,sec;
+  if(tsel.mode==='now'){const n=new Date();d=new Date(n);d.setHours(0,0,0,0);sec=n.getHours()*3600+n.getMinutes()*60+n.getSeconds()}
+  else{d=dayAt(tsel.date);sec=tsel.h*3600+tsel.m*60}
+  if(sec<3*3600){d.setDate(d.getDate()-1);sec+=86400}
+  const dt=dayTypeOf(d),d2=new Date(d);d2.setDate(d2.getDate()+1);
+  const day=tsel.ov||dt.t,days=[day,tsel.ov||dayTypeOf(d2).t];
+  return{d,sec,day,days,why:tsel.ov?'직접 선택':dt.why};
+}
+function paintDay(){const q=queryTime();$('rDayLbl').innerHTML=`<b>${DAYNAME[q.day]} 시각표</b> · ${esc(q.why)}${q.sec>=86400?' (자정 넘김: 전날 시각표)':''}`}
+let tcTimer=0;
+function timeChanged(){paintDay();clearTimeout(tcTimer);tcTimer=setTimeout(()=>{if(route.pt.rFrom&&route.pt.rTo)showRoute(false)},200)}
+$('rTm').onclick=e=>{const b=e.target.closest('[data-tm]');if(!b)return;tsel.mode=b.dataset.tm;
+  $('rTm').querySelectorAll('[data-tm]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  $('rDial').hidden=tsel.mode==='now';if(tsel.mode!=='now'&&!tsel.touched){tsel.touched=true;setDialNow()}
+  timeChanged()};
+$('rDayOv').onchange=e=>{tsel.ov=e.target.value;timeChanged()};
+paintDay();
+
 // ── 제외 노선 ──
 const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1);return w+(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?a:b)}; // 받침 있으면 a(은), 없으면 b(는)
 function exBarHtml(){
