@@ -137,6 +137,30 @@ button,input{font:inherit}
 .nb .t{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
 .nb .src{font-size:12px;color:var(--mute);white-space:nowrap}
 .hint{color:var(--mute);font-size:14px;margin:0}
+.route h2{font-size:18px;margin-bottom:10px}
+.rrow{position:relative;display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.rrow label{width:34px;flex:none;font-size:13px;font-weight:700;color:var(--mute)}
+.rrow input{flex:1;min-width:0;min-height:42px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px;font-size:16px}
+.rrow input:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.rrow .x{flex:none;width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:var(--mute);font-size:18px;cursor:pointer}
+.rsug{position:absolute;left:42px;right:42px;top:44px;z-index:5;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px rgba(0,0,0,.14);padding:4px}
+.rsug button{display:flex;align-items:center;gap:6px;width:100%;min-height:38px;border:0;background:transparent;color:var(--ink);text-align:left;padding:2px 8px;border-radius:8px;cursor:pointer;font-size:15px}
+.rsug button:hover,.rsug button.on{background:var(--bg)}
+.ropt{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+.ropt .mbtn{min-height:38px;font-size:14px;padding:0 12px}
+.rsum{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline;margin:4px 0 8px}
+.rsum b{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+.rsum span{color:var(--mute);font-size:14px}
+.rsteps{list-style:none;margin:0;padding:0;border-left:3px solid var(--line);margin-left:6px}
+.rsteps li{position:relative;padding:6px 0 8px 14px;font-size:14px;line-height:1.45}
+.rsteps li::before{content:'';position:absolute;left:-8.5px;top:10px;width:11px;height:11px;border-radius:50%;background:var(--panel);border:3px solid var(--c,#888)}
+.rsteps li.tf::before{border-color:var(--ink);background:var(--ink)}
+.rsteps .st{font-weight:800;font-size:15px}
+.rsteps .m{color:var(--mute);font-size:13px}
+.rsteps details summary{cursor:pointer;color:var(--mute);font-size:13px}
+.rnote{color:var(--mute);font-size:12px;margin-top:8px}
+.info .setr{display:flex;gap:6px;margin-top:10px}
+.info .setr button{min-height:36px;font-size:14px;padding:0 12px}
 .mebtns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .mbtn{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-size:15px}
 .mbtn.pri,.mbtn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -190,6 +214,19 @@ button,input{font:inherit}
       <div class="card search">
         <input id="q" type="search" placeholder="역 검색 (예: 마두)" autocomplete="off" aria-label="역 검색">
         <div class="res" id="res"></div>
+      </div>
+      <div class="card route" id="routeCard">
+        <h2>경로 찾기</h2>
+        <div class="rrow"><label for="rFrom">출발</label><input id="rFrom" placeholder="출발역" autocomplete="off"><button class="x" data-x="rFrom" aria-label="출발역 지우기">×</button></div>
+        <div class="rrow"><label for="rVia">경유</label><input id="rVia" placeholder="경유역 (선택)" autocomplete="off"><button class="x" data-x="rVia" aria-label="경유역 지우기">×</button></div>
+        <div class="rrow"><label for="rTo">도착</label><input id="rTo" placeholder="도착역" autocomplete="off"><button class="x" data-x="rTo" aria-label="도착역 지우기">×</button></div>
+        <div class="ropt">
+          <button class="mbtn" id="rFast" aria-pressed="true">최소 시간</button>
+          <button class="mbtn" id="rFew" aria-pressed="false">최소 환승</button>
+          <button class="mbtn" id="rSwap" aria-label="출발역과 도착역 바꾸기">⇅ 바꾸기</button>
+          <button class="mbtn" id="rClear">지우기</button>
+        </div>
+        <div id="rOut" aria-live="polite"><p class="hint">역 이름을 입력하거나, 지도에서 역을 눌러 '출발·경유·도착'으로 정하세요.</p></div>
       </div>
       <div class="card me" id="meCard">
         <h2 style="font-size:18px;margin-bottom:10px">내 위치와 가장 가까운 역</h2>
@@ -301,7 +338,7 @@ function buildMap(){
     const pts=c.ns.map(n=>`${n.x.toFixed(1)} ${n.y.toFixed(1)}`).join('L');
     return`<g data-c="${c.i}"><path d="M${pts}" stroke="${TRC}" stroke-width="3" stroke-dasharray="3 4" fill="none" vector-effect="non-scaling-stroke"/>${c.ns.map(n=>mk(n.x,n.y)).join('')}</g>`;
   }).join('')+'</g>';
-  s+='<g id="gMe"></g><g id="gSel"></g>';
+  s+='<g id="gRoute"></g><g id="gMe"></g><g id="gSel"></g>';
   gMap.innerHTML=s;
 }
 buildMap();
@@ -411,8 +448,8 @@ function nearLabels(w,h,k,nice){
 const DIM='.25'; // 강조하지 않는 노선: 투명도 75% (불투명도 25%)
 function visibleC(c){return true} // 모든 노선을 그림 (선택 안 된 노선은 흐리게)
 // 강조할 노선: 메뉴에서 고른 노선이 우선, 없으면 위치로 알아낸 주행 노선. 나머지는 투명도 75%
-function hlSet(){if(on.size<LINES.length)return on;if(ride.lines.size)return ride.lines;return null}
-function dimC(c,H){return H&&!c.lines.some(l=>H.has(l))}
+function hlSet(){if(route.res)return route.H;if(on.size<LINES.length)return on;if(ride.lines.size)return ride.lines;return null}
+function dimC(c,H){return H&&!c.lines.some(l=>H.has(l))&&!(route.res&&route.key.has(c))}
 function render(){
   raf=0;
   const w=W(),h=H(),k=view.k;
@@ -424,10 +461,11 @@ function render(){
   const HL=hlSet();
   for(const c of clusters){
     const isSel=sel===c;
-    if(!isSel&&!(showAll||(showTr&&c.tr)))continue;
+    const isKey=route.res&&route.key.has(c);
+    if(!isSel&&!isKey&&!(showAll||(showTr&&c.tr)))continue;
     const sx=w/2+(c.x-view.x)*k,sy=h/2+(c.y-view.y)*k;
     if(sx<-60||sx>w+60||sy<-20||sy>h+20)continue;
-    L+=`<text class="lbl${c.tr?' t':''}${isSel?' s':''}${!isSel&&dimC(c,HL)?' dim':''}${isSel&&selBlink?' blink':''}" x="${(sx+(c.tr?9:7)).toFixed(1)}" y="${(sy+4).toFixed(1)}">${esc(c.name)}</text>`;
+    L+=`<text class="lbl${c.tr||isKey?' t':''}${isSel?' s':''}${!isSel&&dimC(c,HL)?' dim':''}${isSel&&selBlink?' blink':''}" x="${(sx+(c.tr?9:7)).toFixed(1)}" y="${(sy+4).toFixed(1)}">${esc(c.name)}</text>`;
   }
   if(me){const sx=w/2+(me.x-view.x)*k,sy=h/2+(me.y-view.y)*k;L+=`<text class="lbl s" style="fill:var(--acc)" x="${(sx-12).toFixed(1)}" y="${(sy+24).toFixed(1)}" text-anchor="end">내 위치</text>`}
   // 축척 막대
@@ -525,10 +563,13 @@ function select(c,pan=true,blink=false){
     nb+=`<h3><span class="badge" style="background:${COLOR[l]||'#888'}">${esc(lname(l))}</span>이웃 역</h3>`;
     nb+=list.map(({e,o,from})=>{const d=Math.hypot(o.x-from.x,o.y-from.y);return`<button data-go="${o.c.i}"><span>${esc(o.name)}</span><span class="src">${(d/1000).toFixed(1)}km · ${SRC[e.src]}</span><span class="t">${fmt(e.s)}</span></button>`}).join('');
   });
-  $('info').innerHTML=`<h2>${esc(c.name)}</h2><div>${badges}</div><div class="co">위도·경도 ${co}</div><div class="nb">${nb}</div>`;
+  $('info').innerHTML=`<h2>${esc(c.name)}</h2><div>${badges}</div><div class="setr"><button class="mbtn" data-set="rFrom">출발</button><button class="mbtn" data-set="rVia">경유</button><button class="mbtn" data-set="rTo">도착</button></div><div class="co">위도·경도 ${co}</div><div class="nb">${nb}</div>`;
   schedule();
 }
-$('info').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)select(clusters[+b.dataset.go])});
+$('info').addEventListener('click',e=>{
+  const s=e.target.closest('[data-set]');if(s&&sel){setPt(s.dataset.set,sel);return}
+  const b=e.target.closest('[data-go]');if(b)select(clusters[+b.dataset.go]);
+});
 
 // ── 검색 ──
 const res=$('res');
@@ -541,6 +582,150 @@ function search(){
 $('q').addEventListener('input',search);
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=res.querySelector('[data-go]');if(b)b.click()}});
 res.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){select(clusters[+b.dataset.go]);if(innerWidth<900)box.scrollIntoView({behavior:'smooth',block:'start'})}});
+
+// ── 경로 찾기: 역(노선별 점)과 역 사이 이동시간으로 최단 경로(다익스트라) ──
+const TF_SEC=300;       // 환승 기본 시간(초): 갈아타는 통로 걷기 + 열차 기다리기 평균
+const TF_PEN=180;       // '최소 시간'에서도 환승 한 번마다 3분을 더 무겁게 쳐서, 몇 분 아끼려고 여러 번 갈아타는 경로를 피함 (표시 시간에는 안 넣음)
+const TF_FEW=3600;      // '최소 환승'일 때 환승 한 번에 매기는 큰 벌점
+const route={res:null,H:new Set(),cs:new Set(),key:new Set(),mode:'fast',pt:{rFrom:null,rVia:null,rTo:null}};
+const cLabel=c=>clusters.filter(o=>o.name===c.name).length>1?`${c.name} (${c.lines.map(lname).join('·')})`:c.name;
+// 같은 역(묶음) 안에서 노선을 갈아타는 비용. 역 밖 환승(300m 넘게 떨어진 승강장)은 걷는 시간 추가
+const tfCost=(a,b)=>TF_SEC+Math.round(Math.hypot(a.x-b.x,a.y-b.y)/1.2);
+function dijkstra(init,few){
+  const N=nodes.length,dist=new Float64Array(N).fill(Infinity),prev=new Int32Array(N).fill(-1),tf=new Uint8Array(N),done=new Uint8Array(N);
+  for(const[i,d]of init){dist[i]=d}
+  for(;;){
+    let u=-1,best=Infinity;for(let i=0;i<N;i++)if(!done[i]&&dist[i]<best){best=dist[i];u=i}
+    if(u<0)break;done[u]=1;const n=nodes[u];
+    const relax=(v,w,isTf)=>{if(dist[u]+w<dist[v]){dist[v]=dist[u]+w;prev[v]=u;tf[v]=isTf?1:0}};
+    for(const e of adj[u])relax(e.a===u?e.b:e.a,e.s,false);
+    for(const m of n.c.ns)if(m!==n)relax(m.i,tfCost(n,m)+(few?TF_FEW:TF_PEN),true);
+  }
+  return{dist,prev};
+}
+function pathTo(R,target){const p=[];for(let v=target;v>=0;v=R.prev[v])p.unshift(v);return p}
+function bestIn(R,c){let b=null;for(const n of c.ns)if(!b||R.dist[n.i]<R.dist[b.i])b=n;return b&&R.dist[b.i]<Infinity?b:null}
+function findRoute(a,v,b,few){
+  if(a===b&&!v)return null;
+  const legs=v?[[a,v],[v,b]]:[[a,b]];let init=a.ns.map(n=>[n.i,0]),path=[];
+  for(const[,to]of legs){
+    const R=dijkstra(init,few),end=bestIn(R,to);if(!end)return null;
+    let p=pathTo(R,end.i);if(path.length)p=p.slice(1);path=path.concat(p);
+    init=[[end.i,0]];
+  }
+  // 출발역·도착역 안에서의 쓸데없는 갈아타기(같은 역 다른 승강장) 잘라내기
+  while(path.length>1&&nodes[path[0]].c===nodes[path[1]].c)path.shift();
+  while(path.length>1&&nodes[path.at(-1)].c===nodes[path.at(-2)].c)path.pop();
+  // 구간 나누기: 같은 노선을 타고 가는 덩어리
+  const legsOut=[];let cur=null,tfs=[];
+  for(let k=1;k<path.length;k++){
+    const A=nodes[path[k-1]],B=nodes[path[k]];
+    if(A.c===B.c){tfs.push({at:A.c,from:A.line,to:B.line,s:tfCost(A,B)});cur=null;continue}
+    const e=adj[A.i].find(e=>(e.a===A.i&&e.b===B.i)||(e.b===A.i&&e.a===B.i));
+    if(!cur||cur.line!==A.line){cur={line:A.line,ns:[A],s:0,tfBefore:tfs.at(-1)&&tfs.at(-1).at===A.c?tfs.at(-1):null};legsOut.push(cur)}
+    cur.ns.push(B);cur.s+=e.s;
+  }
+  legsOut.forEach(l=>l.dir=dirLabel(l.ns[0],l.ns[1]));
+  const ride=legsOut.reduce((s,l)=>s+l.s,0),tfTime=legsOut.reduce((s,l)=>s+(l.tfBefore?l.tfBefore.s:0),0);
+  return{legs:legsOut,ride,tfTime,total:ride+tfTime,tf:legsOut.length-1,stops:legsOut.reduce((s,l)=>s+l.ns.length-1,0),from:a,via:v,to:b};
+}
+// 진행 방향: 같은 노선을 따라 끝(종점이나 갈림길)까지 가 본 역 → "○○ 방면"
+// 2호선 순환 본선: 2호선 연결에서 끝 역(이웃 1개)을 계속 떼어 내면 고리만 남음 → 그 고리 위 역들
+const LOOP2=(()=>{const ns=nodes.filter(n=>n.line==='2'),deg=new Map(ns.map(n=>[n,adj[n.i].filter(e=>e.line==='2').length])),q=ns.filter(n=>deg.get(n)<=1),out=new Set();
+  while(q.length){const n=q.pop();if(out.has(n))continue;out.add(n);for(const e of adj[n.i]){if(e.line!=='2')continue;const o=nodes[e.a===n.i?e.b:e.a];if(out.has(o))continue;deg.set(o,deg.get(o)-1);if(deg.get(o)<=1)q.push(o)}}
+  const loop=new Set(ns.filter(n=>!out.has(n)));const cx=[...loop].reduce((s,n)=>s+n.x,0)/loop.size,cy=[...loop].reduce((s,n)=>s+n.y,0)/loop.size;return{loop,cx,cy}})();
+function dirLabel(A,B){
+  if(A.line==='2'&&LOOP2.loop.has(A)&&LOOP2.loop.has(B)){
+    // 화면 좌표(아래쪽이 +y)에서 고리 중심 기준 시계방향이면 내선 (시청→을지로입구 = 내선)
+    const cw=(A.x-LOOP2.cx)*(B.y-A.y)-(A.y-LOOP2.cy)*(B.x-A.x)>0;
+    return`${cw?'내선':'외선'} 순환 · 다음 역 ${B.name}`;
+  }
+  let prev=A,cur=B,steps=0;
+  for(;;){
+    const nx=adj[cur.i].map(e=>nodes[e.a===cur.i?e.b:e.a]).filter(o=>o.line===A.line&&o!==prev);
+    if(nx.length!==1||++steps>200)break;
+    if(nx[0]===A)return`다음 역 ${B.name}`; // 순환선(2호선 본선)
+    prev=cur;cur=nx[0];
+  }
+  return`${cur.name} 방면`;
+}
+const mm=s=>{const m=Math.round(s/60);return m>=60?`${Math.floor(m/60)}시간 ${m%60}분`:`${m}분`};
+function drawRoute(r){
+  const g=$('gRoute');if(!r){g.innerHTML='';return}
+  let s='';
+  for(const l of r.legs){
+    const d='M'+l.ns.map(n=>n.px.toFixed(1)+' '+n.py.toFixed(1)).join('L');
+    s+=`<path d="${d}" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`+
+       `<path d="${d}" fill="none" stroke="${COLOR[l.line]||'#888'}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+  }
+  for(const l of r.legs)for(const n of l.ns.slice(1,-1))s+=dot(n.px,n.py,6,'#fff');
+  const mk=(c,col,w)=>dot(c.x,c.y,w+6,'#fff')+dot(c.x,c.y,w,col)+dot(c.x,c.y,6,'#fff');
+  r.legs.slice(1).forEach(l=>s+=mk(l.ns[0].c,'#2b3038',14));
+  if(r.via)s+=mk(r.via,'#7c3aed',16);
+  s+=mk(r.from,'#16a34a',18)+mk(r.to,'#dc2626',18);
+  g.innerHTML=s;
+}
+function showRoute(fit=true){
+  const{rFrom:a,rVia:v,rTo:b}=route.pt,out=$('rOut');
+  route.res=null;route.cs=new Set();route.key=new Set();drawRoute(null);
+  if(!a||!b){out.innerHTML='<p class="hint">출발역과 도착역을 정하면 바로 경로를 찾습니다.</p>';applyLines();schedule();return}
+  const r=findRoute(a,v,b,route.mode==='few');
+  if(!r||!r.legs.length){out.innerHTML='<p class="hint">이어지는 경로를 찾지 못했습니다.</p>';applyLines();schedule();return}
+  route.res=r;route.H=new Set();
+  r.legs.forEach(l=>l.ns.forEach(n=>route.cs.add(n.c)));
+  route.key=new Set([a,b,...(v?[v]:[]),...r.legs.map(l=>l.ns[0].c)]);
+  drawRoute(r);applyLines();
+  const badge=l=>`<span class="badge" style="background:${COLOR[l]||'#888'}">${esc(lname(l))}</span>`;
+  let h=`<div class="rsum"><b>약 ${mm(r.total)}</b><span>환승 ${r.tf}회 · ${r.stops}개 역${r.via?` · ${esc(r.via.name)} 경유`:''}</span></div><ol class="rsteps">`;
+  r.legs.forEach((l,i)=>{
+    const mid=l.ns.slice(1,-1).map(n=>n.c===r.via?`<b>${esc(n.name)}(경유)</b>`:esc(n.name)).join(' · ');
+    const head=l.tfBefore?`<span class="st">${esc(l.ns[0].name)}</span> 환승 ${badge(l.tfBefore.from)} → ${badge(l.line)} <span class="m">· 걷기·기다리기 약 ${mm(l.tfBefore.s)}</span><br><span class="m">${esc(l.dir)}</span>`
+                         :`<span class="st">${esc(l.ns[0].name)}</span> 승차 ${badge(l.line)} <span class="m">${esc(l.dir)}</span>`;
+    h+=`<li${l.tfBefore?' class="tf"':''} style="--c:${COLOR[l.line]||'#888'}">${head}<br>`+
+       `<span class="m">${l.ns.length-1}개 역 · 약 ${mm(l.s)}</span>${mid?`<details><summary>지나는 역 보기</summary><span class="m">${mid}</span></details>`:''}</li>`;
+  });
+  const last=r.legs.at(-1).ns.at(-1);
+  h+=`<li style="--c:#dc2626"><span class="st">${esc(last.name)}</span> 하차</li></ol>`;
+  h+=`<p class="rnote">역간 평균 소요시간 합계에 환승마다 약 ${TF_SEC/60}분(역 밖 환승은 걷는 시간 추가)을 더한 추정입니다. 열차 시간표·급행·배차 간격은 반영하지 않습니다.</p>`;
+  out.innerHTML=h;
+  if(fit){fitTo([...route.cs],60);if(innerWidth<900)box.scrollIntoView({behavior:'smooth',block:'start'})}
+  schedule();
+}
+function setPt(id,c){
+  route.pt[id]=c;$(id).value=c?cLabel(c):'';
+  if(id!=='rVia'&&route.pt.rFrom&&route.pt.rTo)showRoute();
+  else if(id==='rVia'&&route.pt.rFrom&&route.pt.rTo)showRoute();
+  else{showRoute(false);if(c)$(id==='rFrom'?'rTo':'rFrom').focus({preventScroll:true})}
+}
+// 입력칸 자동완성
+['rFrom','rVia','rTo'].forEach(id=>{
+  const inp=$(id),row=inp.parentElement;let box2=null,idx=0;
+  const close=()=>{if(box2){box2.remove();box2=null}};
+  const hits=q=>clusters.filter(c=>c.name.includes(q)).sort((a,b)=>(b.name.startsWith(q)-a.name.startsWith(q))||a.name.length-b.name.length).slice(0,6);
+  const paint=()=>box2.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===idx));
+  inp.addEventListener('input',()=>{
+    route.pt[id]=null;const q=inp.value.trim();close();if(!q){showRoute(false);return}
+    const h=hits(q);if(!h.length)return;
+    box2=document.createElement('div');box2.className='rsug';box2.setAttribute('role','listbox');
+    box2.innerHTML=h.map(c=>`<button type="button" data-c="${c.i}">${esc(c.name)} ${c.lines.map(l=>`<span class="badge" style="background:${COLOR[l]||'#888'}">${esc(lname(l))}</span>`).join(' ')}</button>`).join('');
+    row.appendChild(box2);idx=0;paint();
+    box2.addEventListener('pointerdown',e=>e.preventDefault()); // 누르는 동안 입력칸 포커스 유지
+    box2.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){close();setPt(id,clusters[+b.dataset.c])}});
+  });
+  inp.addEventListener('keydown',e=>{
+    if(!box2)return;const n=box2.querySelectorAll('button').length;
+    if(e.key==='ArrowDown'){idx=(idx+1)%n;paint();e.preventDefault()}
+    else if(e.key==='ArrowUp'){idx=(idx+n-1)%n;paint();e.preventDefault()}
+    else if(e.key==='Enter'){box2.querySelectorAll('button')[idx].click();e.preventDefault()}
+    else if(e.key==='Escape')close();
+  });
+  inp.addEventListener('blur',()=>setTimeout(()=>{close();if(!route.pt[id]&&inp.value.trim()){const c=clusters.find(c=>c.name===inp.value.trim());if(c)setPt(id,c)}},150));
+});
+$('routeCard').addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x)setPt(x.dataset.x,null)});
+const setMode=m=>{route.mode=m;$('rFast').setAttribute('aria-pressed',m==='fast');$('rFew').setAttribute('aria-pressed',m==='few');if(route.res)showRoute()};
+$('rFast').onclick=()=>setMode('fast');$('rFew').onclick=()=>setMode('few');
+$('rSwap').onclick=()=>{const{rFrom:a,rTo:b}=route.pt;route.pt.rFrom=b;route.pt.rTo=a;$('rFrom').value=b?cLabel(b):'';$('rTo').value=a?cLabel(a):'';showRoute()};
+$('rClear').onclick=()=>{['rFrom','rVia','rTo'].forEach(id=>{route.pt[id]=null;$(id).value=''});showRoute(false)};
 
 // ── 노선 켜고 끄기 ──
 function applyLines(){
