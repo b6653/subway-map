@@ -59,6 +59,30 @@ button,input{font:inherit}
 <style>
 .stage{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
 @media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+/* PC: 오른쪽 칸 순서 = 검색, 경로, 내 위치, 역 정보 */
+.pg{display:contents}
+.card.search{order:1}#routeCard{order:2}#meCard{order:3}#info{order:4}
+.tabbar,.rchip{display:none}
+/* 휴대폰: 지도·경로·역 정보·내 위치를 좌우로 넘기는 페이지 */
+@media(max-width:900px){
+  :root{--pgh:calc(100svh - 206px)}
+  .stage{display:flex;gap:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;scroll-behavior:smooth}
+  .stage::-webkit-scrollbar{display:none}
+  .stage>.side{display:contents}
+  .stage>.mapbox,.pg{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+  .stage>.mapbox{order:0;height:var(--pgh)!important;min-height:300px}
+  .pg{display:flex;flex-direction:column;gap:12px;height:var(--pgh);min-height:300px;overflow-y:auto;overscroll-behavior-y:contain;padding:0 2px 12px;box-sizing:border-box}
+  #pgRoute{order:1}#pgInfo{order:2}#pgMe{order:3}
+  .pg>.card{order:0}
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(0,0,0,.06)}
+  .tabbar button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;border:0;background:none;color:var(--mute);font-size:12px;cursor:pointer;border-radius:10px}
+  .tabbar svg{width:22px;height:22px}
+  .tabbar button[aria-current=page]{color:var(--acc);font-weight:800}
+  .tabbar .dotn{position:absolute;top:4px;right:calc(50% - 18px);width:8px;height:8px;border-radius:50%;background:#E8336D}
+  body{padding-bottom:64px}
+  .rchip{display:flex;position:absolute;left:50%;transform:translateX(-50%);top:12px;z-index:6;max-width:calc(100% - 140px);align-items:center;gap:6px;min-height:38px;padding:0 12px;border-radius:999px;border:1.5px solid var(--acc);background:var(--panel);color:var(--ink);font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.14);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rchip[hidden]{display:none}
+}
 .mapbox{position:relative;height:max(480px,72vh);border-radius:16px;overflow:hidden;background:var(--paper);border:1px solid var(--line);touch-action:none;cursor:grab}
 .mapbox.drag{cursor:grabbing}
 .mapbox>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -170,6 +194,7 @@ button,input{font:inherit}
 .seg button+button{border-left:1.5px solid var(--line)}
 .seg button[aria-pressed=true]{background:var(--acc);color:#fff;font-weight:700}
 .dial{position:relative;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:4px;margin-top:8px;height:200px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.dial[hidden]{display:none}
 .dial::before{content:'';position:absolute;left:6px;right:6px;top:80px;height:40px;border-radius:10px;background:var(--bg);pointer-events:none}
 .wheel{position:relative;height:200px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;
   -webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);touch-action:pan-y}
@@ -181,6 +206,8 @@ button,input{font:inherit}
 .rday{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:13px;color:var(--mute)}
 .rday b{color:var(--ink)}
 .rday select{min-height:32px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-size:13px;margin-left:4px}
+.rmap{display:none;width:100%;margin-bottom:8px}
+@media(max-width:900px){.rmap{display:block}}
 .rtimes{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:2px 0 8px;font-variant-numeric:tabular-nums}
 .rtimes b{font-size:22px;font-weight:900}
 .rtimes span{color:var(--mute);font-size:13px}
@@ -246,6 +273,7 @@ button,input{font:inherit}
       <div class="legend2" aria-hidden="true"><span><svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="#2b3038"/><circle cx="8" cy="8" r="5" fill="#fff"/><circle cx="8" cy="8" r="3" fill="#2b3038"/></svg>환승역</span><span><svg width="16" height="16"><circle cx="8" cy="8" r="5.5" fill="#fff" stroke="#EF7C1C" stroke-width="3"/></svg>일반역</span></div>
       <div class="scale" id="scale" role="img" aria-label="축척"><div class="sb"><i></i><i></i><i></i><i></i></div><div class="sl"><span style="left:0">0</span><span id="sMid" style="left:50%"></span><span id="sEnd" style="left:100%"></span></div></div>
       <div class="nearTag" id="nearTag" role="status" hidden></div>
+      <button class="rchip" id="rChip" hidden></button>
       <div class="toast" id="toast" role="status" hidden></div>
       <div class="fbar" id="fbar" hidden>
         <label for="fInt">갱신 주기</label>
@@ -260,11 +288,16 @@ button,input{font:inherit}
       </div>
     </div>
     <aside class="side">
-      <div class="card search">
+      <div class="pg" id="pgInfo" data-pg="2"><div class="card search">
         <input id="q" type="search" placeholder="역 검색 (예: 마두)" autocomplete="off" aria-label="역 검색">
         <div class="res" id="res"></div>
       </div>
-      <div class="card route" id="routeCard">
+<div class="card info" id="info" aria-live="polite">
+        <h2>역을 눌러 보세요</h2>
+        <p class="hint">지도의 역을 누르거나 검색하면 노선, 좌표, 이웃 역까지의 소요시간이 나옵니다. 끌어서 이동하고, 휠이나 두 손가락으로 확대합니다.</p>
+      </div>
+      </div>
+      <div class="pg" id="pgRoute" data-pg="1"><div class="card route" id="routeCard">
         <h2>경로 찾기</h2>
         <div class="rrow"><label for="rFrom">출발</label><input id="rFrom" placeholder="출발역" autocomplete="off"><button class="here" id="rHereBtn" title="내 위치에서 가장 가까운 역">내 위치</button><button class="x" data-x="rFrom" aria-label="출발역 지우기">×</button></div>
         <label class="rauto"><input type="checkbox" id="rAuto">출발역을 내 위치에서 가장 가까운 역으로 자동 선택</label>
@@ -298,7 +331,8 @@ button,input{font:inherit}
         </details>
         <div id="rOut" aria-live="polite"><p class="hint">역 이름을 입력하거나, 지도에서 역을 눌러 '출발·경유·도착'으로 정하세요.</p></div>
       </div>
-      <div class="card me" id="meCard">
+      </div>
+      <div class="pg" id="pgMe" data-pg="3"><div class="card me" id="meCard">
         <h2 style="font-size:18px;margin-bottom:10px">내 위치와 가장 가까운 역</h2>
         <div class="mebtns">
           <button class="mbtn pri" id="mGps">기기 위치로 찾기</button>
@@ -311,12 +345,15 @@ button,input{font:inherit}
         <p class="hint" id="mMsg">위치를 정하면 가장 가까운 역 3곳을 거리순으로 보여 줍니다.</p>
         <div id="mList"></div>
       </div>
-      <div class="card info" id="info" aria-live="polite">
-        <h2>역을 눌러 보세요</h2>
-        <p class="hint">지도의 역을 누르거나 검색하면 노선, 좌표, 이웃 역까지의 소요시간이 나옵니다. 끌어서 이동하고, 휠이나 두 손가락으로 확대합니다.</p>
       </div>
     </aside>
   </div>
+  <nav class="tabbar" id="tabbar" aria-label="화면 전환">
+    <button data-go-pg="0" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>지도</button>
+    <button data-go-pg="1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>경로</button>
+    <button data-go-pg="2"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>역 정보<i class="dotn" id="infoDot" hidden></i></button>
+    <button data-go-pg="3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.3" fill="currentColor"/></svg>내 위치</button>
+  </nav>
 </section>
 
 <style>
@@ -520,8 +557,18 @@ function visibleC(c){return true} // 모든 노선을 그림 (선택 안 된 노
 // 강조할 노선: 메뉴에서 고른 노선이 우선, 없으면 위치로 알아낸 주행 노선. 나머지는 투명도 75%
 function hlSet(){if(route.res)return route.H;if(on.size<LINES.length)return on;if(ride.lines.size)return ride.lines;return null}
 function dimC(c,H){return H&&!c.lines.some(l=>H.has(l))&&!(route.res&&route.key.has(c))}
+// 이동·축소 한계: 화면 가운데가 맨 바깥 역(동서남북 끝)을 넘어가지 않고, 전체 노선도가 화면에 다 들어오는 배율보다 더 작아지지 않음
+const BX0=Math.min(...clusters.map(c=>c.x)),BX1=Math.max(...clusters.map(c=>c.x)),BY0=Math.min(...clusters.map(c=>c.y)),BY1=Math.max(...clusters.map(c=>c.y));
+const kMin=()=>Math.min(W()/(BX1-BX0),H()/(BY1-BY0))*.9;
+// 축척 막대 길이(m): 1·2·5 단위로 반올림
+function niceScale(w,k){const target=(w<600?110:150)/k,mag=10**Math.floor(Math.log10(target));return[1,2,5,10].map(m=>m*mag).filter(v=>v<=target).pop()||mag}
+function clampView(){
+  view.k=Math.min(Math.max(view.k,kMin()),5);
+  const m=niceScale(W(),view.k)<1000?NEAR_R:0; // 주변 지도가 나오는 확대 단계에선 끝 역 바깥으로 750m까지 더
+  view.x=Math.min(Math.max(view.x,BX0-m),BX1+m);view.y=Math.min(Math.max(view.y,BY0-m),BY1+m);
+}
 function render(){
-  raf=0;
+  raf=0;clampView();
   const w=W(),h=H(),k=view.k;
   gMap.setAttribute('transform',`translate(${w/2} ${h/2}) scale(${k}) translate(${-view.x} ${-view.y})`);
   styleOverlaps(k);
@@ -539,7 +586,7 @@ function render(){
   }
   if(me){const sx=w/2+(me.x-view.x)*k,sy=h/2+(me.y-view.y)*k;L+=`<text class="lbl s" style="fill:var(--acc)" x="${(sx-12).toFixed(1)}" y="${(sy+24).toFixed(1)}" text-anchor="end">내 위치</text>`}
   // 축척 막대
-  const target=(w<600?110:150)/k,mag=10**Math.floor(Math.log10(target)),nice=[1,2,5,10].map(m=>m*mag).filter(v=>v<=target).pop()||mag;
+  const nice=niceScale(w,k);
   const px=(nice*k).toFixed(0)+'px',km=nice>=1000,num=v=>km?String(+(v/1000).toFixed(2)):String(Math.round(v));
   const bar=$('scale');bar.querySelector('.sb').style.width=px;bar.querySelector('.sl').style.width=px;
   $('sMid').textContent=nice*k<90?'':num(nice/2);$('sEnd').textContent=num(nice)+(km?' km':' m');
@@ -552,7 +599,7 @@ const schedule=()=>{if(!raf)raf=requestAnimationFrame(render)};
 new ResizeObserver(schedule).observe(box);
 
 function zoomAt(f,sx,sy){
-  const w=W(),h=H(),k0=view.k,k1=Math.min(Math.max(k0*f,.004),5);
+  const w=W(),h=H(),k0=view.k,k1=Math.min(Math.max(k0*f,kMin()),5);
   const mx=view.x+(sx-w/2)/k0,my=view.y+(sy-h/2)/k0;
   view.k=k1;view.x=mx-(sx-w/2)/k1;view.y=my-(sy-h/2)/k1;schedule();
 }
@@ -565,7 +612,7 @@ function fitTo(items,pad=50){
 // ── 이동·확대 (마우스, 터치, 휠, 키보드) ──
 const ptrs=new Map();let drag=null,moved=false,pinch=null;
 box.addEventListener('pointerdown',e=>{
-  if(e.target.closest('.ctrls,.fbar'))return;
+  if(e.target.closest('.ctrls,.fbar,.rchip'))return;
   box.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;
   if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};
   if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:view.k};drag=null}
@@ -616,7 +663,15 @@ function pickAt(sx,sy){
 
 // ── 역 선택과 정보 패널 ──
 const fmt=s=>s>=60?`${Math.floor(s/60)}분 ${String(s%60).padStart(2,'0')}초`:`${s}초`;
+// ── 휴대폰: 좌우로 넘기는 페이지 (0 지도 · 1 경로 · 2 역 정보 · 3 내 위치) ──
+const stageEl=document.querySelector('.stage'),isPager=()=>matchMedia('(max-width:900px)').matches;let curPg=0;
+function setTab(i){curPg=i;$('tabbar').querySelectorAll('[data-go-pg]').forEach(b=>{if(+b.dataset.goPg===i)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(i===2)$('infoDot').hidden=true}
+function goPage(i,smooth=true){if(!isPager())return false;stageEl.scrollTo({left:i*stageEl.clientWidth,behavior:smooth?'smooth':'auto'});setTab(i);return true}
+let pgT=0;stageEl.addEventListener('scroll',()=>{clearTimeout(pgT);pgT=setTimeout(()=>{if(isPager())setTab(Math.round(stageEl.scrollLeft/stageEl.clientWidth))},80)},{passive:true});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go-pg]');if(b){e.preventDefault();goPage(+b.dataset.goPg)}});
+addEventListener('resize',()=>{if(isPager())stageEl.scrollTo({left:curPg*stageEl.clientWidth,behavior:'auto'})});
 function select(c,pan=true,blink=false){
+  if(isPager()&&curPg!==2)$('infoDot').hidden=false; // 역 정보 탭에 새 소식 표시
   sel=c;selBlink=blink;
   $('gSel').innerHTML=blink
     ?`<g class="halo">${dot(c.x,c.y,14,'#E8336D')}</g><g class="blink">${dot(c.x,c.y,24,'#E8336D')}${dot(c.x,c.y,c.tr?11:10,'#fff')}</g>`
@@ -635,7 +690,7 @@ function select(c,pan=true,blink=false){
   schedule();
 }
 $('info').addEventListener('click',e=>{
-  const s=e.target.closest('[data-set]');if(s&&sel){setPt(s.dataset.set,sel);return}
+  const s=e.target.closest('[data-set]');if(s&&sel){setPt(s.dataset.set,sel);goPage(1);return}
   const b=e.target.closest('[data-go]');if(b)select(clusters[+b.dataset.go]);
 });
 
@@ -649,7 +704,7 @@ function search(){
 }
 $('q').addEventListener('input',search);
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=res.querySelector('[data-go]');if(b)b.click()}});
-res.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){select(clusters[+b.dataset.go]);if(innerWidth<900)box.scrollIntoView({behavior:'smooth',block:'start'})}});
+res.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){select(clusters[+b.dataset.go]);goPage(0)}});
 
 // ── 경로 찾기: 역(노선별 점)과 역 사이 이동시간으로 최단 경로(다익스트라) ──
 const TF_PEN=180;       // '최소 시간'에서도 환승 한 번마다 3분을 더 무겁게 쳐서, 몇 분 아끼려고 여러 번 갈아타는 경로를 피함 (표시 시간에는 안 넣음)
@@ -752,7 +807,7 @@ function drawRoute(r){
 }
 function showRoute(fit=true){
   const{rFrom:a,rVia:v,rTo:b}=route.pt,out=$('rOut');
-  route.res=null;route.cs=new Set();route.key=new Set();drawRoute(null);
+  route.res=null;route.cs=new Set();route.key=new Set();drawRoute(null);$('rChip').hidden=true;
   const exBar=exBarHtml();
   if(!a||!b){out.innerHTML=exBar+'<p class="hint">출발역과 도착역을 정하면 바로 경로를 찾습니다.</p>';applyLines();schedule();return}
   const inl=l=>`<button class="mbtn rinl" data-inl="${esc(l)}">${esc(lname(l))} 다시 포함</button>`;
@@ -782,7 +837,7 @@ function showRoute(fit=true){
   drawRoute(r);applyLines();
   const badge=l=>`<span class="badge" style="background:${COLOR[l]||'#888'}">${esc(lname(l))}</span>`;
   const E=`<span class="est" title="이 노선은 시각표 데이터가 없어 배차 간격으로 추정">추정</span>`;
-  let h=exBar+`<div class="rtimes"><b>${hhmm(r.depart)} 승차 → ${hhmm(r.arrive)} 도착</b><span>${tsel.mode==='arr'?`${hhmm(q.sec)}까지 도착하려면`:`${hhmm(r.t0)} 출발 기준`} · ${DAYNAME[r.depart>=86400?q.days[1]:q.day]} 시각표</span></div>`+
+  let h=exBar+`<button class="mbtn pri rmap" data-go-pg="0">지도에서 경로 보기</button><div class="rtimes"><b>${hhmm(r.depart)} 승차 → ${hhmm(r.arrive)} 도착</b><span>${tsel.mode==='arr'?`${hhmm(q.sec)}까지 도착하려면`:`${hhmm(r.t0)} 출발 기준`} · ${DAYNAME[r.depart>=86400?q.days[1]:q.day]} 시각표</span></div>`+
     `<div class="rsum"><b>약 ${mm(r.total)}</b><span>환승 ${r.tf}회 · ${r.stops}개 역${r.via?` · ${esc(r.via.name)} 경유`:''}${tsel.mode!=='arr'&&r.firstWait>=60?` · 첫 열차까지 ${mm(r.firstWait)} 기다림`:''}</span></div>`+
     (tsel.mode!=='arr'&&r.firstWait>2*3600?`<p class="hint" style="color:#b45309">운행이 끝난 시간이라 첫차 기준으로 계산했습니다.</p>`:'')+`<ol class="rsteps">`;
   r.legs.forEach((l,i)=>{
@@ -798,7 +853,8 @@ function showRoute(fit=true){
   const ttLines=[...new Set(r.legs.filter(l=>!l.est).map(l=>lname(l.line)))];
   h+=`<p class="rnote">${ttLines.length?`${ttLines.join('·')}: 서울교통공사 열차운행시각표(2026.9.1 기준, ${DAYNAME[r.depart>=86400?q.days[1]:q.day]})의 실제 출발 시각. `:''}${r.anyEst?`'추정' 표시 노선: 시각표 데이터가 없어 평소 배차 간격의 절반을 기다린다고 계산했습니다(운행 05:30~24:00 가정). `:''}역 사이 이동은 평균 소요시간, 환승 통로 걷기는 약 ${TF_WALK/60}분(역 밖 환승은 거리만큼 추가)입니다. 지연·임시 열차는 반영하지 않습니다.</p>`;
   out.innerHTML=h;
-  if(fit){fitTo([...route.cs],60);if(innerWidth<900)box.scrollIntoView({behavior:'smooth',block:'start'})}
+  if(fit)fitTo([...route.cs],60); // 휴대폰에선 경로 페이지에 머물고, 지도는 미리 맞춰 둠 ('지도에서 보기'·지도 위 요약 버튼)
+  const chip=$('rChip');chip.hidden=false;chip.setAttribute('aria-label','경로 자세히 보기');chip.textContent=`${hhmm(r.depart)} → ${hhmm(r.arrive)} · ${mm(r.total)}`;
   schedule();
 }
 // ── 시간 기준 경로: 평일/토요일/휴일 시각표 + 열차를 기다리는 시간 ──
@@ -1059,7 +1115,7 @@ $('rHereBtn').onclick=locateForRoute;
 $('rAuto').onchange=()=>{saveAuto();if($('rAuto').checked)locateForRoute();else rHere('')};
 // 지도 오른쪽 위 '경로 찾기' 버튼: 경로 입력 칸으로 이동
 $('vRoute').onclick=()=>{
-  const card=$('routeCard');card.scrollIntoView({behavior:'smooth',block:'start'});
+  const card=$('routeCard');if(!goPage(1))card.scrollIntoView({behavior:'smooth',block:'start'});
   card.classList.remove('flash');void card.offsetWidth;card.classList.add('flash');
   if($('rAuto').checked)locateForRoute();
   setTimeout(()=>{const id=!route.pt.rFrom&&!$('rAuto').checked?'rFrom':!route.pt.rTo?'rTo':null;if(id)$(id).focus({preventScroll:true})},450);
@@ -1121,7 +1177,8 @@ function setMe(lat,lon,acc,label,mode='fit'){
   }
   if(mode==='fit'){const pad=Math.max(ranked[0].d*1.4,acc&&acc<4000?acc:0,1500);view.x=(x+near.x)/2;view.y=(y+near.y)/2;view.k=Math.min(W(),H())/(2*pad+200);schedule()}
 }
-$('mList').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)select(clusters[+b.dataset.go])});
+$('mList').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){select(clusters[+b.dataset.go]);goPage(0)}});
+$('rChip').addEventListener('click',()=>goPage(1));
 // 위치 실패 원인별 안내
 function geoErr(err){
   const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua);
@@ -1246,7 +1303,7 @@ $('vFollow').addEventListener('click',()=>follow.on?stopFollow():startFollow());
 fInt.addEventListener('change',()=>{try{localStorage.setItem('followInterval',fInt.value)}catch(e){}if(follow.on)runFollow()});
 // 다른 탭으로 갔다 오면 바로 한 번 갱신
 document.addEventListener('visibilitychange',()=>{if(follow.on&&!document.hidden)runFollow()});
-$('mTap').addEventListener('click',()=>setTap(!tapMode));
+$('mTap').addEventListener('click',()=>{setTap(!tapMode);if(tapMode)goPage(0)});
 $('mForm').addEventListener('submit',e=>{
   e.preventDefault();
   const m=$('mCo').value.match(/-?\d+(?:\.\d+)?/g);
