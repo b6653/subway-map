@@ -217,7 +217,7 @@ button,input{font:inherit}
 </style>
 <footer class="band foot" style="padding-top:0">
   <div class="wrap">
-    <p>데이터: <a href="https://github.com/minseok852/subway-etl">minseok852/subway-etl</a>의 station_nodes.csv·station_edges.csv. 원본은 서울교통공사 열차운행시각표 등 공공데이터(공공누리 제1유형)이며, 일부 역 좌표는 Wikidata 값입니다. 한강 수면은 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a>(ODbL) 데이터의 한강·여의도 샛강 다중 폴리곤을 약 8m 오차 이내로 단순화해 그렸습니다. 하류 끝(김포·일산 경계)은 데이터 범위에서 잘려 직선으로 닫았습니다. 축척이 200m 미만으로 확대되면 화면 가운데에서 가장 가까운 역의 반경 500m 도로·건물·공원·출구와 지명·건물·주요 시설 이름도 같은 OpenStreetMap 데이터로 그립니다(수도권 전 역).</p>
+    <p>데이터: <a href="https://github.com/minseok852/subway-etl">minseok852/subway-etl</a>의 station_nodes.csv·station_edges.csv. 원본은 서울교통공사 열차운행시각표 등 공공데이터(공공누리 제1유형)이며, 일부 역 좌표는 Wikidata 값입니다. 한강 수면은 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a>(ODbL) 데이터의 한강·여의도 샛강 다중 폴리곤을 약 8m 오차 이내로 단순화해 그렸습니다. 하류 끝(김포·일산 경계)은 데이터 범위에서 잘려 직선으로 닫았습니다. 축척이 500m 미만으로 확대되면 화면 가운데에서 가장 가까운 역의 반경 500m 도로·건물·공원·출구와 지명·건물·주요 시설 이름도 같은 OpenStreetMap 데이터로 그립니다(수도권 전 역).</p>
     <p>선은 이웃한 두 역을 곧게 이은 것이라, 실제 선로의 곡선은 생략되어 있습니다. 소요시간 '시각표'는 열차운행시각표 실측값, '추정'은 데이터 제공자가 추정한 값입니다. 급행 전용 구간은 빠져 있습니다.</p>
   </div>
 </footer>
@@ -323,7 +323,7 @@ const view={x:0,y:-1500,k:.045};
 const ZSTEP=1.5,TR_K=.03; // 확대 버튼 한 단계 배율, 환승역 이름이 나오는 배율
 const W=()=>box.clientWidth,H=()=>box.clientHeight;
 let sel=null,raf=0,me=null,selBlink=false;
-// ── 역 주변 500m 지도: 축척이 200m 미만이면 화면 중심에서 가장 가까운 역의 주변(OpenStreetMap)을 그림 ──
+// ── 역 주변 500m 지도: 축척이 500m 미만이면 화면 중심에서 가장 가까운 역의 주변(OpenStreetMap)을 그림 ──
 const NEAR_R=500;
 const near={on:false,c:null,d:null,cache:new Map(),avail:null,loading:null};
 fetch('near/index.json').then(r=>r.ok?r.json():[]).then(a=>{near.avail=new Set(a);schedule()}).catch(()=>{near.avail=null});
@@ -391,7 +391,7 @@ function nearLabels(w,h,k,nice){
   const fits=(x0,y0,x1,y1)=>{if(x0<2||x1>w-2||y0<2||y1>h-2)return false;for(const b of boxes)if(x0<b[2]&&x1>b[0]&&y0<b[3]&&y1>b[1])return false;boxes.push([x0,y0,x1,y1]);return true};
   {const mb=box.getBoundingClientRect();box.querySelectorAll('.ctrls,.nearTag,.scale,.legend2,.north,.fbar,.toast').forEach(el=>{if(el.hidden||!el.offsetParent)return;const r=el.getBoundingClientRect();if(r.width)boxes.push([r.left-mb.left-4,r.top-mb.top-4,r.right-mb.left+4,r.bottom-mb.top+4])})} // 버튼·범례 밑에는 글자를 두지 않음
   const tw=(s,px)=>[...s].reduce((a,ch)=>a+(ch.charCodeAt(0)>0x2e80?px:px*.6),0);
-  for(const e of near.ex){const[sx,sy]=S(e.x,e.y);if(sx<-12||sx>w+12||sy<-12||sy>h+12)continue;
+  if(nice<=100)for(const e of near.ex){const[sx,sy]=S(e.x,e.y);if(sx<-12||sx>w+12||sy<-12||sy>h+12)continue;
     const t=String(e.r||'').slice(0,3),r=t.length>1?10:8;boxes.push([sx-r,sy-r,sx+r,sy+r]);
     L+=`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${r}" fill="#1a9e5a" stroke="#fff" stroke-width="1.5"/>`+(t?`<text class="ex" x="${sx.toFixed(1)}" y="${(sy+3.5).toFixed(1)}" text-anchor="middle">${esc(t)}</text>`:'');
   }
@@ -427,9 +427,9 @@ function render(){
   const target=(w<600?110:150)/k,mag=10**Math.floor(Math.log10(target)),nice=[1,2,5,10].map(m=>m*mag).filter(v=>v<=target).pop()||mag;
   const px=(nice*k).toFixed(0)+'px',km=nice>=1000,num=v=>km?String(+(v/1000).toFixed(2)):String(Math.round(v));
   const bar=$('scale');bar.querySelector('.sb').style.width=px;bar.querySelector('.sl').style.width=px;
-  $('sMid').textContent=num(nice/2);$('sEnd').textContent=num(nice)+(km?' km':' m');
+  $('sMid').textContent=nice*k<90?'':num(nice/2);$('sEnd').textContent=num(nice)+(km?' km':' m');
   bar.setAttribute('aria-label',`축척: 막대 길이 ${num(nice)}${km?'km':'m'}`);
-  nearUpdate(nice<200);
+  nearUpdate(nice<500);
   if(near.c&&near.d)L+=nearLabels(w,h,k,nice);
   gLbl.innerHTML=L;
 }
