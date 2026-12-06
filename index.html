@@ -102,7 +102,7 @@ button,input{font:inherit}
 .north{position:absolute;left:14px;top:12px;font-size:13px;font-weight:700;color:var(--mute);pointer-events:none}
 .lbl{font-size:12px;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:3.5px;stroke-linejoin:round;pointer-events:none}
 .lbl.t{font-weight:700;font-size:13px}
-.lbl.dim{opacity:.5}
+.lbl.dim{opacity:.25}
 .rideTag{color:var(--ink)}
 .nearTag{position:absolute;left:12px;bottom:58px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.12);pointer-events:none;max-width:calc(100% - 90px)}
 .nearTag b{font-weight:800}
@@ -408,8 +408,9 @@ function nearLabels(w,h,k,nice){
   }
   return L;
 }
+const DIM='.25'; // 강조하지 않는 노선: 투명도 75% (불투명도 25%)
 function visibleC(c){return true} // 모든 노선을 그림 (선택 안 된 노선은 흐리게)
-// 강조할 노선: 메뉴에서 고른 노선이 우선, 없으면 위치로 알아낸 주행 노선. 나머지는 50% 투명도
+// 강조할 노선: 메뉴에서 고른 노선이 우선, 없으면 위치로 알아낸 주행 노선. 나머지는 투명도 75%
 function hlSet(){if(on.size<LINES.length)return on;if(ride.lines.size)return ride.lines;return null}
 function dimC(c,H){return H&&!c.lines.some(l=>H.has(l))}
 function render(){
@@ -545,10 +546,10 @@ res.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){sel
 function applyLines(){
   const H=hlSet(),gTr=$('gTr');
   gMap.querySelectorAll(':scope>g[data-l]').forEach(g=>{
-    const hi=!H||H.has(g.dataset.l);g.style.opacity=hi?'':'.5';
+    const hi=!H||H.has(g.dataset.l);g.style.opacity=hi?'':DIM;
     if(H&&hi)gMap.insertBefore(g,gTr); // 강조 노선을 흐린 노선 위에 그림
   });
-  gMap.querySelectorAll('#gTr [data-c]').forEach(g=>g.style.opacity=dimC(clusters[+g.dataset.c],H)?'.5':'');
+  gMap.querySelectorAll('#gTr [data-c]').forEach(g=>g.style.opacity=dimC(clusters[+g.dataset.c],H)?DIM:'');
   document.querySelectorAll('.chip[data-l]').forEach(b=>b.setAttribute('aria-pressed',on.has(b.dataset.l)));
   $('allOn').setAttribute('aria-pressed',on.size===LINES.length);
   schedule();
