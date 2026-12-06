@@ -78,6 +78,7 @@ button,input{font:inherit}
 .cbtn.tog.live::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#E8336D;box-shadow:0 0 0 2px var(--panel)}
 .mapbox.cclosed .fbar{width:min(250px,calc(100% - 80px))}
 .cbtn.me{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.cbtn.rt{border:2px solid var(--acc);color:var(--acc);font-weight:800}
 .toast{position:absolute;left:12px;right:68px;bottom:62px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none}
 .toast b{color:#E8336D}
 .cbtn.fol[aria-pressed=true]{background:#E8336D;border-color:#E8336D;color:#fff;font-weight:700}
@@ -159,6 +160,13 @@ button,input{font:inherit}
 .rsteps .m{color:var(--mute);font-size:13px}
 .rsteps details summary{cursor:pointer;color:var(--mute);font-size:13px}
 .rnote{color:var(--mute);font-size:12px;margin-top:8px}
+.rauto{display:flex;align-items:flex-start;gap:8px;font-size:14px;margin:2px 0 4px 42px;cursor:pointer;line-height:1.35}
+.rauto input{width:18px;height:18px;margin-top:1px;flex:none;accent-color:var(--acc)}
+#rHere{margin:0 0 4px 42px}
+.rrow .here{flex:none;min-height:34px;padding:0 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--acc);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.card.flash{animation:flash 1.2s ease}
+@keyframes flash{0%,60%{box-shadow:0 0 0 4px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.card.flash{animation:none;outline:3px solid var(--acc)}}
 .info .setr{display:flex;gap:6px;margin-top:10px}
 .info .setr button{min-height:36px;font-size:14px;padding:0 12px}
 .mebtns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
@@ -188,6 +196,7 @@ button,input{font:inherit}
         <div class="cset" id="cset">
         <button class="cbtn w me" id="vMe">내 위치</button>
         <button class="cbtn w fol" id="vFollow" aria-pressed="false">따라가기</button>
+        <button class="cbtn w rt" id="vRoute">경로 찾기</button>
         <button class="cbtn" id="zin" aria-label="확대">+</button>
         <button class="cbtn" id="zout" aria-label="축소">−</button>
         <button class="cbtn w" id="vCity">도심</button>
@@ -217,7 +226,9 @@ button,input{font:inherit}
       </div>
       <div class="card route" id="routeCard">
         <h2>경로 찾기</h2>
-        <div class="rrow"><label for="rFrom">출발</label><input id="rFrom" placeholder="출발역" autocomplete="off"><button class="x" data-x="rFrom" aria-label="출발역 지우기">×</button></div>
+        <div class="rrow"><label for="rFrom">출발</label><input id="rFrom" placeholder="출발역" autocomplete="off"><button class="here" id="rHereBtn" title="내 위치에서 가장 가까운 역">내 위치</button><button class="x" data-x="rFrom" aria-label="출발역 지우기">×</button></div>
+        <label class="rauto"><input type="checkbox" id="rAuto">출발역을 내 위치에서 가장 가까운 역으로 자동 선택</label>
+        <p class="rnote" id="rHere" hidden></p>
         <div class="rrow"><label for="rVia">경유</label><input id="rVia" placeholder="경유역 (선택)" autocomplete="off"><button class="x" data-x="rVia" aria-label="경유역 지우기">×</button></div>
         <div class="rrow"><label for="rTo">도착</label><input id="rTo" placeholder="도착역" autocomplete="off"><button class="x" data-x="rTo" aria-label="도착역 지우기">×</button></div>
         <div class="ropt">
@@ -691,11 +702,10 @@ function showRoute(fit=true){
   if(fit){fitTo([...route.cs],60);if(innerWidth<900)box.scrollIntoView({behavior:'smooth',block:'start'})}
   schedule();
 }
-function setPt(id,c){
+function setPt(id,c,fit=true,focusNext=true){
   route.pt[id]=c;$(id).value=c?cLabel(c):'';
-  if(id!=='rVia'&&route.pt.rFrom&&route.pt.rTo)showRoute();
-  else if(id==='rVia'&&route.pt.rFrom&&route.pt.rTo)showRoute();
-  else{showRoute(false);if(c)$(id==='rFrom'?'rTo':'rFrom').focus({preventScroll:true})}
+  if(route.pt.rFrom&&route.pt.rTo)showRoute(fit);
+  else{showRoute(false);if(c&&focusNext){const nx=$(id==='rFrom'?'rTo':'rFrom');if(!nx.value)nx.focus({preventScroll:true})}}
 }
 // 입력칸 자동완성
 ['rFrom','rVia','rTo'].forEach(id=>{
@@ -704,7 +714,9 @@ function setPt(id,c){
   const hits=q=>clusters.filter(c=>c.name.includes(q)).sort((a,b)=>(b.name.startsWith(q)-a.name.startsWith(q))||a.name.length-b.name.length).slice(0,6);
   const paint=()=>box2.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===idx));
   inp.addEventListener('input',()=>{
-    route.pt[id]=null;const q=inp.value.trim();close();if(!q){showRoute(false);return}
+    route.pt[id]=null;const q=inp.value.trim();close();
+    if(id==='rFrom'&&$('rAuto').checked){$('rAuto').checked=false;saveAuto();$('rHere').hidden=true} // 직접 고치면 자동 선택 끔
+    if(!q){showRoute(false);return}
     const h=hits(q);if(!h.length)return;
     box2=document.createElement('div');box2.className='rsug';box2.setAttribute('role','listbox');
     box2.innerHTML=h.map(c=>`<button type="button" data-c="${c.i}">${esc(c.name)} ${c.lines.map(l=>`<span class="badge" style="background:${COLOR[l]||'#888'}">${esc(lname(l))}</span>`).join(' ')}</button>`).join('');
@@ -726,6 +738,40 @@ const setMode=m=>{route.mode=m;$('rFast').setAttribute('aria-pressed',m==='fast'
 $('rFast').onclick=()=>setMode('fast');$('rFew').onclick=()=>setMode('few');
 $('rSwap').onclick=()=>{const{rFrom:a,rTo:b}=route.pt;route.pt.rFrom=b;route.pt.rTo=a;$('rFrom').value=b?cLabel(b):'';$('rTo').value=a?cLabel(a):'';showRoute()};
 $('rClear').onclick=()=>{['rFrom','rVia','rTo'].forEach(id=>{route.pt[id]=null;$(id).value=''});showRoute(false)};
+
+// ── 출발역 = 내 위치에서 가장 가까운 역 (한 번 / 자동) ──
+const saveAuto=()=>{try{localStorage.setItem('routeAutoFrom',$('rAuto').checked?'1':'0')}catch(e){}};
+try{$('rAuto').checked=localStorage.getItem('routeAutoFrom')==='1'}catch(e){}
+const rHere=t=>{const el=$('rHere');el.hidden=!t;el.textContent=t||''};
+let wantHere=false;
+// setMe가 새 위치를 받을 때마다 부름 (내 위치·따라가기·경로 찾기 모두)
+function hereToRoute(near,d,acc){
+  if(!(wantHere||$('rAuto').checked))return;
+  const once=wantHere;wantHere=false;
+  rHere(`내 위치${acc?`(오차 약 ${dist(acc)})`:''}에서 가장 가까운 역: ${near.name} ${dist(d)}${d>2000?' · 꽤 멀리 떨어져 있습니다':''}`);
+  if(route.pt.rFrom!==near)setPt('rFrom',near,once||!follow.on,once); // 따라가는 중 자동 갱신은 화면을 옮기지 않음
+}
+function locateForRoute(){
+  if(me&&me.t&&Date.now()-me.t<15000&&me.near){wantHere=true;hereToRoute(me.near,me.d,me.acc);return} // 15초 안에 찾은 위치(따라가기 중 등)는 다시 씀
+  if(!navigator.geolocation){rHere('이 브라우저는 위치 기능을 지원하지 않습니다.');return}
+  rHere('내 위치를 찾는 중…');wantHere=true;
+  const ok=p=>setMe(p.coords.latitude,p.coords.longitude,Math.round(p.coords.accuracy),'경로 출발','none');
+  try{
+    navigator.geolocation.getCurrentPosition(ok,err=>{
+      if(err&&err.code!==1){rHere('GPS가 늦어 Wi-Fi·기지국 위치로 다시 찾는 중…');navigator.geolocation.getCurrentPosition(ok,e2=>{wantHere=false;rHere(geoErr(e2))},{enableHighAccuracy:false,timeout:12000,maximumAge:120000})}
+      else{wantHere=false;rHere(geoErr(err))}
+    },{enableHighAccuracy:true,timeout:15000,maximumAge:5000}); // 출발역은 지금 위치가 중요 → 5초 넘은 위치는 다시 받음
+  }catch(e){wantHere=false;rHere('이 화면에서는 기기 위치를 쓸 수 없습니다.')}
+}
+$('rHereBtn').onclick=locateForRoute;
+$('rAuto').onchange=()=>{saveAuto();if($('rAuto').checked)locateForRoute();else rHere('')};
+// 지도 오른쪽 위 '경로 찾기' 버튼: 경로 입력 칸으로 이동
+$('vRoute').onclick=()=>{
+  const card=$('routeCard');card.scrollIntoView({behavior:'smooth',block:'start'});
+  card.classList.remove('flash');void card.offsetWidth;card.classList.add('flash');
+  if($('rAuto').checked)locateForRoute();
+  setTimeout(()=>{const id=!route.pt.rFrom&&!$('rAuto').checked?'rFrom':!route.pt.rTo?'rTo':null;if(id)$(id).focus({preventScroll:true})},450);
+};
 
 // ── 노선 켜고 끄기 ──
 function applyLines(){
@@ -767,7 +813,8 @@ function setMe(lat,lon,acc,label,mode='fit'){
   g+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)}L${near.x.toFixed(1)} ${near.y.toFixed(1)}" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>`;
   g+=dot(x,y,22,'#fff')+dot(x,y,16,'var(--acc)');
   $('gMe').innerHTML=g;
-  me={x,y,name:'내 위치'};
+  me={x,y,name:'내 위치',t:Date.now(),near,d:ranked[0].d,acc};
+  hereToRoute(near,ranked[0].d,acc);
   $('mList').innerHTML=ranked.map((r,i)=>`<button data-go="${r.c.i}"><span class="rk">${i+1}</span><span><span class="nm">${esc(r.c.name)}</span> ${r.c.lines.map(l=>`<span class="badge" style="background:${COLOR[l]||'#888'}">${esc(lname(l))}</span>`).join(' ')}</span><span class="d">${dist(r.d)}<small>${r.d<3000&&!(acc>1000)?`걸어서 약 ${Math.max(1,Math.round(r.d*1.3/80))}분`:'직선거리'}</small></span></button>`).join('');
   const top=ranked[0];follow.top=top;
   const say=(mode==='follow'||label==='따라가기')?(t=>{$('mMsg').textContent=t}):msg; // 따라가기 중엔 지도 위 안내창 대신 상태줄만
