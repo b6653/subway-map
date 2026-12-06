@@ -164,6 +164,26 @@ button,input{font:inherit}
 .rauto input{width:18px;height:18px;margin-top:1px;flex:none;accent-color:var(--acc)}
 #rHere{margin:0 0 4px 42px}
 .rrow .here{flex:none;min-height:34px;padding:0 8px;border:1.5px solid var(--line);border-radius:8px;background:var(--panel);color:var(--acc);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.rex{margin:0 0 10px;border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.rex summary{cursor:pointer;min-height:42px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:15px}
+.rex summary #rExN{color:#fff;background:#dc2626;border-radius:999px;font-size:12px;padding:0 7px}
+.rex summary #rExN:empty{display:none}
+.rexpre{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.rexpre .mbtn{min-height:36px;font-size:13px;padding:0 10px}
+.rexchips{display:flex;flex-wrap:wrap;gap:6px}
+.rexchips .chip{font-size:13px;min-height:34px;padding:0 10px}
+.rexchips .chip[aria-pressed=false]{opacity:1}
+.rexchips .chip[aria-pressed=true]{background:#dc2626;border-color:#dc2626;color:#fff;opacity:1;text-decoration:line-through}
+.rexpre .mbtn[aria-pressed=true]{background:#dc2626;border-color:#dc2626}
+.rexbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px;font-size:13px}
+.rexbar>span{color:#dc2626;font-weight:800}
+.rexc{display:inline-flex;align-items:center;gap:5px;min-height:30px;border:1.5px solid #dc2626;border-radius:999px;background:var(--panel);color:var(--ink);font-size:13px;padding:0 9px;cursor:pointer}
+.rexc i{width:9px;height:9px;border-radius:50%}
+.rxb{border:0;background:none;color:#dc2626;font-size:12px;text-decoration:underline;cursor:pointer;padding:2px 0;margin-left:2px}
+.rfix{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rfix .mbtn{min-height:36px;font-size:13px}
+#gMap>g.exl{stroke-dasharray:none}
+#gMap>g.exl>g>path{stroke-dasharray:3 6}
 .card.flash{animation:flash 1.2s ease}
 @keyframes flash{0%,60%{box-shadow:0 0 0 4px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.card.flash{animation:none;outline:3px solid var(--acc)}}
@@ -237,6 +257,12 @@ button,input{font:inherit}
           <button class="mbtn" id="rSwap" aria-label="출발역과 도착역 바꾸기">⇅ 바꾸기</button>
           <button class="mbtn" id="rClear">지우기</button>
         </div>
+        <details class="rex" id="rEx">
+          <summary>제외 노선 <span id="rExN"></span></summary>
+          <div class="rexpre" id="rExPre"></div>
+          <div class="rexchips" id="rExChips"></div>
+          <p class="rnote">고른 노선은 타지도, 갈아타지도 않습니다. 설정은 이 기기에 저장됩니다.</p>
+        </details>
         <div id="rOut" aria-live="polite"><p class="hint">역 이름을 입력하거나, 지도에서 역을 눌러 '출발·경유·도착'으로 정하세요.</p></div>
       </div>
       <div class="card me" id="meCard">
@@ -597,7 +623,13 @@ res.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){sel
 // ── 경로 찾기: 역(노선별 점)과 역 사이 이동시간으로 최단 경로(다익스트라) ──
 const TF_PEN=180;       // '최소 시간'에서도 환승 한 번마다 3분을 더 무겁게 쳐서, 몇 분 아끼려고 여러 번 갈아타는 경로를 피함 (표시 시간에는 안 넣음)
 const TF_FEW=3600;      // '최소 환승'일 때 환승 한 번에 매기는 큰 벌점
-const route={res:null,H:new Set(),cs:new Set(),key:new Set(),mode:'fast',pt:{rFrom:null,rVia:null,rTo:null}};
+const route={res:null,H:new Set(),cs:new Set(),key:new Set(),mode:'fast',pt:{rFrom:null,rVia:null,rTo:null},ex:new Set()};
+try{JSON.parse(localStorage.getItem('routeExclude')||'[]').forEach(l=>{if(LINES.includes(l))route.ex.add(l)})}catch(e){}
+// 자주 쓰는 제외 묶음
+const EX_PRESETS=[
+  {id:'fare',name:'별도 요금 노선',lines:['신분당선','GTX-A'],note:'기본 운임 외에 별도 요금을 더 받는 노선'},
+  {id:'slow',name:'배차 간격 긴 노선',lines:null,note:'평소 배차 간격 12분 이상'}];
+const presetLines=p=>(p.lines||Object.keys(HEADWAY).filter(l=>HEADWAY[l]>=12)).filter(l=>LINES.includes(l));
 const cLabel=c=>clusters.filter(o=>o.name===c.name).length>1?`${c.name} (${c.lines.map(lname).join('·')})`:c.name;
 // 노선별 평소(낮 시간) 배차 간격(분, 대략값). 갈아탈 때 평균적으로 그 절반을 기다린다고 봄
 const HEADWAY={'1':6,'2':4,'3':6,'4':5,'5':6,'6':7,'7':5,'8':6,'9':6,'경의·중앙선':15,'경춘선':20,'수인분당선':8,'신분당선':6,'인천국제공항선':10,'GTX-A':12,'서해선':15,'경강선':12,
@@ -605,30 +637,30 @@ const HEADWAY={'1':6,'2':4,'3':6,'4':5,'5':6,'6':7,'7':5,'8':6,'9':6,'경의·�
 const TF_WALK=150;      // 환승 통로 걷기 기본(초)
 // 같은 역(묶음) 안에서 노선을 갈아타는 비용 = 걷기 + 갈아탈 노선 배차 간격의 절반. 역 밖 환승(300m 넘게 떨어진 승강장)은 걷는 시간 추가
 const tfCost=(a,b)=>TF_WALK+(HEADWAY[b.line]||8)*30+Math.round(Math.hypot(a.x-b.x,a.y-b.y)/1.2);
-function dijkstra(init,few){
+function dijkstra(init,few,ex=route.ex){
   const N=nodes.length,dist=new Float64Array(N).fill(Infinity),prev=new Int32Array(N).fill(-1),tf=new Uint8Array(N),done=new Uint8Array(N);
   for(const[i,d]of init){dist[i]=d}
   for(;;){
     let u=-1,best=Infinity;for(let i=0;i<N;i++)if(!done[i]&&dist[i]<best){best=dist[i];u=i}
     if(u<0)break;done[u]=1;const n=nodes[u];
     const relax=(v,w,isTf)=>{if(dist[u]+w<dist[v]){dist[v]=dist[u]+w;prev[v]=u;tf[v]=isTf?1:0}};
-    for(const e of adj[u])relax(e.a===u?e.b:e.a,e.s,false);
-    for(const m of n.c.ns)if(m!==n)relax(m.i,tfCost(n,m)+(few?TF_FEW:TF_PEN),true);
+    for(const e of adj[u])if(!ex.has(e.line))relax(e.a===u?e.b:e.a,e.s,false); // 제외 노선은 타지 않음
+    for(const m of n.c.ns)if(m!==n&&!ex.has(m.line))relax(m.i,tfCost(n,m)+(few?TF_FEW:TF_PEN),true); // 제외 노선으로 갈아타지 않음
   }
   return{dist,prev};
 }
 function pathTo(R,target){const p=[];for(let v=target;v>=0;v=R.prev[v])p.unshift(v);return p}
 function bestIn(R,c){let b=null;for(const n of c.ns)if(!b||R.dist[n.i]<R.dist[b.i])b=n;return b&&R.dist[b.i]<Infinity?b:null}
-function findRoute(a,v,b,few){
+function findRoute(a,v,b,few,ex=route.ex){
   if(a===b&&!v)return null;
   // 경유역이 있으면 두 구간을 이어서 한꺼번에 최적화: 1구간 결과의 '경유역 모든 승강장(노선)까지의 비용'을
   // 그대로 2구간의 시작값으로 넘김 → 경유역에 어느 노선으로 도착해야 전체가 가장 좋은지까지 따짐
   // (예전에는 1구간 최적 도착 노선 하나만 넘겨, 마두→강남→삼성에서 신분당선으로 강남에 도착한 뒤 2호선으로 또 갈아타는 경로가 나왔음)
-  const R1=dijkstra(a.ns.map(n=>[n.i,0]),few);
+  const R1=dijkstra(a.ns.filter(n=>!ex.has(n.line)).map(n=>[n.i,0]),few,ex);
   let path;
   if(v){
     const init=v.ns.filter(n=>R1.dist[n.i]<Infinity).map(n=>[n.i,R1.dist[n.i]]);if(!init.length)return null;
-    const R2=dijkstra(init,few),end=bestIn(R2,b);if(!end)return null;
+    const R2=dijkstra(init,few,ex),end=bestIn(R2,b);if(!end)return null;
     const p2=pathTo(R2,end.i),p1=pathTo(R1,p2[0]);
     path=p1.concat(p2.slice(1));
   }else{
@@ -690,21 +722,34 @@ function drawRoute(r){
 function showRoute(fit=true){
   const{rFrom:a,rVia:v,rTo:b}=route.pt,out=$('rOut');
   route.res=null;route.cs=new Set();route.key=new Set();drawRoute(null);
-  if(!a||!b){out.innerHTML='<p class="hint">출발역과 도착역을 정하면 바로 경로를 찾습니다.</p>';applyLines();schedule();return}
+  const exBar=exBarHtml();
+  if(!a||!b){out.innerHTML=exBar+'<p class="hint">출발역과 도착역을 정하면 바로 경로를 찾습니다.</p>';applyLines();schedule();return}
+  const inl=l=>`<button class="mbtn rinl" data-inl="${esc(l)}">${esc(lname(l))} 다시 포함</button>`;
+  // 출발·경유·도착역이 제외한 노선에만 있으면 탈 수도 내릴 수도 없음
+  for(const[c,role]of[[a,'출발'],[v,'경유'],[b,'도착']]){
+    if(!c||c.lines.some(l=>!route.ex.has(l)))continue;
+    out.innerHTML=exBar+`<p class="hint">${role}역 <b>${esc(josa(c.name,'은','는'))}</b> 제외한 노선(${c.lines.map(l=>esc(lname(l))).join('·')})에만 있어 경로를 찾을 수 없습니다.</p><div class="rfix">${c.lines.map(inl).join('')}</div>`;
+    applyLines();schedule();return;
+  }
   const r=findRoute(a,v,b,route.mode==='few');
-  if(!r||!r.legs.length){out.innerHTML='<p class="hint">이어지는 경로를 찾지 못했습니다.</p>';applyLines();schedule();return}
+  if(!r||!r.legs.length){
+    // 어떤 제외를 풀면 갈 수 있는지 하나씩 시험
+    const fix=[...route.ex].filter(l=>{const ex=new Set(route.ex);ex.delete(l);const t=findRoute(a,v,b,route.mode==='few',ex);return t&&t.legs.length});
+    out.innerHTML=exBar+`<p class="hint">${route.ex.size?'제외한 노선 때문에 ':''}이어지는 경로를 찾지 못했습니다.${fix.length?' 아래 노선을 다시 포함하면 갈 수 있습니다.':''}</p>${fix.length?`<div class="rfix">${fix.map(inl).join('')}</div>`:''}`;
+    applyLines();schedule();return;
+  }
   route.res=r;route.H=new Set();
   r.legs.forEach(l=>l.ns.forEach(n=>route.cs.add(n.c)));
   route.key=new Set([a,b,...(v?[v]:[]),...r.legs.map(l=>l.ns[0].c)]);
   drawRoute(r);applyLines();
   const badge=l=>`<span class="badge" style="background:${COLOR[l]||'#888'}">${esc(lname(l))}</span>`;
-  let h=`<div class="rsum"><b>약 ${mm(r.total)}</b><span>환승 ${r.tf}회 · ${r.stops}개 역${r.via?` · ${esc(r.via.name)} 경유`:''}</span></div><ol class="rsteps">`;
+  let h=exBar+`<div class="rsum"><b>약 ${mm(r.total)}</b><span>환승 ${r.tf}회 · ${r.stops}개 역${r.via?` · ${esc(r.via.name)} 경유`:''}</span></div><ol class="rsteps">`;
   r.legs.forEach((l,i)=>{
     const mid=l.ns.slice(1,-1).map(n=>n.c===r.via?`<b>${esc(n.name)}(경유)</b>`:esc(n.name)).join(' · ');
     const head=l.tfBefore?`<span class="st">${esc(l.ns[0].name)}</span> 환승 ${badge(l.tfBefore.from)} → ${badge(l.line)} <span class="m">· 걷기·기다리기 약 ${mm(l.tfBefore.s)}</span><br><span class="m">${esc(l.dir)}</span>`
                          :`<span class="st">${esc(l.ns[0].name)}</span> 승차 ${badge(l.line)} <span class="m">${esc(l.dir)}</span>`;
     h+=`<li${l.tfBefore?' class="tf"':''} style="--c:${COLOR[l.line]||'#888'}">${head}<br>`+
-       `<span class="m">${l.ns.length-1}개 역 · 약 ${mm(l.s)}</span>${mid?`<details><summary>지나는 역 보기</summary><span class="m">${mid}</span></details>`:''}</li>`;
+       `<span class="m">${l.ns.length-1}개 역 · 약 ${mm(l.s)}</span> <button class="rxb" data-exl="${esc(l.line)}" aria-label="${esc(lname(l.line))} 빼고 다시 찾기">이 노선 빼고 다시 찾기</button>${mid?`<details><summary>지나는 역 보기</summary><span class="m">${mid}</span></details>`:''}</li>`;
   });
   const last=r.legs.at(-1).ns.at(-1);
   h+=`<li style="--c:#dc2626"><span class="st">${esc(last.name)}</span> 하차</li></ol>`;
@@ -713,6 +758,19 @@ function showRoute(fit=true){
   if(fit){fitTo([...route.cs],60);if(innerWidth<900)box.scrollIntoView({behavior:'smooth',block:'start'})}
   schedule();
 }
+// ── 제외 노선 ──
+const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1);return w+(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?a:b)}; // 받침 있으면 a(은), 없으면 b(는)
+function exBarHtml(){
+  if(!route.ex.size)return'';
+  return`<div class="rexbar" role="group" aria-label="적용 중인 제외 노선"><span>제외 중</span>${[...route.ex].map(l=>`<button class="rexc" data-inl="${esc(l)}" aria-label="${esc(lname(l))} 제외 풀기"><i style="background:${COLOR[l]||'#888'}"></i>${esc(lname(l))} ×</button>`).join('')}</div>`;
+}
+function saveEx(){try{localStorage.setItem('routeExclude',JSON.stringify([...route.ex]))}catch(e){}}
+function paintEx(){
+  $('rExN').textContent=route.ex.size?`${route.ex.size}개`:'';
+  $('rExChips').querySelectorAll('[data-exc]').forEach(b=>b.setAttribute('aria-pressed',route.ex.has(b.dataset.exc)));
+  $('rExPre').querySelectorAll('[data-pre]').forEach(b=>{const ls=presetLines(EX_PRESETS.find(p=>p.id===b.dataset.pre));b.setAttribute('aria-pressed',ls.length>0&&ls.every(l=>route.ex.has(l)))});
+}
+function setEx(lines,on){lines.forEach(l=>on?route.ex.add(l):route.ex.delete(l));saveEx();paintEx();showRoute(false)}
 function setPt(id,c,fit=true,focusNext=true){
   route.pt[id]=c;$(id).value=c?cLabel(c):'';
   if(route.pt.rFrom&&route.pt.rTo)showRoute(fit);
@@ -749,6 +807,20 @@ const setMode=m=>{route.mode=m;$('rFast').setAttribute('aria-pressed',m==='fast'
 $('rFast').onclick=()=>setMode('fast');$('rFew').onclick=()=>setMode('few');
 $('rSwap').onclick=()=>{const{rFrom:a,rTo:b}=route.pt;route.pt.rFrom=b;route.pt.rTo=a;$('rFrom').value=b?cLabel(b):'';$('rTo').value=a?cLabel(a):'';showRoute()};
 $('rClear').onclick=()=>{['rFrom','rVia','rTo'].forEach(id=>{route.pt[id]=null;$(id).value=''});showRoute(false)};
+$('rExChips').innerHTML=LINES.map(l=>`<button class="chip" data-exc="${esc(l)}" aria-pressed="false"><i style="background:${COLOR[l]||'#888'}"></i>${esc(lname(l))}</button>`).join('');
+$('rExPre').innerHTML=EX_PRESETS.map(p=>`<button class="mbtn" data-pre="${p.id}" aria-pressed="false" title="${esc(p.note)}: ${presetLines(p).map(lname).join(', ')}">${esc(p.name)}</button>`).join('')+`<button class="mbtn" id="rExNone">모두 풀기</button>`;
+$('rExChips').onclick=e=>{const b=e.target.closest('[data-exc]');if(b)setEx([b.dataset.exc],!route.ex.has(b.dataset.exc))};
+$('rExPre').onclick=e=>{
+  if(e.target.closest('#rExNone')){setEx([...route.ex],false);return}
+  const b=e.target.closest('[data-pre]');if(!b)return;const ls=presetLines(EX_PRESETS.find(p=>p.id===b.dataset.pre));
+  setEx(ls,!ls.every(l=>route.ex.has(l)));
+};
+// 결과 안의 '이 노선 빼고 다시 찾기' · '다시 포함' · 제외 표시의 ×
+$('rOut').addEventListener('click',e=>{
+  const x=e.target.closest('[data-exl]');if(x){setEx([x.dataset.exl],true);return}
+  const i=e.target.closest('[data-inl]');if(i)setEx([i.dataset.inl],false);
+});
+paintEx();
 
 // ── 출발역 = 내 위치에서 가장 가까운 역 (한 번 / 자동) ──
 const saveAuto=()=>{try{localStorage.setItem('routeAutoFrom',$('rAuto').checked?'1':'0')}catch(e){}};
@@ -789,6 +861,7 @@ function applyLines(){
   const H=hlSet(),gTr=$('gTr');
   gMap.querySelectorAll(':scope>g[data-l]').forEach(g=>{
     const hi=!H||H.has(g.dataset.l);g.style.opacity=hi?'':DIM;
+    g.classList.toggle('exl',!!(route.res&&route.ex.has(g.dataset.l))); // 경로 표시 중 제외 노선은 점선
     if(H&&hi)gMap.insertBefore(g,gTr); // 강조 노선을 흐린 노선 위에 그림
   });
   gMap.querySelectorAll('#gTr [data-c]').forEach(g=>g.style.opacity=dimC(clusters[+g.dataset.c],H)?DIM:'');
