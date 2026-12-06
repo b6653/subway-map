@@ -102,6 +102,8 @@ button,input{font:inherit}
 .north{position:absolute;left:14px;top:12px;font-size:13px;font-weight:700;color:var(--mute);pointer-events:none}
 .lbl{font-size:12px;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:3.5px;stroke-linejoin:round;pointer-events:none}
 .lbl.t{font-weight:700;font-size:13px}
+.lbl.dim{opacity:.5}
+.rideTag{color:var(--ink)}
 .nearTag{position:absolute;left:12px;bottom:58px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.12);pointer-events:none;max-width:calc(100% - 90px)}
 .nearTag b{font-weight:800}
 .ex{font-size:10px;font-weight:800;fill:#fff;pointer-events:none}
@@ -309,7 +311,8 @@ gMap.querySelectorAll('path.ov').forEach(el=>{el.dataset.l=el.closest('g[data-l]
 function styleOverlaps(k){
   const sw=4/k,D=9/k;
   for(const els of ovGroups.values()){
-    const vis=els.filter(el=>on.has(el.dataset.l)),n=vis.length;
+    const H=hlSet(),hl=H?els.filter(el=>H.has(el.dataset.l)):[],vis=hl.length?hl:els,n=vis.length;
+    els.forEach(el=>{if(!vis.includes(el)){el.style.strokeWidth=sw;el.style.strokeDasharray='none';el.style.strokeDashoffset=0}});
     vis.forEach((el,i)=>{
       el.style.strokeWidth=sw;
       el.style.strokeDasharray=n>1?`${D} ${D*(n-1)}`:'none';
@@ -405,7 +408,10 @@ function nearLabels(w,h,k,nice){
   }
   return L;
 }
-function visibleC(c){return c.lines.some(l=>on.has(l))}
+function visibleC(c){return true} // 모든 노선을 그림 (선택 안 된 노선은 흐리게)
+// 강조할 노선: 메뉴에서 고른 노선이 우선, 없으면 위치로 알아낸 주행 노선. 나머지는 50% 투명도
+function hlSet(){if(on.size<LINES.length)return on;if(ride.lines.size)return ride.lines;return null}
+function dimC(c,H){return H&&!c.lines.some(l=>H.has(l))}
 function render(){
   raf=0;
   const w=W(),h=H(),k=view.k;
@@ -414,13 +420,13 @@ function render(){
   // 라벨: 화면 좌표로 계산, 배율에 따라 단계적으로
   const showAll=k>=TR_K*ZSTEP*.999,showTr=k>=TR_K; // 환승역 이름이 보이는 배율에서 "+" 한 번 더 → 모든 역 이름
   let L='';
+  const HL=hlSet();
   for(const c of clusters){
-    if(!visibleC(c))continue;
     const isSel=sel===c;
     if(!isSel&&!(showAll||(showTr&&c.tr)))continue;
     const sx=w/2+(c.x-view.x)*k,sy=h/2+(c.y-view.y)*k;
     if(sx<-60||sx>w+60||sy<-20||sy>h+20)continue;
-    L+=`<text class="lbl${c.tr?' t':''}${isSel?' s':''}${isSel&&selBlink?' blink':''}" x="${(sx+(c.tr?9:7)).toFixed(1)}" y="${(sy+4).toFixed(1)}">${esc(c.name)}</text>`;
+    L+=`<text class="lbl${c.tr?' t':''}${isSel?' s':''}${!isSel&&dimC(c,HL)?' dim':''}${isSel&&selBlink?' blink':''}" x="${(sx+(c.tr?9:7)).toFixed(1)}" y="${(sy+4).toFixed(1)}">${esc(c.name)}</text>`;
   }
   if(me){const sx=w/2+(me.x-view.x)*k,sy=h/2+(me.y-view.y)*k;L+=`<text class="lbl s" style="fill:var(--acc)" x="${(sx-12).toFixed(1)}" y="${(sy+24).toFixed(1)}" text-anchor="end">내 위치</text>`}
   // 축척 막대
@@ -537,8 +543,12 @@ res.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){sel
 
 // ── 노선 켜고 끄기 ──
 function applyLines(){
-  gMap.querySelectorAll('g[data-l]').forEach(g=>g.style.display=on.has(g.dataset.l)?'':'none');
-  gMap.querySelectorAll('#gTr [data-c]').forEach(g=>g.style.display=visibleC(clusters[+g.dataset.c])?'':'none');
+  const H=hlSet(),gTr=$('gTr');
+  gMap.querySelectorAll(':scope>g[data-l]').forEach(g=>{
+    const hi=!H||H.has(g.dataset.l);g.style.opacity=hi?'':'.5';
+    if(H&&hi)gMap.insertBefore(g,gTr); // 강조 노선을 흐린 노선 위에 그림
+  });
+  gMap.querySelectorAll('#gTr [data-c]').forEach(g=>g.style.opacity=dimC(clusters[+g.dataset.c],H)?'.5':'');
   document.querySelectorAll('.chip[data-l]').forEach(b=>b.setAttribute('aria-pressed',on.has(b.dataset.l)));
   $('allOn').setAttribute('aria-pressed',on.size===LINES.length);
   schedule();
@@ -615,6 +625,32 @@ function findMe(){
 $('mGps').addEventListener('click',findMe);
 $('vMe').addEventListener('click',findMe);
 
+// ── 주행 노선 알아내기: 따라가기 중 최근 위치들이 한 노선을 따라 빠르게 움직이면 그 노선 ──
+const ride={lines:new Set(),track:[],miss:0};
+const LSEG={};edges.forEach(e=>{const A=nodes[e.a],B=nodes[e.b];(LSEG[e.line]||(LSEG[e.line]=[])).push([A.px,A.py,B.px,B.py])});
+function segD(x,y,[ax,ay,bx,by]){const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;let u=L?((x-ax)*dx+(y-ay)*dy)/L:0;u=Math.max(0,Math.min(1,u));return Math.hypot(x-ax-u*dx,y-ay-u*dy)}
+function lineD(x,y,l){let m=Infinity;for(const s of LSEG[l])m=Math.min(m,segD(x,y,s));return m}
+function updRide(lat,lon,acc){
+  const[x,y]=P([0,0,lat,lon]),now=Date.now(),T=ride.track,last=T[T.length-1];
+  if(acc>500)return; // 오차가 너무 큰 위치(기지국 위치 등)는 쓰지 않음
+  // 100m 넘게 움직였을 때만 점을 더함 → 역에 서 있는 동안의 위치가 판단을 흔들지 않음
+  if(!last||Math.hypot(x-last.x,y-last.y)>=100)T.push({x,y,t:now,acc});
+  while(T.length&&now-T[0].t>180000)T.shift(); // 최근 3분
+  while(T.length>12)T.shift();
+  const same=s=>s.size===ride.lines.size&&[...s].every(l=>ride.lines.has(l));
+  const set=s=>{ride.miss=0;if(!same(s)){ride.lines=s;applyLines()}};
+  const lastMove=T.length?T[T.length-1].t:0;
+  if(ride.lines.size&&now-lastMove>120000){set(new Set());return} // 2분 넘게 안 움직이면 해제(내렸거나 정차가 김)
+  if(T.length<3)return;
+  const a=T[0],b=T[T.length-1],mv=Math.hypot(b.x-a.x,b.y-a.y),sp=mv/Math.max((b.t-a.t)/1000,1);
+  if(mv<300||sp<4)return; // 300m 넘게, 시속 15km 넘게 움직였을 때만 판단 (걷기 제외)
+  const acs=T.map(p=>p.acc).sort((p,q)=>p-q),tol=Math.max(150,Math.min(400,acs[acs.length>>1]));
+  const sc=LINES.map(l=>({l,d:T.reduce((s,p)=>s+lineD(p.x,p.y,l),0)/T.length})).sort((p,q)=>p.d-q.d);
+  if(sc[0].d<=tol)set(new Set(sc.filter(s=>s.d<=Math.min(tol,sc[0].d+40)).map(s=>s.l))); // 같은 선로를 함께 쓰는 노선은 모두
+  else if(ride.lines.size&&++ride.miss>=3)set(new Set()); // 노선을 벗어나 움직임(버스·차 등)
+}
+function clearRide(){ride.track=[];ride.miss=0;if(ride.lines.size){ride.lines=new Set();applyLines()}}
+
 // ── 따라가기 모드 ──
 const follow={on:false,watch:null,timer:null,tick:null,last:0,first:true,top:null,err:null,fails:0,low:false,acc:null,count:0,nextAt:0};
 const fInt=$('fInt');
@@ -650,7 +686,7 @@ function startFollow(){
   follow.tick=setInterval(updStat,1000);updStat();
 }
 function stopFollow(){
-  follow.on=false;clearFollowSources();clearInterval(follow.tick);
+  follow.on=false;clearFollowSources();clearInterval(follow.tick);clearRide();
   $('vFollow').setAttribute('aria-pressed','false');$('fbar').hidden=true;
 }
 function onFix(p){
@@ -659,6 +695,7 @@ function onFix(p){
   if(n>0&&follow.last&&Date.now()-follow.last<n*1000-1500)return; // 주기보다 일찍 온 위치는 무시
   follow.count++;
   follow.last=Date.now();follow.err=null;follow.fails=0;follow.acc=Math.round(p.coords.accuracy);
+  updRide(p.coords.latitude,p.coords.longitude,Math.round(p.coords.accuracy));
   setMe(p.coords.latitude,p.coords.longitude,Math.round(p.coords.accuracy),'따라가기',follow.first?'fit':'follow');
   follow.first=false;updStat();
 }
@@ -677,7 +714,7 @@ function updStat(){
   const hms=[d.getHours(),d.getMinutes(),d.getSeconds()].map(v=>String(v).padStart(2,'0')).join(':');
   const left=Math.max(0,Math.ceil((follow.nextAt-Date.now())/1000));
   el.className=follow.err?'err':'';
-  el.innerHTML=`<i></i>${t?`<b>${esc(t.c.name)}</b> ${dist(t.d)}`:''}<br>${hms} 갱신 (${follow.count}회)${n>0?` · 다음 갱신 ${left}초 후`:' · 움직이면 갱신'}${follow.acc?` · 오차 ${dist(follow.acc)}`:''}${follow.low?' · 저정밀':''}${follow.err?` · 최근 시도 실패(${why(follow.err)})`:''}`;
+  el.innerHTML=`<i></i>${t?`<b>${esc(t.c.name)}</b> ${dist(t.d)}`:''}${ride.lines.size?` · <span class="rideTag">주행 중: ${[...ride.lines].map(l=>esc(lname(l))).join('·')}</span>`:''}<br>${hms} 갱신 (${follow.count}회)${n>0?` · 다음 갱신 ${left}초 후`:' · 움직이면 갱신'}${follow.acc?` · 오차 ${dist(follow.acc)}`:''}${follow.low?' · 저정밀':''}${follow.err?` · 최근 시도 실패(${why(follow.err)})`:''}`;
 }
 $('vFollow').addEventListener('click',()=>follow.on?stopFollow():startFollow());
 fInt.addEventListener('change',()=>{try{localStorage.setItem('followInterval',fInt.value)}catch(e){}if(follow.on)runFollow()});
