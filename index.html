@@ -595,13 +595,16 @@ $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=res.querySelec
 res.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){select(clusters[+b.dataset.go]);if(innerWidth<900)box.scrollIntoView({behavior:'smooth',block:'start'})}});
 
 // ── 경로 찾기: 역(노선별 점)과 역 사이 이동시간으로 최단 경로(다익스트라) ──
-const TF_SEC=300;       // 환승 기본 시간(초): 갈아타는 통로 걷기 + 열차 기다리기 평균
 const TF_PEN=180;       // '최소 시간'에서도 환승 한 번마다 3분을 더 무겁게 쳐서, 몇 분 아끼려고 여러 번 갈아타는 경로를 피함 (표시 시간에는 안 넣음)
 const TF_FEW=3600;      // '최소 환승'일 때 환승 한 번에 매기는 큰 벌점
 const route={res:null,H:new Set(),cs:new Set(),key:new Set(),mode:'fast',pt:{rFrom:null,rVia:null,rTo:null}};
 const cLabel=c=>clusters.filter(o=>o.name===c.name).length>1?`${c.name} (${c.lines.map(lname).join('·')})`:c.name;
-// 같은 역(묶음) 안에서 노선을 갈아타는 비용. 역 밖 환승(300m 넘게 떨어진 승강장)은 걷는 시간 추가
-const tfCost=(a,b)=>TF_SEC+Math.round(Math.hypot(a.x-b.x,a.y-b.y)/1.2);
+// 노선별 평소(낮 시간) 배차 간격(분, 대략값). 갈아탈 때 평균적으로 그 절반을 기다린다고 봄
+const HEADWAY={'1':6,'2':4,'3':6,'4':5,'5':6,'6':7,'7':5,'8':6,'9':6,'경의·중앙선':15,'경춘선':20,'수인분당선':8,'신분당선':6,'인천국제공항선':10,'GTX-A':12,'서해선':15,'경강선':12,
+  '김포도시철도':4,'수도권 경량도시철도 에버라인':6,'수도권 경량도시철도 우이신설선':5,'수도권 경량도시철도 신림선':5,'의정부':6,'인천지하철 1호선':7,'인천지하철 2호선':6,'자기부상철도':15};
+const TF_WALK=150;      // 환승 통로 걷기 기본(초)
+// 같은 역(묶음) 안에서 노선을 갈아타는 비용 = 걷기 + 갈아탈 노선 배차 간격의 절반. 역 밖 환승(300m 넘게 떨어진 승강장)은 걷는 시간 추가
+const tfCost=(a,b)=>TF_WALK+(HEADWAY[b.line]||8)*30+Math.round(Math.hypot(a.x-b.x,a.y-b.y)/1.2);
 function dijkstra(init,few){
   const N=nodes.length,dist=new Float64Array(N).fill(Infinity),prev=new Int32Array(N).fill(-1),tf=new Uint8Array(N),done=new Uint8Array(N);
   for(const[i,d]of init){dist[i]=d}
@@ -618,11 +621,19 @@ function pathTo(R,target){const p=[];for(let v=target;v>=0;v=R.prev[v])p.unshift
 function bestIn(R,c){let b=null;for(const n of c.ns)if(!b||R.dist[n.i]<R.dist[b.i])b=n;return b&&R.dist[b.i]<Infinity?b:null}
 function findRoute(a,v,b,few){
   if(a===b&&!v)return null;
-  const legs=v?[[a,v],[v,b]]:[[a,b]];let init=a.ns.map(n=>[n.i,0]),path=[];
-  for(const[,to]of legs){
-    const R=dijkstra(init,few),end=bestIn(R,to);if(!end)return null;
-    let p=pathTo(R,end.i);if(path.length)p=p.slice(1);path=path.concat(p);
-    init=[[end.i,0]];
+  // 경유역이 있으면 두 구간을 이어서 한꺼번에 최적화: 1구간 결과의 '경유역 모든 승강장(노선)까지의 비용'을
+  // 그대로 2구간의 시작값으로 넘김 → 경유역에 어느 노선으로 도착해야 전체가 가장 좋은지까지 따짐
+  // (예전에는 1구간 최적 도착 노선 하나만 넘겨, 마두→강남→삼성에서 신분당선으로 강남에 도착한 뒤 2호선으로 또 갈아타는 경로가 나왔음)
+  const R1=dijkstra(a.ns.map(n=>[n.i,0]),few);
+  let path;
+  if(v){
+    const init=v.ns.filter(n=>R1.dist[n.i]<Infinity).map(n=>[n.i,R1.dist[n.i]]);if(!init.length)return null;
+    const R2=dijkstra(init,few),end=bestIn(R2,b);if(!end)return null;
+    const p2=pathTo(R2,end.i),p1=pathTo(R1,p2[0]);
+    path=p1.concat(p2.slice(1));
+  }else{
+    const end=bestIn(R1,b);if(!end)return null;
+    path=pathTo(R1,end.i);
   }
   // 출발역·도착역 안에서의 쓸데없는 갈아타기(같은 역 다른 승강장) 잘라내기
   while(path.length>1&&nodes[path[0]].c===nodes[path[1]].c)path.shift();
@@ -697,7 +708,7 @@ function showRoute(fit=true){
   });
   const last=r.legs.at(-1).ns.at(-1);
   h+=`<li style="--c:#dc2626"><span class="st">${esc(last.name)}</span> 하차</li></ol>`;
-  h+=`<p class="rnote">역간 평균 소요시간 합계에 환승마다 약 ${TF_SEC/60}분(역 밖 환승은 걷는 시간 추가)을 더한 추정입니다. 열차 시간표·급행·배차 간격은 반영하지 않습니다.</p>`;
+  h+=`<p class="rnote">역간 평균 소요시간 합계에, 환승마다 통로 걷기 약 ${TF_WALK/60}분과 갈아탈 노선의 평소 배차 간격 절반(기다리는 시간)을 더한 추정입니다. 실제 열차 시간표·급행·첫차·막차는 반영하지 않습니다.</p>`;
   out.innerHTML=h;
   if(fit){fitTo([...route.cs],60);if(innerWidth<900)box.scrollIntoView({behavior:'smooth',block:'start'})}
   schedule();
