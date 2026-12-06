@@ -105,6 +105,8 @@ button,input{font:inherit}
 .nearTag{position:absolute;left:12px;bottom:58px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.12);pointer-events:none;max-width:calc(100% - 90px)}
 .nearTag b{font-weight:800}
 .ex{font-size:10px;font-weight:800;fill:#fff;pointer-events:none}
+.pl{font-size:11px;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.pl.r0{font-size:13px;font-weight:800;fill:var(--mute);letter-spacing:.12em}.pl.r1{font-size:12px;font-weight:700}.pl.r3{fill:var(--mute)}
 .rd{font-size:11px;fill:var(--mute);paint-order:stroke;stroke:var(--paper);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
 #gNear .M{stroke:light-dark(#f2c46b,#8a6a2e)}#gNear .m{stroke:light-dark(#ffffff,#3b3f46)}#gNear .f{stroke:light-dark(#b9b4a6,#555a62)}
 #gNear .b{fill:light-dark(#dcd6ca,#2e3238);stroke:light-dark(#c9c2b3,#3a3e45)}#gNear .p{fill:light-dark(#d4ebc4,#1f3324)}#gNear .w{fill:var(--water)}#gNear .r{stroke:light-dark(#9aa0a8,#6b717a)}
@@ -215,7 +217,7 @@ button,input{font:inherit}
 </style>
 <footer class="band foot" style="padding-top:0">
   <div class="wrap">
-    <p>데이터: <a href="https://github.com/minseok852/subway-etl">minseok852/subway-etl</a>의 station_nodes.csv·station_edges.csv. 원본은 서울교통공사 열차운행시각표 등 공공데이터(공공누리 제1유형)이며, 일부 역 좌표는 Wikidata 값입니다. 한강 수면은 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a>(ODbL) 데이터의 한강·여의도 샛강 다중 폴리곤을 약 8m 오차 이내로 단순화해 그렸습니다. 하류 끝(김포·일산 경계)은 데이터 범위에서 잘려 직선으로 닫았습니다. 축척이 200m 미만으로 확대되면 화면 가운데에서 가장 가까운 역의 반경 500m 도로·건물·공원·출구도 같은 OpenStreetMap 데이터로 그립니다(수도권 전 역).</p>
+    <p>데이터: <a href="https://github.com/minseok852/subway-etl">minseok852/subway-etl</a>의 station_nodes.csv·station_edges.csv. 원본은 서울교통공사 열차운행시각표 등 공공데이터(공공누리 제1유형)이며, 일부 역 좌표는 Wikidata 값입니다. 한강 수면은 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a>(ODbL) 데이터의 한강·여의도 샛강 다중 폴리곤을 약 8m 오차 이내로 단순화해 그렸습니다. 하류 끝(김포·일산 경계)은 데이터 범위에서 잘려 직선으로 닫았습니다. 축척이 200m 미만으로 확대되면 화면 가운데에서 가장 가까운 역의 반경 500m 도로·건물·공원·출구와 지명·건물·주요 시설 이름도 같은 OpenStreetMap 데이터로 그립니다(수도권 전 역).</p>
     <p>선은 이웃한 두 역을 곧게 이은 것이라, 실제 선로의 곡선은 생략되어 있습니다. 소요시간 '시각표'는 열차운행시각표 실측값, '추정'은 데이터 제공자가 추정한 값입니다. 급행 전용 구간은 빠져 있습니다.</p>
   </div>
 </footer>
@@ -363,6 +365,8 @@ function nearDraw(c,d){
   // 출구: 같은 번호가 20m 안에 겹치면 하나만
   const ex=[];(d.e||[]).forEach(([x,y,r])=>{if(Math.hypot(x,y)>NEAR_R)return;if(ex.some(q=>q.r===r&&Math.hypot(q.x-x-ox,q.y-y-oy)<20))return;ex.push({x:x+ox,y:y+oy,r})});
   near.ex=ex;
+  // 이름: 지명(0)·큰 시설(1)·건물(2)·작은 시설(3). 역 이름과 같은 것은 생략
+  near.t=(d.t||[]).filter(q=>q[2]!==c.name&&q[2]!==c.name+'역').map(([x,y,n,r])=>({x:x+ox,y:y+oy,n,r})).sort((a,b)=>a.r-b.r);
 }
 function nearClear(){$('gNear').innerHTML='';near.c=null;near.d=null;$('nearTag').hidden=true}
 function nearUpdate(want){
@@ -381,12 +385,23 @@ function nearUpdate(want){
     tag.innerHTML=`<b>${esc(c.name)}</b>역 주변 500m${near.ex.length?` · 출구 ${near.ex.length}곳`:''}`;schedule();
   }).catch(()=>{if(near.c!==c)return;near.loading=null;tag.innerHTML=`<b>${esc(c.name)}</b> 주변 지도를 불러오지 못했습니다`});
 }
-function nearLabels(w,h,k){
-  let L='';const S=(x,y)=>[w/2+(x-view.x)*k,h/2+(y-view.y)*k];
-  if(k>=.9)for(const r of near.roads){const[sx,sy]=S(r.x,r.y);if(sx<0||sx>w||sy<0||sy>h)continue;L+=`<text class="rd" x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" text-anchor="middle">${esc(r.n)}</text>`}
+function nearLabels(w,h,k,nice){
+  // 글자끼리 겹치지 않게: 중요한 것부터 자리를 차지하고, 겹치는 것은 숨김
+  let L='';const S=(x,y)=>[w/2+(x-view.x)*k,h/2+(y-view.y)*k];const boxes=[];
+  const fits=(x0,y0,x1,y1)=>{if(x0<2||x1>w-2||y0<2||y1>h-2)return false;for(const b of boxes)if(x0<b[2]&&x1>b[0]&&y0<b[3]&&y1>b[1])return false;boxes.push([x0,y0,x1,y1]);return true};
+  {const mb=box.getBoundingClientRect();box.querySelectorAll('.ctrls,.nearTag,.scale,.legend2,.north,.fbar,.toast').forEach(el=>{if(el.hidden||!el.offsetParent)return;const r=el.getBoundingClientRect();if(r.width)boxes.push([r.left-mb.left-4,r.top-mb.top-4,r.right-mb.left+4,r.bottom-mb.top+4])})} // 버튼·범례 밑에는 글자를 두지 않음
+  const tw=(s,px)=>[...s].reduce((a,ch)=>a+(ch.charCodeAt(0)>0x2e80?px:px*.6),0);
   for(const e of near.ex){const[sx,sy]=S(e.x,e.y);if(sx<-12||sx>w+12||sy<-12||sy>h+12)continue;
-    const t=String(e.r||'').slice(0,3);
-    L+=`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${t.length>1?10:8}" fill="#1a9e5a" stroke="#fff" stroke-width="1.5"/>`+(t?`<text class="ex" x="${sx.toFixed(1)}" y="${(sy+3.5).toFixed(1)}" text-anchor="middle">${esc(t)}</text>`:'');
+    const t=String(e.r||'').slice(0,3),r=t.length>1?10:8;boxes.push([sx-r,sy-r,sx+r,sy+r]);
+    L+=`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${r}" fill="#1a9e5a" stroke="#fff" stroke-width="1.5"/>`+(t?`<text class="ex" x="${sx.toFixed(1)}" y="${(sy+3.5).toFixed(1)}" text-anchor="middle">${esc(t)}</text>`:'');
+  }
+  {const[sx,sy]=S(near.c.x,near.c.y);boxes.push([sx-10,sy-12,sx+12+tw(near.c.name,16),sy+12])} // 역 이름 자리
+  if(k>=.9)for(const r of near.roads){const[sx,sy]=S(r.x,r.y);const hw=tw(r.n,11)/2;if(fits(sx-hw,sy-11,sx+hw,sy+3))L+=`<text class="rd" x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" text-anchor="middle">${esc(r.n)}</text>`}
+  // 축척 100m: 지명·큰 시설 / 50m: 건물·일반 시설 / 20m 이하: 작은 시설까지
+  const maxR=nice<=20?3:nice<=50?2:1;
+  for(const q of near.t){if(q.r>maxR)continue;const[sx,sy]=S(q.x,q.y);if(sx<-50||sx>w+50||sy<-20||sy>h+20)continue;
+    const n=q.n.length>14?q.n.slice(0,13)+'…':q.n,px=q.r===0?13:q.r===1?12:11,hw=tw(n,px)*(q.r===0?1.12:1)/2+2;
+    if(fits(sx-hw,sy-px+1,sx+hw,sy+4))L+=`<text class="pl r${q.r}" x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" text-anchor="middle">${esc(n)}</text>`;
   }
   return L;
 }
@@ -415,7 +430,7 @@ function render(){
   $('sMid').textContent=num(nice/2);$('sEnd').textContent=num(nice)+(km?' km':' m');
   bar.setAttribute('aria-label',`축척: 막대 길이 ${num(nice)}${km?'km':'m'}`);
   nearUpdate(nice<200);
-  if(near.c&&near.d)L+=nearLabels(w,h,k);
+  if(near.c&&near.d)L+=nearLabels(w,h,k,nice);
   gLbl.innerHTML=L;
 }
 const schedule=()=>{if(!raf)raf=requestAnimationFrame(render)};
