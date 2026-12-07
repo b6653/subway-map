@@ -141,6 +141,7 @@ button,input{font:inherit}
 .lbl{font-size:12px;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:3.5px;stroke-linejoin:round;pointer-events:none}
 .lbl.t{font-weight:700;font-size:13px}
 .lbl.dim{opacity:.25}
+.rtl{font-size:12px;font-weight:800;fill:var(--ink);font-variant-numeric:tabular-nums;pointer-events:none}
 .rideTag{color:var(--ink)}
 .nearTag{position:absolute;left:12px;bottom:58px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.12);pointer-events:none;max-width:calc(100% - 90px)}
 .nearTag b{font-weight:800}
@@ -548,11 +549,51 @@ function nearUpdate(want){
     tag.innerHTML=`<b>${esc(c.name)}</b>역 주변 750m${near.ex.length?` · 출구 ${near.ex.length}곳`:''}`;schedule();
   }).catch(()=>{if(near.c!==c)return;near.loading=null;tag.innerHTML=`<b>${esc(c.name)}</b> 주변 지도를 불러오지 못했습니다`});
 }
-function nearLabels(w,h,k,nice){
+// 지도 위 버튼·범례·시간 막대 자리 (그 밑에는 글자를 두지 않음)
+function uiBoxes(){const out=[],mb=box.getBoundingClientRect();box.querySelectorAll('.ctrls,.nearTag,.scale,.legend2,.north,.fbar,.toast,.rbar').forEach(el=>{if(el.hidden||!el.offsetParent)return;
+  if(el.classList.contains('rbar')){el.querySelectorAll('button').forEach(b=>{const r=b.getBoundingClientRect();if(r.width)out.push([r.left-mb.left-4,r.top-mb.top-4,r.right-mb.left+4,r.bottom-mb.top+4])});return}
+  const r=el.getBoundingClientRect();if(r.width)out.push([r.left-mb.left-4,r.top-mb.top-4,r.right-mb.left+4,r.bottom-mb.top+4])});return out}
+const twd=(s,px)=>[...s].reduce((a,ch)=>a+(ch.charCodeAt(0)>0x2e80?px:px*.6),0);
+// 경로 시각 표시: 출발역·환승역·도착역 옆에, 역 이름·역 동그라미·경로선·다른 표시와 겹치지 않는 자리(아래·위·왼쪽·오른쪽·대각선 순)
+function routeTimeLabels(w,h,k,boxes){
+  const r=route.res;if(!r||!r.timed)return'';
+  const S=(x,y)=>[w/2+(x-view.x)*k,h/2+(y-view.y)*k];
+  const items=[{c:r.from,t:`${hhmm(r.depart)} 출발`,col:'#16a34a'}];
+  r.legs.forEach((l,i)=>{if(i>0)items.push({c:l.ns[0].c,t:`환승 ${hhmm(r.legs[i-1].arr)}→${hhmm(l.dep)}`,col:'#2b3038'})});
+  items.push({c:r.to,t:`${hhmm(r.arrive)} 도착`,col:'#dc2626'});
+  // 피할 것: 화면 안 역 동그라미, 경로선 위 점들
+  const obs=[...boxes];
+  // 경로 위 역 동그라미 (경로 밖 역은 흐리게 그려져 있어 덮어도 됨)
+  for(const c of route.cs){const[sx,sy]=S(c.x,c.y);if(sx<-20||sx>w+20||sy<-20||sy>h+20)continue;const rr=route.key.has(c)?13:6;obs.push([sx-rr,sy-rr,sx+rr,sy+rr])}
+  for(const l of r.legs)for(let q=1;q<l.ns.length;q++){const[a1,b1]=S(l.ns[q-1].px,l.ns[q-1].py),[a2,b2]=S(l.ns[q].px,l.ns[q].py),n=Math.max(1,Math.ceil(Math.hypot(a2-a1,b2-b1)/8));
+    for(let u=0;u<=n;u++){const x=a1+(a2-a1)*u/n,y=b1+(b2-b1)*u/n;if(x>-10&&x<w+10&&y>-10&&y<h+10)obs.push([x-5,y-5,x+5,y+5])}}
+  // 겹치는 넓이 합 (화면 밖으로 나가면 아주 큰 값) → 0인 자리가 있으면 그곳, 없으면 가장 적게 겹치는 곳
+  const cost=(x0,y0,x1,y1)=>{if(x0<2||x1>w-2||y0<2||y1>h-2)return 1e9;let s=0;for(const b of obs){const ox=Math.min(x1,b[2])-Math.max(x0,b[0]),oy=Math.min(y1,b[3])-Math.max(y0,b[1]);if(ox>0&&oy>0)s+=ox*oy}return s};
+  let L='';
+  for(const it of items){
+    const[sx,sy]=S(it.c.x,it.c.y);if(sx<-40||sx>w+40||sy<-40||sy>h+40)continue;
+    const tw=twd(it.t,12)+14,th=22;
+    // 후보 자리: 역 중심에서 떨어진 방향(dx,dy)과 거리
+    const dirs=[[0,1],[0,-1],[-1,0],[1,0],[1,1],[-1,1],[1,-1],[-1,-1]];let pos=null,best=Infinity;
+    for(const d of[18,34,52,74,98]){for(const[dx,dy]of dirs){
+      const cx=sx+dx*(d+(dx?tw/2:0)),cy=sy+dy*(d+(dy?th/2-4:0));
+      const x0=cx-tw/2,y0=cy-th/2,c=cost(x0,y0,x0+tw,y0+th)+d*.5; // 가까운 자리를 조금 더 선호
+      if(c<best){best=c;pos=[x0,y0]}}if(best<d*.5+1)break}
+    if(!pos||best>=1e9)continue;
+    const[x0,y0]=pos;obs.push([x0-2,y0-2,x0+tw+2,y0+th+2]);boxes.push([x0,y0,x0+tw,y0+th]);
+    // 역 동그라미 가장자리 → 표시 상자까지 가는 짧은 선
+    const cx=x0+tw/2,cy=y0+th/2,ang=Math.atan2(cy-sy,cx-sx),ex=Math.max(x0,Math.min(cx-Math.cos(ang)*tw,x0+tw)),ey=Math.max(y0,Math.min(cy-Math.sin(ang)*th,y0+th));
+    L+=`<line x1="${(sx+Math.cos(ang)*12).toFixed(1)}" y1="${(sy+Math.sin(ang)*12).toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${it.col}" stroke-width="1.5"/>`+
+       `<rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${tw.toFixed(1)}" height="${th}" rx="11" fill="var(--panel)" stroke="${it.col}" stroke-width="1.8"/>`+
+       `<text class="rtl" x="${cx.toFixed(1)}" y="${(cy+4.2).toFixed(1)}" text-anchor="middle">${esc(it.t)}</text>`;
+  }
+  return L;
+}
+function nearLabels(w,h,k,nice,pre=[]){
   // 글자끼리 겹치지 않게: 중요한 것부터 자리를 차지하고, 겹치는 것은 숨김
-  let L='';const S=(x,y)=>[w/2+(x-view.x)*k,h/2+(y-view.y)*k];const boxes=[];
+  let L='';const S=(x,y)=>[w/2+(x-view.x)*k,h/2+(y-view.y)*k];const boxes=[...pre];
   const fits=(x0,y0,x1,y1)=>{if(x0<2||x1>w-2||y0<2||y1>h-2)return false;for(const b of boxes)if(x0<b[2]&&x1>b[0]&&y0<b[3]&&y1>b[1])return false;boxes.push([x0,y0,x1,y1]);return true};
-  {const mb=box.getBoundingClientRect();box.querySelectorAll('.ctrls,.nearTag,.scale,.legend2,.north,.fbar,.toast').forEach(el=>{if(el.hidden||!el.offsetParent)return;const r=el.getBoundingClientRect();if(r.width)boxes.push([r.left-mb.left-4,r.top-mb.top-4,r.right-mb.left+4,r.bottom-mb.top+4])})} // 버튼·범례 밑에는 글자를 두지 않음
+  if(!pre.length)boxes.push(...uiBoxes()); // 버튼·범례 밑에는 글자를 두지 않음
   const tw=(s,px)=>[...s].reduce((a,ch)=>a+(ch.charCodeAt(0)>0x2e80?px:px*.6),0);
   if(nice<=100)for(const e of near.ex){const[sx,sy]=S(e.x,e.y);if(sx<-12||sx>w+12||sy<-12||sy>h+12)continue;
     const t=String(e.r||'').slice(0,3),r=t.length>1?10:8;boxes.push([sx-r,sy-r,sx+r,sy+r]);
@@ -590,7 +631,7 @@ function render(){
   styleOverlaps(k);
   // 라벨: 화면 좌표로 계산, 배율에 따라 단계적으로
   const showAll=k>=TR_K*ZSTEP*.999,showTr=k>=TR_K; // 환승역 이름이 보이는 배율에서 "+" 한 번 더 → 모든 역 이름
-  let L='';
+  let L='';const LB=[]; // 이미 자리를 차지한 글자 상자들
   const HL=hlSet();
   for(const c of clusters){
     const isSel=sel===c;
@@ -599,7 +640,10 @@ function render(){
     const sx=w/2+(c.x-view.x)*k,sy=h/2+(c.y-view.y)*k;
     if(sx<-60||sx>w+60||sy<-20||sy>h+20)continue;
     L+=`<text class="lbl${c.tr||isKey?' t':''}${isSel?' s':''}${!isSel&&dimC(c,HL)?' dim':''}${isSel&&selBlink?' blink':''}" x="${(sx+(c.tr?9:7)).toFixed(1)}" y="${(sy+4).toFixed(1)}">${esc(c.name)}</text>`;
+    const lx=sx+(c.tr?9:7),fs=c.tr||isKey?13:12;LB.push([lx-1,sy-fs+3,lx+twd(c.name,fs)+2,sy+6]);
   }
+  const UIB=uiBoxes();LB.push(...UIB);
+  L+=routeTimeLabels(w,h,k,LB);
   if(me){const sx=w/2+(me.x-view.x)*k,sy=h/2+(me.y-view.y)*k;L+=`<text class="lbl s" style="fill:var(--acc)" x="${(sx-12).toFixed(1)}" y="${(sy+24).toFixed(1)}" text-anchor="end">내 위치</text>`}
   // 축척 막대
   const nice=niceScale(w,k);
@@ -608,7 +652,7 @@ function render(){
   $('sMid').textContent=nice*k<90?'':num(nice/2);$('sEnd').textContent=num(nice)+(km?' km':' m');
   bar.setAttribute('aria-label',`축척: 막대 길이 ${num(nice)}${km?'km':'m'}`);
   nearUpdate(nice<1000);
-  if(near.c&&near.d)L+=nearLabels(w,h,k,nice);
+  if(near.c&&near.d)L+=nearLabels(w,h,k,nice,LB);
   gLbl.innerHTML=L;
 }
 const schedule=()=>{if(!raf)raf=requestAnimationFrame(render)};
@@ -1085,6 +1129,8 @@ function layoutRBar(){
   bar.style.setProperty('--rbr',right+'px');
   const avail=bw-46-right;
   bar.classList.toggle('stack',avail<300);bar.classList.toggle('tight',avail<200);
+  // 두 줄일 때 아래 줄 '이전'과 '다음' 사이를 버튼 하나만큼 띄움
+  const nb=bar.querySelector('.rnav');bar.style.columnGap=bar.classList.contains('stack')&&nb?nb.offsetWidth+'px':'';
 }
 addEventListener('resize',layoutRBar);
 
