@@ -114,11 +114,12 @@ button,input{font:inherit}
 .ctrls[data-open=true] .ic-open,.ctrls[data-open=false] .ic-close{display:none}
 .cbtn.tog.live::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#E8336D;box-shadow:0 0 0 2px var(--panel)}
 .mapbox.cclosed .fbar{width:min(250px,calc(100% - 80px))}
-.cbtn.me{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+.cbtn.me{background:color-mix(in srgb,var(--acc) 50%,transparent);border-color:var(--acc);color:light-dark(#0b2a7a,#fff);font-weight:700}
 .cbtn.rt{--rtc:light-dark(var(--acc),#7aa2ff);border:2px solid var(--rtc);color:var(--rtc);font-weight:400;background:color-mix(in srgb,var(--panel) 50%,transparent)} /* 글자·테두리 = '내 위치' 바탕색, 바탕은 반투명 */
 .toast{position:absolute;left:12px;right:68px;bottom:62px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none}
 .toast b{color:#E8336D}
-.cbtn.fol[aria-pressed=true]{background:#E8336D;border-color:#E8336D;color:#fff;font-weight:700}
+.cbtn.fol{background:color-mix(in srgb,var(--panel) 50%,transparent)}
+.cbtn.fol[aria-pressed=true]{background:color-mix(in srgb,#E8336D 50%,transparent);border-color:#E8336D;color:#fff;font-weight:700}
 .fbar{position:absolute;left:12px;top:38px;width:min(250px,calc(100% - 132px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.15);font-size:13px;cursor:default}
 .fbar label{display:block;color:var(--mute);margin-bottom:4px}
 .fbar select{width:100%;min-height:44px;font-size:16px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:0 8px}
