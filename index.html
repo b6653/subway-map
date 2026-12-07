@@ -260,6 +260,7 @@ button,input{font:inherit}
 .rexchips .chip[aria-pressed=true]{background:#dc2626;border-color:#dc2626;color:#fff;opacity:1;text-decoration:line-through}
 .rexpre .mbtn[aria-pressed=true]{background:#dc2626;border-color:#dc2626}
 .rexbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px;font-size:13px}
+#rExBar .rexbar{margin:12px 0 8px}
 .rexbar>span{color:#dc2626;font-weight:800}
 .rexc{display:inline-flex;align-items:center;gap:5px;min-height:30px;border:1.5px solid #dc2626;border-radius:999px;background:var(--panel);color:var(--ink);font-size:13px;padding:0 9px;cursor:pointer}
 .rexc i{width:9px;height:9px;border-radius:50%}
@@ -373,6 +374,7 @@ button,input{font:inherit}
           </div>
         </div>
         <div id="rOut" aria-live="polite"><p class="hint">역 이름을 입력하거나, 지도에서 역을 눌러 '출발·경유·도착'으로 정하세요.</p></div>
+        <div id="rExBar"></div>
         <details class="rex" id="rEx">
           <summary>제외 노선 <span id="rExN"></span></summary>
           <div class="rexpre" id="rExPre"></div>
@@ -907,13 +909,13 @@ function drawRoute(r){
 function showRoute(fit=true){
   const{rFrom:a,rVia:v,rTo:b}=route.pt,out=$('rOut');
   route.res=null;route.cs=new Set();route.key=new Set();drawRoute(null);$('rBar').hidden=true;
-  const exBar=exBarHtml();
-  if(!a||!b){out.innerHTML=exBar+'<p class="hint">출발역과 도착역을 정하면 바로 경로를 찾습니다.</p>';applyLines();schedule();return}
+  $('rExBar').innerHTML=exBarHtml(); // 적용 중인 제외 노선은 결과 아래(제외 노선 설정 바로 위)에
+  if(!a||!b){out.innerHTML='<p class="hint">출발역과 도착역을 정하면 바로 경로를 찾습니다.</p>';applyLines();schedule();return}
   const inl=l=>`<button class="mbtn rinl" data-inl="${esc(l)}">${esc(lname(l))} 다시 포함</button>`;
   // 출발·경유·도착역이 제외한 노선에만 있으면 탈 수도 내릴 수도 없음
   for(const[c,role]of[[a,'출발'],[v,'경유'],[b,'도착']]){
     if(!c||c.lines.some(l=>!route.ex.has(l)))continue;
-    out.innerHTML=exBar+`<p class="hint">${role}역 <b>${esc(josa(c.name,'은','는'))}</b> 제외한 노선(${c.lines.map(l=>esc(lname(l))).join('·')})에만 있어 경로를 찾을 수 없습니다.</p><div class="rfix">${c.lines.map(inl).join('')}</div>`;
+    out.innerHTML=`<p class="hint">${role}역 <b>${esc(josa(c.name,'은','는'))}</b> 제외한 노선(${c.lines.map(l=>esc(lname(l))).join('·')})에만 있어 경로를 찾을 수 없습니다.</p><div class="rfix">${c.lines.map(inl).join('')}</div>`;
     applyLines();schedule();return;
   }
   const q=queryTime(),few=route.mode==='few';
@@ -928,8 +930,8 @@ function showRoute(fit=true){
   if(!r||!r.legs.length){
     // 어떤 제외를 풀면 갈 수 있는지 하나씩 시험
     const fix=[...route.ex].filter(l=>{const ex=new Set(route.ex);ex.delete(l);const t=findRoute(a,v,b,route.mode==='few',ex);return t&&t.legs.length});
-    if(tsel.mode==='arr'&&findRoute(a,v,b,few)){out.innerHTML=exBar+`<p class="hint">${hhmm(q.sec)}까지 도착할 수 있는 열차를 찾지 못했습니다(그 전 5시간 안 출발 기준). 도착 시각을 늦춰 보세요.</p>`;applyLines();schedule();return}
-    out.innerHTML=exBar+`<p class="hint">${route.ex.size?'제외한 노선 때문에 ':''}이어지는 경로를 찾지 못했습니다.${fix.length?' 아래 노선을 다시 포함하면 갈 수 있습니다.':''}</p>${fix.length?`<div class="rfix">${fix.map(inl).join('')}</div>`:''}`;
+    if(tsel.mode==='arr'&&findRoute(a,v,b,few)){out.innerHTML=`<p class="hint">${hhmm(q.sec)}까지 도착할 수 있는 열차를 찾지 못했습니다(그 전 5시간 안 출발 기준). 도착 시각을 늦춰 보세요.</p>`;applyLines();schedule();return}
+    out.innerHTML=`<p class="hint">${route.ex.size?'제외한 노선 때문에 ':''}이어지는 경로를 찾지 못했습니다.${fix.length?' 아래 노선을 다시 포함하면 갈 수 있습니다.':''}</p>${fix.length?`<div class="rfix">${fix.map(inl).join('')}</div>`:''}`;
     applyLines();schedule();return;
   }
   route.res=r;route.H=new Set();
@@ -938,7 +940,7 @@ function showRoute(fit=true){
   drawRoute(r);applyLines();
   const badge=l=>`<span class="badge" style="background:${COLOR[l]||'#888'}">${esc(lname(l))}</span>`;
   const E=`<span class="est" title="이 노선은 시각표 데이터가 없어 배차 간격으로 추정">추정</span>`;
-  let h=exBar+`<button class="mbtn pri rmap" data-go-pg="0">지도에서 경로 보기</button>${route.browse!=null?`<p class="rbrowse">다른 열차로 보는 중 · <button data-rnav="0">처음 결과로</button></p>`:''}<div class="rtimes"><b>${hhmm(r.depart)} 승차 → ${hhmm(r.arrive)} 도착</b><span>${route.browse!=null?'고른 열차 기준':tsel.mode==='arr'?`${hhmm(q.sec)}까지 도착하려면`:`${hhmm(r.t0)} 출발 기준`} · ${DAYNAME[r.depart>=86400?q.days[1]:q.day]} 시각표</span></div>`+
+  let h=`<button class="mbtn pri rmap" data-go-pg="0">지도에서 경로 보기</button>${route.browse!=null?`<p class="rbrowse">다른 열차로 보는 중 · <button data-rnav="0">처음 결과로</button></p>`:''}<div class="rtimes"><b>${hhmm(r.depart)} 승차 → ${hhmm(r.arrive)} 도착</b><span>${route.browse!=null?'고른 열차 기준':tsel.mode==='arr'?`${hhmm(q.sec)}까지 도착하려면`:`${hhmm(r.t0)} 출발 기준`} · ${DAYNAME[r.depart>=86400?q.days[1]:q.day]} 시각표</span></div>`+
     `<div class="rnavs"><button class="mbtn" data-rnav="-1"${route.prevT==null?' disabled':''}>◀ 이전 열차</button><button class="mbtn" data-rnav="1">다음 열차 ▶</button></div>`+
     `<div class="rsum"><b>약 ${mm(r.total)}</b><span>환승 ${r.tf}회 · ${r.stops}개 역${r.via?` · ${esc(r.via.name)} 경유`:''}${tsel.mode!=='arr'&&r.firstWait>=60?` · 첫 열차까지 ${mm(r.firstWait)} 기다림`:''}</span></div>`+
     (tsel.mode!=='arr'&&r.firstWait>2*3600?`<p class="hint" style="color:#b45309">운행이 끝난 시간이라 첫차 기준으로 계산했습니다.</p>`:'')+`<ol class="rsteps">`;
@@ -1237,10 +1239,11 @@ $('rExPre').onclick=e=>{
   setEx(ls,!ls.every(l=>route.ex.has(l)));
 };
 // 결과 안의 '이 노선 빼고 다시 찾기' · '다시 포함' · 제외 표시의 ×
-$('rOut').addEventListener('click',e=>{
+const exClick=e=>{
   const x=e.target.closest('[data-exl]');if(x){setEx([x.dataset.exl],true);return}
   const i=e.target.closest('[data-inl]');if(i)setEx([i.dataset.inl],false);
-});
+};
+$('rOut').addEventListener('click',exClick);$('rExBar').addEventListener('click',exClick);
 paintEx();
 
 // ── 출발역 = 내 위치에서 가장 가까운 역 (한 번 / 자동) ──
