@@ -114,7 +114,7 @@ button,input{font:inherit}
 .ctrls .ic-close{display:none}.ctrls .ic-open{display:block!important}
 .mapbox{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .lpring{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:3px solid var(--acc);pointer-events:none;z-index:7;opacity:0}
-.lpring.go{animation:lpgrow 1s linear forwards}
+.lpring.go{animation:lpgrow .8s linear forwards}
 @keyframes lpgrow{0%{transform:scale(.3);opacity:.15}100%{transform:scale(1);opacity:.85}}
 .radial{position:absolute;width:0;height:0;z-index:9}
 .radial[hidden]{display:none}
@@ -137,7 +137,7 @@ button,input{font:inherit}
 .toast b{color:#E8336D}
 .cbtn.fol{background:color-mix(in srgb,var(--panel) 50%,transparent)}
 .cbtn.fol[aria-pressed=true]{background:color-mix(in srgb,#E8336D 50%,transparent);border-color:#E8336D;color:#fff;font-weight:700}
-.fbar{position:absolute;left:12px;top:38px;width:min(250px,calc(100% - 132px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.15);font-size:13px;cursor:default}
+.fbar{position:absolute;left:12px;top:38px;width:min(250px,calc(100% - 132px));background:color-mix(in srgb,var(--panel) 50%,transparent);border:1px solid var(--line);border-radius:12px;padding:8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.15);font-size:13px;cursor:default}
 .fbar label{display:block;color:var(--mute);margin-bottom:4px}
 .fbar select{width:100%;min-height:44px;font-size:16px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:0 8px}
 .fbar select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -289,7 +289,7 @@ button,input{font:inherit}
       <svg id="svg"><g id="gMap"></g><g id="gLbl"></g></svg>
       <div class="north">N ↑</div>
       <div class="ctrls" id="ctrls" data-open="true">
-        <button class="cbtn tog" id="tog" aria-haspopup="menu" aria-controls="radial" aria-label="지도 메뉴 열기 (지도를 1초 길게 눌러도 열림)">
+        <button class="cbtn tog" id="tog" aria-haspopup="menu" aria-controls="radial" aria-label="지도 메뉴 열기 (지도를 길게 눌러도 열림)">
           <svg class="ic-close" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12.5l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <svg class="ic-open" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M4 10h12M4 14h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
         </button>
@@ -1451,8 +1451,8 @@ $('mForm').addEventListener('submit',e=>{
 // 예전 버튼 줄은 숨기고(기능은 그대로 둠), 오른쪽 위 ☰ 버튼은 지도 가운데에 둥근 메뉴를 엶
 $('ctrls').dataset.open='false';box.classList.add('cclosed');
 $('tog').addEventListener('click',()=>{const r=$('radial');if(!r.hidden)closeRadial();else openRadial(W()/2,H()/2,true)});
-// ── 둥근 메뉴: 지도를 1초 길게 누르면 누른 곳을 가운데로 펼침 (가운데 X = 닫기) ──
-const LP_MS=1000,RAD_R=84;let lpTimer=0,lpStart=null,lpFired=false,radC=null,lastPtrType='';
+// ── 둥근 메뉴: 지도를 0.8초 길게 누르면 누른 곳을 가운데로 펼침 (가운데 X = 닫기) ──
+const LP_MS=800,RAD_R=84;let lpTimer=0,lpStart=null,lpFired=false,radC=null,lastPtrType='';
 function openRadial(cx,cy,kbd){
   const w=W(),h=H(),R=RAD_R,pad=34;
   cx=Math.min(Math.max(cx,R+pad),w-R-pad);
@@ -1505,7 +1505,7 @@ box.addEventListener('contextmenu',e=>{ // 휴대폰 길게 누르기의 기본 
 });
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('radial').hidden)closeRadial()});
 // 처음 한 번 알려 주기
-try{if(!localStorage.getItem('lpHint')){setTimeout(()=>msg('지도를 1초 동안 길게 누르면 메뉴가 열립니다'),1500);localStorage.setItem('lpHint','1')}}catch(e){}
+try{if(!localStorage.getItem('lpHint')){setTimeout(()=>msg('지도를 길게(0.8초) 누르면 메뉴가 열립니다'),1500);localStorage.setItem('lpHint','1')}}catch(e){}
 // 접혀 있어도 따라가기 중이면 버튼에 분홍 점 표시
 new MutationObserver(()=>$('tog').classList.toggle('live',$('vFollow').getAttribute('aria-pressed')==='true')).observe($('vFollow'),{attributes:true,attributeFilter:['aria-pressed']});
 
