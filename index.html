@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>실좌표 수도권 지하철 노선도</title>
+<title>지하철 길잡이</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -36,7 +36,7 @@ button,input{font:inherit}
 <header class="band head" style="padding-bottom:10px">
   <div class="wrap">
     <div>
-      <h1>실제 좌표로 그린 수도권 지하철 노선도</h1>
+      <h1>지하철 길잡이</h1>
       <p>도식 노선도가 아니라 각 역의 실제 위도·경도 위에 노선을 그렸습니다. 역 사이 간격과 노선의 굽은 모양이 실제 지리 그대로입니다.</p>
     </div>
     <div class="kpi"><div><b id="kSt">-</b><span>역</span></div><div><b id="kLn">-</b><span>노선</span></div><div><b id="kKm">-</b><span>선로 길이(직선 합)</span></div></div>
@@ -62,7 +62,22 @@ button,input{font:inherit}
 /* PC: 오른쪽 칸 순서 = 검색, 경로, 내 위치, 역 정보 */
 .pg{display:contents}
 .card.search{order:1}#routeCard{order:2}#meCard{order:3}#info{order:4}
-.tabbar,.rchip{display:none}
+.tabbar{display:none}
+/* 지도 위 경로 시간 + 이전/다음 열차: 왼쪽 방위 표시와 오른쪽 메뉴 사이에만 놓음 (오른쪽 여백은 메뉴 폭에 맞춰 계산) */
+.rbar{position:absolute;top:10px;left:46px;right:var(--rbr,84px);z-index:6;display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:6px;pointer-events:none}
+.rbar[hidden]{display:none}
+.rbar>*{pointer-events:auto}
+.rchip{display:flex;align-items:center;min-width:0;min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--acc);background:var(--panel);color:var(--ink);font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;box-shadow:0 2px 8px rgba(0,0,0,.14);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rnav{flex:none;display:flex;align-items:center;gap:3px;min-height:40px;min-width:40px;justify-content:center;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer}
+.rnav em{font-style:normal}
+.rnav:disabled{opacity:.4;cursor:default}
+.rbar.stack{flex-wrap:wrap;row-gap:6px}
+.rbar.stack .rchip{order:-1;flex:0 0 100%;justify-content:center}
+.rbar.tight .rnav em{display:none}
+.rnavs{display:flex;gap:6px;margin:0 0 8px}
+.rnavs .mbtn{flex:1;min-height:38px;font-size:14px}
+.rbrowse{font-size:13px;color:#b45309;margin:0 0 6px}
+.rbrowse button{border:0;background:none;color:var(--acc);text-decoration:underline;cursor:pointer;font-size:13px}
 /* 휴대폰: 지도·경로·역 정보·내 위치를 좌우로 넘기는 페이지 */
 @media(max-width:900px){
   :root{--pgh:calc(100svh - 206px)}
@@ -80,8 +95,6 @@ button,input{font:inherit}
   .tabbar button[aria-current=page]{color:var(--acc);font-weight:800}
   .tabbar .dotn{position:absolute;top:4px;right:calc(50% - 18px);width:8px;height:8px;border-radius:50%;background:#E8336D}
   body{padding-bottom:64px}
-  .rchip{display:flex;position:absolute;left:50%;transform:translateX(-50%);top:12px;z-index:6;max-width:calc(100% - 140px);align-items:center;gap:6px;min-height:38px;padding:0 12px;border-radius:999px;border:1.5px solid var(--acc);background:var(--panel);color:var(--ink);font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.14);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .rchip[hidden]{display:none}
 }
 .mapbox{position:relative;height:max(480px,72vh);border-radius:16px;overflow:hidden;background:var(--paper);border:1px solid var(--line);touch-action:none;cursor:grab}
 .mapbox.drag{cursor:grabbing}
@@ -193,7 +206,7 @@ button,input{font:inherit}
 .seg button{flex:1;min-height:40px;border:0;background:var(--panel);color:var(--ink);font-size:14px;cursor:pointer}
 .seg button+button{border-left:1.5px solid var(--line)}
 .seg button[aria-pressed=true]{background:var(--acc);color:#fff;font-weight:700}
-.dial{position:relative;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:4px;margin-top:8px;height:200px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.dial{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px;height:200px;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
 .dial[hidden]{display:none}
 .dial::before{content:'';position:absolute;left:6px;right:6px;top:80px;height:40px;border-radius:10px;background:var(--bg);pointer-events:none}
 .wheel{position:relative;height:200px;overflow-y:scroll;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;
@@ -273,7 +286,11 @@ button,input{font:inherit}
       <div class="legend2" aria-hidden="true"><span><svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="#2b3038"/><circle cx="8" cy="8" r="5" fill="#fff"/><circle cx="8" cy="8" r="3" fill="#2b3038"/></svg>환승역</span><span><svg width="16" height="16"><circle cx="8" cy="8" r="5.5" fill="#fff" stroke="#EF7C1C" stroke-width="3"/></svg>일반역</span></div>
       <div class="scale" id="scale" role="img" aria-label="축척"><div class="sb"><i></i><i></i><i></i><i></i></div><div class="sl"><span style="left:0">0</span><span id="sMid" style="left:50%"></span><span id="sEnd" style="left:100%"></span></div></div>
       <div class="nearTag" id="nearTag" role="status" hidden></div>
-      <button class="rchip" id="rChip" hidden></button>
+      <div class="rbar" id="rBar" hidden>
+        <button class="rnav" data-rnav="-1" aria-label="이전 열차로 보기"><span aria-hidden="true">◀</span><em>이전</em></button>
+        <button class="rchip" id="rChip"></button>
+        <button class="rnav" data-rnav="1" aria-label="다음 열차로 보기"><em>다음</em><span aria-hidden="true">▶</span></button>
+      </div>
       <div class="toast" id="toast" role="status" hidden></div>
       <div class="fbar" id="fbar" hidden>
         <label for="fInt">갱신 주기</label>
@@ -315,7 +332,6 @@ button,input{font:inherit}
             <button data-tm="now" aria-pressed="true">지금 출발</button><button data-tm="dep" aria-pressed="false">출발 시각</button><button data-tm="arr" aria-pressed="false">도착 시각</button>
           </div>
           <div class="dial" id="rDial" hidden>
-            <div class="wheel" id="wDate" tabindex="0" role="spinbutton" aria-label="날짜"></div>
             <div class="wheel" id="wHour" tabindex="0" role="spinbutton" aria-label="시"></div>
             <div class="wheel" id="wMin" tabindex="0" role="spinbutton" aria-label="분"></div>
           </div>
@@ -612,7 +628,7 @@ function fitTo(items,pad=50){
 // ── 이동·확대 (마우스, 터치, 휠, 키보드) ──
 const ptrs=new Map();let drag=null,moved=false,pinch=null;
 box.addEventListener('pointerdown',e=>{
-  if(e.target.closest('.ctrls,.fbar,.rchip'))return;
+  if(e.target.closest('.ctrls,.fbar,.rbar'))return;
   box.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;
   if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};
   if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:view.k};drag=null}
@@ -807,7 +823,7 @@ function drawRoute(r){
 }
 function showRoute(fit=true){
   const{rFrom:a,rVia:v,rTo:b}=route.pt,out=$('rOut');
-  route.res=null;route.cs=new Set();route.key=new Set();drawRoute(null);$('rChip').hidden=true;
+  route.res=null;route.cs=new Set();route.key=new Set();drawRoute(null);$('rBar').hidden=true;
   const exBar=exBarHtml();
   if(!a||!b){out.innerHTML=exBar+'<p class="hint">출발역과 도착역을 정하면 바로 경로를 찾습니다.</p>';applyLines();schedule();return}
   const inl=l=>`<button class="mbtn rinl" data-inl="${esc(l)}">${esc(lname(l))} 다시 포함</button>`;
@@ -819,7 +835,9 @@ function showRoute(fit=true){
   }
   const q=queryTime(),few=route.mode==='few';
   HREF=q.sec>=86400?86400:0;
-  const r=tsel.mode==='arr'?timedRouteArrive(a,v,b,q.sec,q.days,few):timedRoute(a,v,b,q.sec,q.days,few);
+  // route.browse: '이전/다음 열차'로 고른 첫 열차 출발 시각(초). 있으면 그 열차부터 계산
+  let r=tsel.mode==='arr'?timedRouteArrive(a,v,b,q.sec,q.days,few):timedRoute(a,v,b,q.sec,q.days,few);
+  if(r&&route.browse!=null)r=retime(r,route.browse,q.days);
   if(r&&TT_INDEX){ // 이 경로에 쓰인 노선의 시각표가 있는데 아직 안 받았으면 받아서 다시 계산
     const need=[...new Set(r.legs.map(l=>l.line))].map(loadTT).filter(Boolean);
     if(need.length)Promise.all(need).then(()=>showRoute(false));
@@ -837,7 +855,8 @@ function showRoute(fit=true){
   drawRoute(r);applyLines();
   const badge=l=>`<span class="badge" style="background:${COLOR[l]||'#888'}">${esc(lname(l))}</span>`;
   const E=`<span class="est" title="이 노선은 시각표 데이터가 없어 배차 간격으로 추정">추정</span>`;
-  let h=exBar+`<button class="mbtn pri rmap" data-go-pg="0">지도에서 경로 보기</button><div class="rtimes"><b>${hhmm(r.depart)} 승차 → ${hhmm(r.arrive)} 도착</b><span>${tsel.mode==='arr'?`${hhmm(q.sec)}까지 도착하려면`:`${hhmm(r.t0)} 출발 기준`} · ${DAYNAME[r.depart>=86400?q.days[1]:q.day]} 시각표</span></div>`+
+  let h=exBar+`<button class="mbtn pri rmap" data-go-pg="0">지도에서 경로 보기</button>${route.browse!=null?`<p class="rbrowse">다른 열차로 보는 중 · <button data-rnav="0">처음 결과로</button></p>`:''}<div class="rtimes"><b>${hhmm(r.depart)} 승차 → ${hhmm(r.arrive)} 도착</b><span>${route.browse!=null?'고른 열차 기준':tsel.mode==='arr'?`${hhmm(q.sec)}까지 도착하려면`:`${hhmm(r.t0)} 출발 기준`} · ${DAYNAME[r.depart>=86400?q.days[1]:q.day]} 시각표</span></div>`+
+    `<div class="rnavs"><button class="mbtn" data-rnav="-1"${route.prevT==null?' disabled':''}>◀ 이전 열차</button><button class="mbtn" data-rnav="1">다음 열차 ▶</button></div>`+
     `<div class="rsum"><b>약 ${mm(r.total)}</b><span>환승 ${r.tf}회 · ${r.stops}개 역${r.via?` · ${esc(r.via.name)} 경유`:''}${tsel.mode!=='arr'&&r.firstWait>=60?` · 첫 열차까지 ${mm(r.firstWait)} 기다림`:''}</span></div>`+
     (tsel.mode!=='arr'&&r.firstWait>2*3600?`<p class="hint" style="color:#b45309">운행이 끝난 시간이라 첫차 기준으로 계산했습니다.</p>`:'')+`<ol class="rsteps">`;
   r.legs.forEach((l,i)=>{
@@ -854,7 +873,11 @@ function showRoute(fit=true){
   h+=`<p class="rnote">${ttLines.length?`${ttLines.join('·')}: 서울교통공사 열차운행시각표(2026.9.1 기준, ${DAYNAME[r.depart>=86400?q.days[1]:q.day]})의 실제 출발 시각. `:''}${r.anyEst?`'추정' 표시 노선: 시각표 데이터가 없어 평소 배차 간격의 절반을 기다린다고 계산했습니다(운행 05:30~24:00 가정). `:''}역 사이 이동은 평균 소요시간, 환승 통로 걷기는 약 ${TF_WALK/60}분(역 밖 환승은 거리만큼 추가)입니다. 지연·임시 열차는 반영하지 않습니다.</p>`;
   out.innerHTML=h;
   if(fit)fitTo([...route.cs],60); // 휴대폰에선 경로 페이지에 머물고, 지도는 미리 맞춰 둠 ('지도에서 보기'·지도 위 요약 버튼)
-  const chip=$('rChip');chip.hidden=false;chip.setAttribute('aria-label','경로 자세히 보기');chip.textContent=`${hhmm(r.depart)} → ${hhmm(r.arrive)} · ${mm(r.total)}`;
+  const chip=$('rChip');$('rBar').hidden=false;chip.textContent=`${hhmm(r.depart)} → ${hhmm(r.arrive)} · ${mm(r.arrive-r.depart)}`;
+  chip.setAttribute('aria-label',`${hhmm(r.depart)} 승차, ${hhmm(r.arrive)} 도착. 경로 자세히 보기`);
+  route.prevT=depAround(r.legs[0].ns[0].i,r.legs[0].ns[1].i,q.days,r.depart,-1);
+  document.querySelectorAll('[data-rnav="-1"]').forEach(x=>x.disabled=route.prevT==null);
+  layoutRBar();
   schedule();
 }
 // ── 시간 기준 경로: 평일/토요일/휴일 시각표 + 열차를 기다리는 시간 ──
@@ -998,16 +1021,16 @@ function makeWheel(el,items,onPick){
 }
 const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const dayAt=i=>{const d=today0();d.setDate(d.getDate()+i);return d};
-const W_DATE=makeWheel($('wDate'),Array.from({length:31},(_,i)=>{const d=dayAt(i);return`${i===0?'오늘 ':i===1?'내일 ':''}${d.getMonth()+1}/${d.getDate()}(${WK[d.getDay()]})`}),i=>{tsel.date=i;timeChanged()});
+// 날짜는 고르지 않음: 오늘 기준 (자정~새벽 3시를 고르면 오늘 밤 자정 이후로 봄)
 const W_HOUR=makeWheel($('wHour'),Array.from({length:24},(_,i)=>`${String(i).padStart(2,'0')}시`),i=>{tsel.h=i;timeChanged()});
 const W_MIN=makeWheel($('wMin'),Array.from({length:60},(_,i)=>`${String(i).padStart(2,'0')}분`),i=>{tsel.m=i;timeChanged()});
-function setDialNow(){const n=new Date();let m=Math.ceil((n.getMinutes()+1)/5)*5,h=n.getHours(),di=0;if(m>=60){m=0;h++}if(h>=24){h=0;di=1}
-  tsel.date=di;tsel.h=h;tsel.m=m;W_DATE.set(di);W_HOUR.set(h);W_MIN.set(m)}
+function setDialNow(){const n=new Date();let m=Math.ceil((n.getMinutes()+1)/5)*5,h=n.getHours();if(m>=60){m=0;h++}if(h>=24)h=0;
+  tsel.h=h;tsel.m=m;W_HOUR.set(h);W_MIN.set(m)}
 // 선택한 시각 → (서비스일, 그날 0시 기준 초). 새벽 3시 전이면 전날 시각표의 24시 이후
 function queryTime(){
   let d,sec;
   if(tsel.mode==='now'){const n=new Date();d=new Date(n);d.setHours(0,0,0,0);sec=n.getHours()*3600+n.getMinutes()*60+n.getSeconds()}
-  else{d=dayAt(tsel.date);sec=tsel.h*3600+tsel.m*60}
+  else{const n=new Date();d=dayAt(tsel.h<3&&n.getHours()>=3?1:0);sec=tsel.h*3600+tsel.m*60}
   if(sec<3*3600){d.setDate(d.getDate()-1);sec+=86400}
   const dt=dayTypeOf(d),d2=new Date(d);d2.setDate(d2.getDate()+1);
   const day=tsel.ov||dt.t,days=[day,tsel.ov||dayTypeOf(d2).t];
@@ -1015,13 +1038,55 @@ function queryTime(){
 }
 function paintDay(){const q=queryTime();$('rDayLbl').innerHTML=`<b>${DAYNAME[q.day]} 시각표</b> · ${esc(q.why)}${q.sec>=86400?' (자정 넘김: 전날 시각표)':''}`}
 let tcTimer=0;
-function timeChanged(){paintDay();clearTimeout(tcTimer);tcTimer=setTimeout(()=>{if(route.pt.rFrom&&route.pt.rTo)showRoute(false)},200)}
+function timeChanged(){route.browse=null;paintDay();clearTimeout(tcTimer);tcTimer=setTimeout(()=>{if(route.pt.rFrom&&route.pt.rTo)showRoute(false)},200)}
 $('rTm').onclick=e=>{const b=e.target.closest('[data-tm]');if(!b)return;tsel.mode=b.dataset.tm;
   $('rTm').querySelectorAll('[data-tm]').forEach(x=>x.setAttribute('aria-pressed',x===b));
   $('rDial').hidden=tsel.mode==='now';if(tsel.mode!=='now'&&!tsel.touched){tsel.touched=true;setDialNow()}
   timeChanged()};
 $('rDayOv').onchange=e=>{tsel.ov=e.target.value;timeChanged()};
 paintDay();
+
+// ── 이전/다음 열차: 같은 경로에서 첫 구간 열차만 앞뒤로 바꾸고, 나머지 구간은 갈아탈 수 있는 가장 빠른 열차로 다시 맞춤 ──
+function ttArr(n,m,days,k){const tt=TT.get(nodes[n].line);return tt&&tt[days[k]]&&tt[days[k]][n+'-'+m]}
+function depAround(n,m,days,t,dir){ // dir>0: t보다 늦은 첫 출발, dir<0: t보다 이른 마지막 출발
+  if(ttArr(n,m,days,0)||ttArr(n,m,days,1)){
+    const ks=dir>0?[0,1]:[1,0];
+    for(const k of ks){const arr=ttArr(n,m,days,k);if(!arr)continue;const x=t-86400*k;
+      if(dir>0){const j=arr.findIndex(v=>v>x);if(j>=0)return 86400*k+arr[j]}
+      else{for(let j=arr.length-1;j>=0;j--)if(arr[j]<x)return 86400*k+arr[j]}}
+    return null;
+  }
+  const hw=headway(nodes[n].line,days[0],t),d=t+dir*hw,tod=d%86400; // 시각표 없는 노선: 배차 간격만큼
+  return tod<SVC0&&dir<0?null:d;
+}
+const edgeSec=(A,B)=>{const e=adj[A.i].find(e=>(e.a===A.i&&e.b===B.i)||(e.b===A.i&&e.a===B.i));return e?e.s:0};
+function retime(r,firstDep,days){
+  let t=firstDep;
+  const legs=r.legs.map((l,i)=>{
+    let dep,wait=0,tf=l.tfBefore;
+    if(i===0)dep=firstDep;
+    else{const ready=t+(tf?tf.walk:0);const q=nextDep(l.ns[0].i,l.ns[1].i,days,ready);dep=q.dep;wait=dep-ready;tf=tf&&{...tf,s:tf.walk+wait}}
+    let ride=0;for(let k=1;k<l.ns.length;k++)ride+=edgeSec(l.ns[k-1],l.ns[k]);
+    t=dep+ride;return{...l,dep,arr:t,s:ride,wait,tfBefore:tf};
+  });
+  return{...r,legs,depart:firstDep,arrive:t,t0:firstDep,firstWait:0,total:t-firstDep};
+}
+function navTrain(dir){
+  const r=route.res;if(!r||!r.timed)return;
+  if(dir===0){route.browse=null;showRoute(false);return}
+  const q=queryTime(),f=r.legs[0],d=depAround(f.ns[0].i,f.ns[1].i,q.days,r.depart,dir);
+  if(d==null)return;route.browse=d;showRoute(false);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rnav]');if(b&&!b.disabled){e.preventDefault();navTrain(+b.dataset.rnav)}});
+// 지도 위 시간 막대 자리: 오른쪽 메뉴와 겹치지 않게, 좁으면 시간을 위 줄·버튼을 아래 줄로
+function layoutRBar(){
+  const bar=$('rBar');if(bar.hidden)return;
+  const bw=box.clientWidth,ct=$('ctrls'),right=bw-ct.offsetLeft+8;
+  bar.style.setProperty('--rbr',right+'px');
+  const avail=bw-46-right;
+  bar.classList.toggle('stack',avail<300);bar.classList.toggle('tight',avail<200);
+}
+addEventListener('resize',layoutRBar);
 
 // ── 제외 노선 ──
 const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1);return w+(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?a:b)}; // 받침 있으면 a(은), 없으면 b(는)
@@ -1035,8 +1100,9 @@ function paintEx(){
   $('rExChips').querySelectorAll('[data-exc]').forEach(b=>b.setAttribute('aria-pressed',route.ex.has(b.dataset.exc)));
   $('rExPre').querySelectorAll('[data-pre]').forEach(b=>{const ls=presetLines(EX_PRESETS.find(p=>p.id===b.dataset.pre));b.setAttribute('aria-pressed',ls.length>0&&ls.every(l=>route.ex.has(l)))});
 }
-function setEx(lines,on){lines.forEach(l=>on?route.ex.add(l):route.ex.delete(l));saveEx();paintEx();showRoute(false)}
+function setEx(lines,on){route.browse=null;lines.forEach(l=>on?route.ex.add(l):route.ex.delete(l));saveEx();paintEx();showRoute(false)}
 function setPt(id,c,fit=true,focusNext=true){
+  route.browse=null;
   route.pt[id]=c;$(id).value=c?cLabel(c):'';
   if(route.pt.rFrom&&route.pt.rTo)showRoute(fit);
   else{showRoute(false);if(c&&focusNext){const nx=$(id==='rFrom'?'rTo':'rFrom');if(!nx.value)nx.focus({preventScroll:true})}}
@@ -1068,9 +1134,9 @@ function setPt(id,c,fit=true,focusNext=true){
   inp.addEventListener('blur',()=>setTimeout(()=>{close();if(!route.pt[id]&&inp.value.trim()){const c=clusters.find(c=>c.name===inp.value.trim());if(c)setPt(id,c)}},150));
 });
 $('routeCard').addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x)setPt(x.dataset.x,null)});
-const setMode=m=>{route.mode=m;$('rFast').setAttribute('aria-pressed',m==='fast');$('rFew').setAttribute('aria-pressed',m==='few');if(route.res)showRoute()};
+const setMode=m=>{route.mode=m;route.browse=null;$('rFast').setAttribute('aria-pressed',m==='fast');$('rFew').setAttribute('aria-pressed',m==='few');if(route.res)showRoute()};
 $('rFast').onclick=()=>setMode('fast');$('rFew').onclick=()=>setMode('few');
-$('rSwap').onclick=()=>{const{rFrom:a,rTo:b}=route.pt;route.pt.rFrom=b;route.pt.rTo=a;$('rFrom').value=b?cLabel(b):'';$('rTo').value=a?cLabel(a):'';showRoute()};
+$('rSwap').onclick=()=>{route.browse=null;const{rFrom:a,rTo:b}=route.pt;route.pt.rFrom=b;route.pt.rTo=a;$('rFrom').value=b?cLabel(b):'';$('rTo').value=a?cLabel(a):'';showRoute()};
 $('rClear').onclick=()=>{['rFrom','rVia','rTo'].forEach(id=>{route.pt[id]=null;$(id).value=''});showRoute(false)};
 $('rExChips').innerHTML=LINES.map(l=>`<button class="chip" data-exc="${esc(l)}" aria-pressed="false"><i style="background:${COLOR[l]||'#888'}"></i>${esc(lname(l))}</button>`).join('');
 $('rExPre').innerHTML=EX_PRESETS.map(p=>`<button class="mbtn" data-pre="${p.id}" aria-pressed="false" title="${esc(p.note)}: ${presetLines(p).map(lname).join(', ')}">${esc(p.name)}</button>`).join('')+`<button class="mbtn" id="rExNone">모두 풀기</button>`;
@@ -1316,7 +1382,7 @@ $('mForm').addEventListener('submit',e=>{
 function setCtrls(open){
   $('ctrls').dataset.open=open;$('tog').setAttribute('aria-expanded',open);
   $('tog').setAttribute('aria-label',open?'지도 버튼 접기':'지도 버튼 펼치기');
-  box.classList.toggle('cclosed',!open);
+  box.classList.toggle('cclosed',!open);setTimeout(()=>{if(typeof layoutRBar==='function')layoutRBar()},0);
   try{localStorage.setItem('ctrlsOpen',open?'1':'0')}catch(e){}
 }
 {let v=null;try{v=localStorage.getItem('ctrlsOpen')}catch(e){}
