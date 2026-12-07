@@ -115,7 +115,7 @@ button,input{font:inherit}
 .cbtn.tog.live::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#E8336D;box-shadow:0 0 0 2px var(--panel)}
 .mapbox.cclosed .fbar{width:min(250px,calc(100% - 80px))}
 .cbtn.me{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
-.cbtn.rt{border:2px solid var(--acc);color:var(--acc);font-weight:800}
+.cbtn.rt{--rtc:light-dark(var(--acc),#7aa2ff);border:2px solid var(--rtc);color:var(--rtc);font-weight:400;background:color-mix(in srgb,var(--panel) 50%,transparent)} /* 글자·테두리 = '내 위치' 바탕색, 바탕은 반투명 */
 .toast{position:absolute;left:12px;right:68px;bottom:62px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none}
 .toast b{color:#E8336D}
 .cbtn.fol[aria-pressed=true]{background:#E8336D;border-color:#E8336D;color:#fff;font-weight:700}
@@ -278,7 +278,7 @@ button,input{font:inherit}
         <div class="cset" id="cset">
         <button class="cbtn w me" id="vMe">내 위치</button>
         <button class="cbtn w fol" id="vFollow" aria-pressed="false">따라가기</button>
-        <button class="cbtn w me" id="vRoute">경로찾기</button>
+        <button class="cbtn w rt" id="vRoute">경로찾기</button>
         <button class="cbtn" id="zin" aria-label="확대">+</button>
         <button class="cbtn" id="zout" aria-label="축소">−</button>
         </div>
