@@ -37,7 +37,6 @@ button,input{font:inherit}
   <div class="wrap">
     <div>
       <h1>지하철 길잡이</h1>
-      <p>도식 노선도가 아니라 각 역의 실제 위도·경도 위에 노선을 그렸습니다. 역 사이 간격과 노선의 굽은 모양이 실제 지리 그대로입니다.</p>
     </div>
     <div class="kpi"><div><b id="kSt">-</b><span>역</span></div><div><b id="kLn">-</b><span>노선</span></div><div><b id="kKm">-</b><span>선로 길이(직선 합)</span></div></div>
   </div>
@@ -61,7 +60,8 @@ button,input{font:inherit}
 @media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
 /* PC: 오른쪽 칸 순서 = 검색, 경로, 내 위치, 역 정보 */
 .pg{display:contents}
-.card.search{order:1}#routeCard{order:2}#meCard{order:3}#info{order:4}
+.card.search{order:1}#routeCard{order:2}#meCard{order:3}#info{order:4}#aboutCard{order:5}
+.about h2{font-size:18px;margin:0 0 6px}.about h3{font-size:15px;margin:14px 0 4px}.about p,.about li{font-size:13px;line-height:1.6;color:var(--mute)}.about ul{margin:6px 0;padding-left:18px}.about b{color:var(--ink)}.about a{color:var(--acc)}
 .tabbar{display:none}
 /* 지도 위 경로 시간 + 이전/다음 열차: 왼쪽 방위 표시와 오른쪽 메뉴 사이에만 놓음 (오른쪽 여백은 메뉴 폭에 맞춰 계산) */
 .rbar{position:absolute;top:10px;left:46px;right:var(--rbr,84px);z-index:6;display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:6px;pointer-events:none}
@@ -87,7 +87,7 @@ button,input{font:inherit}
   .stage>.mapbox,.pg{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
   .stage>.mapbox{order:0;height:var(--pgh)!important;min-height:300px}
   .pg{display:flex;flex-direction:column;gap:12px;height:var(--pgh);min-height:300px;overflow-y:auto;overscroll-behavior-y:contain;padding:0 2px 12px;box-sizing:border-box}
-  #pgRoute{order:1}#pgInfo{order:2}#pgMe{order:3}
+  #pgRoute{order:1}#pgInfo{order:2}#pgMe{order:3}#pgAbout{order:4}
   .pg>.card{order:0}
   .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(0,0,0,.06)}
   .tabbar button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;border:0;background:none;color:var(--mute);font-size:12px;cursor:pointer;border-radius:10px}
@@ -141,7 +141,6 @@ button,input{font:inherit}
 .lbl{font-size:12px;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:3.5px;stroke-linejoin:round;pointer-events:none}
 .lbl.t{font-weight:700;font-size:13px}
 .lbl.dim{opacity:.25}
-.rtl{font-size:12px;font-weight:800;fill:var(--ink);font-variant-numeric:tabular-nums;pointer-events:none}
 .rideTag{color:var(--ink)}
 .nearTag{position:absolute;left:12px;bottom:58px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.12);pointer-events:none;max-width:calc(100% - 90px)}
 .nearTag b{font-weight:800}
@@ -363,6 +362,19 @@ button,input{font:inherit}
         <div id="mList"></div>
       </div>
       </div>
+      <div class="pg" id="pgAbout" data-pg="4"><div class="card about" id="aboutCard">
+        <h2>지하철 길잡이</h2>
+        <p>도식 노선도가 아니라 각 역의 실제 위도·경도 위에 수도권 지하철 25개 노선, 659개 역을 그렸습니다.</p>
+        <ul>
+          <li><b>내 위치</b>: 가장 가까운 역 찾기, 따라가기, 타고 있는 노선 강조</li>
+          <li><b>경로 찾기</b>: 출발·경유·도착, 최소 시간/최소 환승, 시각표 기준 승차·도착 시각, 이전·다음 열차, 제외 노선</li>
+          <li><b>역 주변 지도</b>: 축척 500m 이하로 확대하면 가장 가까운 역의 반경 750m 도로·건물·출구·이름</li>
+        </ul>
+        <h3>데이터 출처</h3>
+        <p>데이터: <a href="https://github.com/minseok852/subway-etl">minseok852/subway-etl</a>의 station_nodes.csv·station_edges.csv. 원본은 서울교통공사 열차운행시각표 등 공공데이터(공공누리 제1유형)이며, 일부 역 좌표는 Wikidata 값입니다. 한강 수면은 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a>(ODbL) 데이터의 한강·여의도 샛강 다중 폴리곤을 약 8m 오차 이내로 단순화해 그렸습니다. 하류 끝(김포·일산 경계)은 데이터 범위에서 잘려 직선으로 닫았습니다. 축척 막대가 500m 이하로 확대되면 화면 가운데에서 가장 가까운 역의 반경 750m 도로·건물·공원·출구(그 역 출구만)와 지명·건물·주요 시설 이름도 같은 OpenStreetMap 데이터로 그립니다(수도권 전 역).</p>
+        <p>선은 이웃한 두 역을 곧게 이은 것이라, 실제 선로의 곡선은 생략되어 있습니다. 소요시간 '시각표'는 열차운행시각표 실측값, '추정'은 데이터 제공자가 추정한 값입니다. 급행 전용 구간은 빠져 있습니다.</p>
+        <p>열차 시각: <a href="https://www.data.go.kr/data/15098251/fileData.do">서울교통공사 서울 도시철도 열차운행시각표</a>(1~9호선, 2026.9.1 기준, 공공데이터포털). 시각표가 없는 노선은 평소 배차 간격으로 추정합니다.</p>
+      </div></div>
     </aside>
   </div>
   <nav class="tabbar" id="tabbar" aria-label="화면 전환">
@@ -370,6 +382,7 @@ button,input{font:inherit}
     <button data-go-pg="1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>경로</button>
     <button data-go-pg="2"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>역 정보<i class="dotn" id="infoDot" hidden></i></button>
     <button data-go-pg="3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.3" fill="currentColor"/></svg>내 위치</button>
+    <button data-go-pg="4"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.3" fill="currentColor"/></svg>정보</button>
   </nav>
 </section>
 
@@ -378,12 +391,6 @@ button,input{font:inherit}
 .foot p{margin:0 0 6px;max-width:100ch}
 .foot a{color:inherit}
 </style>
-<footer class="band foot" style="padding-top:0">
-  <div class="wrap">
-    <p>데이터: <a href="https://github.com/minseok852/subway-etl">minseok852/subway-etl</a>의 station_nodes.csv·station_edges.csv. 원본은 서울교통공사 열차운행시각표 등 공공데이터(공공누리 제1유형)이며, 일부 역 좌표는 Wikidata 값입니다. 한강 수면은 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a>(ODbL) 데이터의 한강·여의도 샛강 다중 폴리곤을 약 8m 오차 이내로 단순화해 그렸습니다. 하류 끝(김포·일산 경계)은 데이터 범위에서 잘려 직선으로 닫았습니다. 축척 막대가 500m 이하로 확대되면 화면 가운데에서 가장 가까운 역의 반경 750m 도로·건물·공원·출구(그 역 출구만)와 지명·건물·주요 시설 이름도 같은 OpenStreetMap 데이터로 그립니다(수도권 전 역).</p>
-    <p>선은 이웃한 두 역을 곧게 이은 것이라, 실제 선로의 곡선은 생략되어 있습니다. 소요시간 '시각표'는 열차운행시각표 실측값, '추정'은 데이터 제공자가 추정한 값입니다. 급행 전용 구간은 빠져 있습니다.</p>
-  </div>
-</footer>
 
 <script>
 {
@@ -554,38 +561,19 @@ function uiBoxes(){const out=[],mb=box.getBoundingClientRect();box.querySelector
   if(el.classList.contains('rbar')){el.querySelectorAll('button').forEach(b=>{const r=b.getBoundingClientRect();if(r.width)out.push([r.left-mb.left-4,r.top-mb.top-4,r.right-mb.left+4,r.bottom-mb.top+4])});return}
   const r=el.getBoundingClientRect();if(r.width)out.push([r.left-mb.left-4,r.top-mb.top-4,r.right-mb.left+4,r.bottom-mb.top+4])});return out}
 const twd=(s,px)=>[...s].reduce((a,ch)=>a+(ch.charCodeAt(0)>0x2e80?px:px*.6),0);
-// 경로 시각 표시: 출발역·환승역·도착역 옆에, 역 이름·역 동그라미·경로선·다른 표시와 겹치지 않는 자리(아래·위·왼쪽·오른쪽·대각선 순)
+// 경로 시각 표시: 출발역·환승역·도착역 이름 바로 아래에 같은 크기 글자로
 function routeTimeLabels(w,h,k,boxes){
   const r=route.res;if(!r||!r.timed)return'';
   const S=(x,y)=>[w/2+(x-view.x)*k,h/2+(y-view.y)*k];
   const items=[{c:r.from,t:`${hhmm(r.depart)} 출발`,col:'#16a34a'}];
   r.legs.forEach((l,i)=>{if(i>0)items.push({c:l.ns[0].c,t:`환승 ${hhmm(r.legs[i-1].arr)}→${hhmm(l.dep)}`,col:'#2b3038'})});
   items.push({c:r.to,t:`${hhmm(r.arrive)} 도착`,col:'#dc2626'});
-  // 피할 것: 화면 안 역 동그라미, 경로선 위 점들
-  const obs=[...boxes];
-  // 경로 위 역 동그라미 (경로 밖 역은 흐리게 그려져 있어 덮어도 됨)
-  for(const c of route.cs){const[sx,sy]=S(c.x,c.y);if(sx<-20||sx>w+20||sy<-20||sy>h+20)continue;const rr=route.key.has(c)?13:6;obs.push([sx-rr,sy-rr,sx+rr,sy+rr])}
-  for(const l of r.legs)for(let q=1;q<l.ns.length;q++){const[a1,b1]=S(l.ns[q-1].px,l.ns[q-1].py),[a2,b2]=S(l.ns[q].px,l.ns[q].py),n=Math.max(1,Math.ceil(Math.hypot(a2-a1,b2-b1)/8));
-    for(let u=0;u<=n;u++){const x=a1+(a2-a1)*u/n,y=b1+(b2-b1)*u/n;if(x>-10&&x<w+10&&y>-10&&y<h+10)obs.push([x-5,y-5,x+5,y+5])}}
-  // 겹치는 넓이 합 (화면 밖으로 나가면 아주 큰 값) → 0인 자리가 있으면 그곳, 없으면 가장 적게 겹치는 곳
-  const cost=(x0,y0,x1,y1)=>{if(x0<2||x1>w-2||y0<2||y1>h-2)return 1e9;let s=0;for(const b of obs){const ox=Math.min(x1,b[2])-Math.max(x0,b[0]),oy=Math.min(y1,b[3])-Math.max(y0,b[1]);if(ox>0&&oy>0)s+=ox*oy}return s};
   let L='';
   for(const it of items){
-    const[sx,sy]=S(it.c.x,it.c.y);if(sx<-40||sx>w+40||sy<-40||sy>h+40)continue;
-    const tw=twd(it.t,12)+14,th=22;
-    // 후보 자리: 역 중심에서 떨어진 방향(dx,dy)과 거리
-    const dirs=[[0,1],[0,-1],[-1,0],[1,0],[1,1],[-1,1],[1,-1],[-1,-1]];let pos=null,best=Infinity;
-    for(const d of[18,34,52,74,98]){for(const[dx,dy]of dirs){
-      const cx=sx+dx*(d+(dx?tw/2:0)),cy=sy+dy*(d+(dy?th/2-4:0));
-      const x0=cx-tw/2,y0=cy-th/2,c=cost(x0,y0,x0+tw,y0+th)+d*.5; // 가까운 자리를 조금 더 선호
-      if(c<best){best=c;pos=[x0,y0]}}if(best<d*.5+1)break}
-    if(!pos||best>=1e9)continue;
-    const[x0,y0]=pos;obs.push([x0-2,y0-2,x0+tw+2,y0+th+2]);boxes.push([x0,y0,x0+tw,y0+th]);
-    // 역 동그라미 가장자리 → 표시 상자까지 가는 짧은 선
-    const cx=x0+tw/2,cy=y0+th/2,ang=Math.atan2(cy-sy,cx-sx),ex=Math.max(x0,Math.min(cx-Math.cos(ang)*tw,x0+tw)),ey=Math.max(y0,Math.min(cy-Math.sin(ang)*th,y0+th));
-    L+=`<line x1="${(sx+Math.cos(ang)*12).toFixed(1)}" y1="${(sy+Math.sin(ang)*12).toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${it.col}" stroke-width="1.5"/>`+
-       `<rect x="${x0.toFixed(1)}" y="${y0.toFixed(1)}" width="${tw.toFixed(1)}" height="${th}" rx="11" fill="var(--panel)" stroke="${it.col}" stroke-width="1.8"/>`+
-       `<text class="rtl" x="${cx.toFixed(1)}" y="${(cy+4.2).toFixed(1)}" text-anchor="middle">${esc(it.t)}</text>`;
+    const[sx,sy]=S(it.c.x,it.c.y);if(sx<-60||sx>w+60||sy<-20||sy>h+40)continue;
+    const tw=twd(it.t,13),x=Math.max(4,Math.min(sx+(it.c.tr?9:7),w-tw-6)),y=sy+4+16; // 역 이름 바로 아래 줄 (화면 오른쪽 끝을 넘으면 그만큼 왼쪽으로)
+    L+=`<text class="lbl t" style="fill:${it.col}" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${esc(it.t)}</text>`;
+    boxes.push([x-1,y-12,x+tw+2,y+4]);
   }
   return L;
 }
