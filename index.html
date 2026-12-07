@@ -568,12 +568,21 @@ function routeTimeLabels(w,h,k,boxes){
   const items=[{c:r.from,t:`${hhmm(r.depart)} 출발`,col:'#16a34a'}];
   r.legs.forEach((l,i)=>{if(i>0)items.push({c:l.ns[0].c,t:`환승 ${hhmm(r.legs[i-1].arr)}→${hhmm(l.dep)}`,col:'#2b3038'})});
   items.push({c:r.to,t:`${hhmm(r.arrive)} 도착`,col:'#dc2626'});
+  // 피할 것: 경로에 이름이 표시되는 역(출발·환승·경유·도착)의 이름 상자, 먼저 놓은 시각 상자
+  const occ=[];
+  for(const c of route.key){const[sx,sy]=S(c.x,c.y);if(sx<-60||sx>w+60||sy<-20||sy>h+40)continue;const lx=sx+(c.tr?9:7);occ.push([lx-1,sy-11,lx+twd(c.name,13)+2,sy+5])}
+  const hit=(x0,y0,x1,y1)=>x0<2||x1>w-2||y0<2||y1>h-2||occ.some(b=>x0<b[2]&&x1>b[0]&&y0<b[3]&&y1>b[1]);
   let L='';
   for(const it of items){
     const[sx,sy]=S(it.c.x,it.c.y);if(sx<-60||sx>w+60||sy<-20||sy>h+40)continue;
-    const tw=twd(it.t,13),x=Math.max(4,Math.min(sx+(it.c.tr?9:7),w-tw-6)),y=sy+4+16; // 역 이름 바로 아래 줄 (화면 오른쪽 끝을 넘으면 그만큼 왼쪽으로)
-    L+=`<text class="lbl t" style="fill:${it.col}" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${esc(it.t)}</text>`;
-    boxes.push([x-1,y-12,x+tw+2,y+4]);
+    const tw=twd(it.t,13),lx=sx+(it.c.tr?9:7),lf=sx-12-tw;
+    // 후보(글자 왼쪽 x, 글자 아래선 y): 이름 아래 → 이름 위 → 역 왼쪽 → 왼쪽 아래 → 왼쪽 위 → 한 줄 더 아래 → 한 줄 더 위
+    const cand=[[lx,sy+20],[lx,sy-12],[lf,sy+4],[lf,sy+20],[lf,sy-12],[lx,sy+36],[lx,sy-28],[lf,sy+36],[lf,sy-28]];
+    let x=null,y=null;
+    for(const[cx,cy]of cand){const ax=Math.max(4,Math.min(cx,w-tw-6));if(!hit(ax-1,cy-11,ax+tw+2,cy+4)){x=ax;y=cy;break}}
+    if(x==null){x=Math.max(4,Math.min(lx,w-tw-6));y=sy+20} // 자리가 없으면 이름 아래
+    occ.push([x-1,y-11,x+tw+2,y+4]);boxes.push([x-1,y-12,x+tw+2,y+4]);
+    L+=`<text class="lbl t" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${esc(it.t)}</text>`; // 색·크기 = 역 이름과 같음
   }
   return L;
 }
