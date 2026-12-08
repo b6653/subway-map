@@ -445,7 +445,7 @@ button,input{font:inherit}
         <p>데이터: <a href="https://github.com/minseok852/subway-etl">minseok852/subway-etl</a>의 station_nodes.csv·station_edges.csv. 원본은 서울교통공사 열차운행시각표 등 공공데이터(공공누리 제1유형)이며, 일부 역 좌표는 Wikidata 값입니다. 한강 수면은 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a>(ODbL) 데이터의 한강·여의도 샛강 다중 폴리곤을 약 8m 오차 이내로 단순화해 그렸습니다. 하류 끝(김포·일산 경계)은 데이터 범위에서 잘려 직선으로 닫았습니다. 초록 음영은 해발 100m 이상 지역을 100m 단위로 겹쳐 칠한 것으로(높을수록 진함), Copernicus DEM GLO-90(약 90m 격자)에서 만들었습니다: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. 표면 모델이라 건물 높이가 섞일 수 있어 아주 작은 조각(0.15㎢ 미만)은 뺐습니다. 축척 막대가 500m 이하로 확대되면 화면 가운데에서 가장 가까운 역의 반경 750m 도로·건물·공원·출구(그 역 출구만)와 지명·건물·주요 시설 이름도 같은 OpenStreetMap 데이터로 그립니다(수도권 전 역).</p>
         <p>선은 이웃한 두 역을 곧게 이은 것이라, 실제 선로의 곡선은 생략되어 있습니다. 소요시간 '시각표'는 열차운행시각표 실측값, '추정'은 데이터 제공자가 추정한 값입니다. 급행 전용 구간은 빠져 있습니다.</p>
         <p>열차 시각: <a href="https://www.data.go.kr/data/15098251/fileData.do">서울교통공사 서울 도시철도 열차운행시각표</a>(1~9호선, 2026.9.1 기준, 공공데이터포털), 코레일 광역전철 평일·휴일 시각표(1호선·4호선 코레일 구간 2026.9.1·8.22, 수인분당선 8.22, 경의·중앙선·경춘선·서해선 8.26, 경강선 3.23 시행. 토·일·공휴일은 휴일 시각표. 역을 건너뛰는 급행과 ITX-청춘은 빠짐), 인천교통공사 인천 1호선 평일·토휴일 시각표, 7호선 평일·토휴일 시각표(서울교통공사 자료와 대조), 신분당선 역별 평일·공휴일 시각표(2026.11.6 시행, 토요일도 공휴일 시각표로 계산). 환승 걷기 시간: 서울교통공사 환승역거리·소요시간 정보(2026.8.31, 보행속도 1.2m/s 기준, 최소 1분). 시각표가 없는 노선은 평소 배차 간격으로 추정합니다.</p>
-        <p class="ver">버전 2026.12.08-3 · 기준 펼침 목록·순환 다이얼</p>
+        <p class="ver">버전 2026.12.08-4 · 기준 전환 때 지도 고정</p>
       </div></div>
     </aside>
   </div>
@@ -1331,10 +1331,10 @@ const setMode=m=>{route.mode=m;keepTime();route.tfMax=null;$('rFast').setAttribu
   const nm=x=>x==='fast'?'최단 시간':'최소 환승',o=m==='fast'?'few':'fast';
   $('rModeBtn').querySelector('em').textContent=nm(m);$('rModeBtn').setAttribute('aria-label',`경로 기준: ${nm(m)}. 눌러서 바꾸기`);
   const it=$('rModeMenu').querySelector('[data-mode]');it.dataset.mode=o;it.textContent=nm(o);menuMode(false);
-  if(route.res){showRoute(false);panToInclude([...route.cs])}}; // 기준을 바꿔도 축척은 그대로
+  if(route.res)showRoute(false)}; // 기준을 바꿔도 지도 위치·축척은 그대로
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tfk]');if(!b)return;e.preventDefault();
   const K=b.dataset.tfk===''?null:+b.dataset.tfk;if((route.tfMax??null)===K)return;
-  route.tfMax=K;keepTime();showRoute(false);panToInclude([...route.cs])}); // 환승 줄이기 단계 고르기(축척 그대로)
+  route.tfMax=K;keepTime();showRoute(false)}); // 환승 줄이기 단계 고르기(지도 위치·축척 그대로)
 // 지도 위 기준 펼침 목록: 버튼을 누르면 바로 아래 나머지 기준이 나타나고, 누르면 바뀜
 function menuMode(open){const b=$('rModeBtn'),m=$('rModeMenu');m.hidden=!open;b.setAttribute('aria-expanded',open);if(open)m.querySelector('button').focus({preventScroll:true})}
 $('rModeBtn').addEventListener('click',e=>{e.preventDefault();menuMode($('rModeMenu').hidden)});
