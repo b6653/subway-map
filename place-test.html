@@ -455,7 +455,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>데이터: <a href="https://github.com/minseok852/subway-etl">minseok852/subway-etl</a>의 station_nodes.csv·station_edges.csv. 원본은 서울교통공사 열차운행시각표 등 공공데이터(공공누리 제1유형)이며, 일부 역 좌표는 Wikidata 값입니다. 한강 수면은 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a>(ODbL) 데이터의 한강·여의도 샛강 다중 폴리곤을 약 8m 오차 이내로 단순화해 그렸습니다. 하류 끝(김포·일산 경계)은 데이터 범위에서 잘려 직선으로 닫았습니다. 초록 음영은 해발 100m 이상 지역을 100m 단위로 겹쳐 칠한 것으로(높을수록 진함), Copernicus DEM GLO-90(약 90m 격자)에서 만들었습니다: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. 표면 모델이라 건물 높이가 섞일 수 있어 아주 작은 조각(0.15㎢ 미만)은 뺐습니다. 축척 막대가 500m 이하로 확대되면 화면 가운데에서 가장 가까운 역의 반경 750m 도로·건물·공원·출구(그 역 출구만)와 지명·건물·주요 시설 이름도 같은 OpenStreetMap 데이터로 그립니다(수도권 전 역).</p>
         <p>선은 이웃한 두 역을 곧게 이은 것이라, 실제 선로의 곡선은 생략되어 있습니다. 소요시간 '시각표'는 열차운행시각표 실측값, '추정'은 데이터 제공자가 추정한 값입니다. 급행 열차(1·4·9호선, 수인분당선, 경의·중앙선, 경춘선)는 시각표의 정차역 기준으로 타며, 경로 결과에 '급행'으로 표시합니다.</p>
         <p>열차 시각: <a href="https://www.data.go.kr/data/15098251/fileData.do">서울교통공사 서울 도시철도 열차운행시각표</a>(1~9호선, 2026.9.1 기준, 공공데이터포털), 코레일 광역전철 평일·휴일 시각표(1호선·4호선 코레일 구간 2026.9.1·8.22, 수인분당선 8.22, 경의·중앙선·경춘선·서해선 8.26, 경강선 3.23 시행. 토·일·공휴일은 휴일 시각표. 급행 열차 포함, ITX-청춘은 빠짐), 인천교통공사 인천 1호선 평일·토휴일 시각표, 7호선 평일·토휴일 시각표(서울교통공사 자료와 대조), 신분당선 역별 평일·공휴일 시각표(2026.11.6 시행, 토요일도 공휴일 시각표로 계산). 환승 걷기 시간: 서울교통공사 환승역거리·소요시간 정보(2026.8.31, 보행속도 1.2m/s 기준, 최소 1분). 시각표가 없는 노선은 평소 배차 간격으로 추정합니다.</p>
-        <p class="ver">버전 2026.12.08-14 (테스트판) · 지도 길게 누르기 삭제 · 장소 이름·좌표 검색 · 따라가기: 위치를 못 받아도 경로 시각표로 추정</p>
+        <p class="ver">버전 2026.12.08-15 (테스트판) · 메뉴는 X·메뉴 버튼으로만 닫힘 · 장소 이름·좌표 검색 · 따라가기: 위치를 못 받아도 경로 시각표로 추정</p>
       </div></div>
     </aside>
   </div>
@@ -1795,7 +1795,7 @@ $('mForm').addEventListener('submit',e=>{
 // 예전 버튼 줄은 숨기고(기능은 그대로 둠), 오른쪽 위 ☰ 버튼은 지도 가운데에 둥근 메뉴를 엶
 $('ctrls').dataset.open='false';box.classList.add('cclosed');
 $('tog').addEventListener('click',()=>{const r=$('radial');if(!r.hidden)closeRadial();else openRadial(W()/2,H()/2,true)});
-// ── 둥근 메뉴: 오른쪽 위 메뉴 버튼으로 펼침 (가운데 X = 닫기) ──
+// ── 둥근 메뉴: 오른쪽 위 메뉴 버튼으로 펼침. 닫기는 가운데 X 또는 메뉴 버튼만 (열린 채로 지도 이동·확대 가능) ──
 const RAD_R=84;let lpFired=false,radC=null,lastPtrType=''; // lpFired: 이번 누름은 역 고르기로 치지 않음(메뉴 닫기용 누름 등)
 function openRadial(cx,cy,kbd){
   const rad=$('radial');rad.querySelector('[data-act="rclr"]').hidden=!(route.pt.rFrom||route.pt.rVia||route.pt.rTo); // 경로가 있을 때만
@@ -1807,7 +1807,7 @@ function openRadial(cx,cy,kbd){
   rad.style.left=cx+'px';rad.style.top=cy+'px';radC={x:cx,y:cy};
   items.forEach((b,i)=>{const a=Math.PI*(1-i/(n-1)),dx=Math.cos(a)*R,dy=(up?-1:1)*Math.sin(a)*R;b.style.setProperty('--dx',dx.toFixed(1)+'px');b.style.setProperty('--dy',dy.toFixed(1)+'px')});
   rad.querySelector('[data-act="fol"]').classList.toggle('on',$('vFollow').getAttribute('aria-pressed')==='true');
-  rad.hidden=false;rad.classList.remove('show');void rad.offsetWidth;rad.classList.add('show');
+  if(rad.hidden){rad.hidden=false;rad.classList.remove('show');void rad.offsetWidth;rad.classList.add('show')} // 이미 열려 있으면 자리만 다시 맞춤
   $('tog').setAttribute('aria-expanded','true');
   if(kbd)setTimeout(()=>items[0].focus({preventScroll:true}),30);
 }
@@ -1817,9 +1817,10 @@ $('radial').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act;
   if(act==='close'){closeRadial();$('tog').focus({preventScroll:true});return}
   if(act==='zin'||act==='zout'){zoomAt(act==='zin'?ZSTEP:1/ZSTEP,radC.x,radC.y);return} // 확대·축소는 메뉴를 연 채로 누른 곳 기준
-  closeRadial();
-  if(act==='rclr'){$('rClear').click();return}
-  ({me:'vMe',fol:'vFollow',route:'vRoute'})[act]&&$(({me:'vMe',fol:'vFollow',route:'vRoute'})[act]).click();
+  // 메뉴는 X나 메뉴 버튼으로만 닫음: 항목을 눌러도 열어 둔 채 상태(따라가기 켬, 경로 지우기 항목)만 새로 맞춤
+  if(act==='rclr')$('rClear').click();
+  else ({me:'vMe',fol:'vFollow',route:'vRoute'})[act]&&$(({me:'vMe',fol:'vFollow',route:'vRoute'})[act]).click();
+  setTimeout(()=>{if(!$('radial').hidden&&radC)openRadial(radC.x,radC.y,false)},0);
 });
 $('radial').addEventListener('keydown',e=>{
   if(e.key==='Escape'){closeRadial();$('tog').focus({preventScroll:true});e.preventDefault();return}
@@ -1830,7 +1831,6 @@ $('radial').addEventListener('keydown',e=>{
 box.addEventListener('pointerdown',e=>{
   lastPtrType=e.pointerType;
   if(e.target.closest('.ctrls,.fbar,.rbar,.radial'))return;
-  if(!$('radial').hidden){closeRadial();lpFired=true} // 메뉴 밖을 누르면 닫기만 (역은 고르지 않음)
 });
 box.addEventListener('contextmenu',e=>{ // 마우스 오른쪽 클릭: 누른 곳에 메뉴 열기
   e.preventDefault();
