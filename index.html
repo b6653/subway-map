@@ -81,14 +81,17 @@ button,input{font:inherit}
 .rtf button{min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:13px;cursor:pointer}
 .rtf button em{font-style:normal;font-size:11.5px;color:var(--mute)}
 .rtf button[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:#fff;font-weight:700}.rtf button[aria-pressed=true] em{color:#dde6ff}
-.rmode{flex:none;display:flex;align-items:center;gap:4px;min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--acc);background:var(--acc);color:#fff;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.14);cursor:pointer;white-space:nowrap}
-.rmode em{font-style:normal}
+.rmode{flex:none;position:relative;display:flex;align-items:center;min-height:40px;padding:0;border-radius:999px;border:1.5px solid var(--acc);background:var(--acc);color:#fff;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.14);cursor:pointer;white-space:nowrap}
+.rmode select{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:inherit;font:inherit;font-weight:700;min-height:40px;padding:0 28px 0 14px;border-radius:999px;cursor:pointer}
+.rmode select:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.rmode option{color:CanvasText;background:Canvas;font-weight:400}
+.rmode>span{position:absolute;right:11px;top:50%;transform:translateY(-52%);font-size:11px;pointer-events:none}
 .rbar.stack .rmode{order:1}.rbar.stack [data-rnav="1"]{order:2} /* 두 줄일 때: 위 = 시간, 아래 = 이전 · 기준 전환 · 다음 */
 .rnav:disabled{opacity:.4;cursor:default}
 .rbar.stack{flex-wrap:wrap;row-gap:6px}
 .rbar.stack .rchip{order:-1;flex:0 0 100%;justify-content:center}
 .rbar.tight .rnav em{display:none}
-.rbar.cmp .rmode{padding:0 9px;font-size:12px;gap:2px}.rbar.cmp .rnav{padding:0 8px;min-width:36px}
+.rbar.cmp .rmode{font-size:12px}.rbar.cmp .rmode select{padding:0 22px 0 10px}.rbar.cmp .rmode>span{right:8px}.rbar.cmp .rnav{padding:0 8px;min-width:36px}
 .rnavs{display:flex;gap:6px;margin:0 0 8px}
 .rnavs .mbtn{flex:1;min-height:38px;font-size:14px}
 .rbrowse{font-size:13px;color:#b45309;margin:0 0 6px}
@@ -348,7 +351,7 @@ button,input{font:inherit}
       <div class="rbar" id="rBar" hidden>
         <button class="rnav" data-rnav="-1" aria-label="이전 열차로 보기"><span aria-hidden="true">◀</span><em>이전</em></button>
         <button class="rchip" id="rChip"></button>
-        <button class="rmode" id="rModeTog" aria-label="경로 기준: 최단 시간. 눌러서 최소 환승으로 바꾸기"><span aria-hidden="true">⇄</span><em>최단 시간</em></button>
+        <label class="rmode"><select id="rModeSel" aria-label="경로 기준"><option value="fast">최단 시간</option><option value="few">최소 환승</option></select><span aria-hidden="true">▾</span></label>
         <button class="rnav" data-rnav="1" aria-label="다음 열차로 보기"><em>다음</em><span aria-hidden="true">▶</span></button>
         <div class="rtfm" id="rTfMap" role="group" aria-label="환승 줄이기" hidden></div>
       </div>
@@ -436,7 +439,7 @@ button,input{font:inherit}
         <p>데이터: <a href="https://github.com/minseok852/subway-etl">minseok852/subway-etl</a>의 station_nodes.csv·station_edges.csv. 원본은 서울교통공사 열차운행시각표 등 공공데이터(공공누리 제1유형)이며, 일부 역 좌표는 Wikidata 값입니다. 한강 수면은 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a>(ODbL) 데이터의 한강·여의도 샛강 다중 폴리곤을 약 8m 오차 이내로 단순화해 그렸습니다. 하류 끝(김포·일산 경계)은 데이터 범위에서 잘려 직선으로 닫았습니다. 초록 음영은 해발 100m 이상 지역을 100m 단위로 겹쳐 칠한 것으로(높을수록 진함), Copernicus DEM GLO-90(약 90m 격자)에서 만들었습니다: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. 표면 모델이라 건물 높이가 섞일 수 있어 아주 작은 조각(0.15㎢ 미만)은 뺐습니다. 축척 막대가 500m 이하로 확대되면 화면 가운데에서 가장 가까운 역의 반경 750m 도로·건물·공원·출구(그 역 출구만)와 지명·건물·주요 시설 이름도 같은 OpenStreetMap 데이터로 그립니다(수도권 전 역).</p>
         <p>선은 이웃한 두 역을 곧게 이은 것이라, 실제 선로의 곡선은 생략되어 있습니다. 소요시간 '시각표'는 열차운행시각표 실측값, '추정'은 데이터 제공자가 추정한 값입니다. 급행 전용 구간은 빠져 있습니다.</p>
         <p>열차 시각: <a href="https://www.data.go.kr/data/15098251/fileData.do">서울교통공사 서울 도시철도 열차운행시각표</a>(1~9호선, 2026.9.1 기준, 공공데이터포털), 코레일 광역전철 평일·휴일 시각표(1호선·4호선 코레일 구간 2026.9.1·8.22, 수인분당선 8.22, 경의·중앙선·경춘선·서해선 8.26, 경강선 3.23 시행. 토·일·공휴일은 휴일 시각표. 역을 건너뛰는 급행과 ITX-청춘은 빠짐), 인천교통공사 인천 1호선 평일·토휴일 시각표, 7호선 평일·토휴일 시각표(서울교통공사 자료와 대조), 신분당선 역별 평일·공휴일 시각표(2026.11.6 시행, 토요일도 공휴일 시각표로 계산). 환승 걷기 시간: 서울교통공사 환승역거리·소요시간 정보(2026.8.31, 보행속도 1.2m/s 기준, 최소 1분). 시각표가 없는 노선은 평소 배차 간격으로 추정합니다.</p>
-        <p class="ver">버전 2026.12.08-1 · 환승 줄이기</p>
+        <p class="ver">버전 2026.12.08-2 · 기준 드롭다운·순환 다이얼</p>
       </div></div>
     </aside>
   </div>
@@ -1175,15 +1178,24 @@ function timedRouteArrive(a,v,b,T,days,few,ex=route.ex,K=null){
 }
 // ── 시간 선택 다이얼 ──
 const tsel={mode:'now',date:0,h:8,m:0,ov:''};
+// 다이얼: 끝없이 돌아가게 같은 목록을 7벌 이어 붙이고, 멈추면 가운데 벌의 같은 값으로 조용히 옮김 (…58, 59, 00, 01…)
 function makeWheel(el,items,onPick){
-  el.innerHTML='<div class="pad"></div>'+items.map((t,i)=>`<div data-i="${i}">${t}</div>`).join('')+'<div class="pad"></div>';
-  let idx=0,tmr=0;
-  const paint=()=>{el.querySelectorAll('[data-i]').forEach(d=>d.classList.toggle('on',+d.dataset.i===idx));el.setAttribute('aria-valuenow',idx);el.setAttribute('aria-valuetext',items[idx])};
-  const set=(i,smooth)=>{idx=Math.max(0,Math.min(items.length-1,i));el.scrollTo({top:idx*40,behavior:smooth?'smooth':'auto'});paint()};
-  el.addEventListener('scroll',()=>{const i=Math.round(el.scrollTop/40);if(i!==idx){idx=Math.max(0,Math.min(items.length-1,i));paint()}clearTimeout(tmr);tmr=setTimeout(()=>onPick(idx),180)});
-  el.addEventListener('click',e=>{const d=e.target.closest('[data-i]');if(d)set(+d.dataset.i,true)});
-  el.addEventListener('keydown',e=>{const k={ArrowUp:-1,ArrowDown:1,PageUp:-5,PageDown:5}[e.key];if(k){set(idx+k,true);e.preventDefault()}});
-  return{set,get:()=>idx};
+  const n=items.length,C=7,MID=3*n,G=n*C;
+  el.innerHTML='<div class="pad"></div>'+Array.from({length:G},(_,g)=>`<div data-g="${g}">${items[g%n]}</div>`).join('')+'<div class="pad"></div>';
+  let g=MID,tmr=0,quiet=false;
+  const paint=()=>{el.querySelectorAll('.on').forEach(d=>d.classList.remove('on'));const d=el.children[g+1];if(d)d.classList.add('on');
+    el.setAttribute('aria-valuenow',g%n);el.setAttribute('aria-valuetext',items[g%n])};
+  const go=(gg,smooth)=>{g=Math.max(0,Math.min(G-1,gg));el.scrollTo({top:g*40,behavior:smooth?'smooth':'auto'});paint()};
+  const recenter=()=>{const c=MID+g%n;if(c!==g){g=c;quiet=true;el.scrollTo({top:g*40,behavior:'auto'});paint()}};
+  // 값 i로: 지금 자리에서 가장 가까운 같은 값 칸으로
+  const set=(i,smooth)=>{i=((i%n)+n)%n;const b=g-g%n;const cs=[b+i-n,b+i,b+i+n];go(cs.reduce((p,c)=>Math.abs(c-g)<Math.abs(p-g)?c:p),smooth)};
+  el.addEventListener('scroll',()=>{
+    if(quiet){quiet=false;return}
+    const gg=Math.max(0,Math.min(G-1,Math.round(el.scrollTop/40)));if(gg!==g){g=gg;paint()}
+    clearTimeout(tmr);tmr=setTimeout(()=>{recenter();onPick(g%n)},180)});
+  el.addEventListener('click',e=>{const d=e.target.closest('[data-g]');if(d)go(+d.dataset.g,true)});
+  el.addEventListener('keydown',e=>{const k={ArrowUp:-1,ArrowDown:1,PageUp:-5,PageDown:5}[e.key];if(k){go(g+k,true);e.preventDefault()}});
+  return{set,get:()=>g%n};
 }
 const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const dayAt=i=>{const d=today0();d.setDate(d.getDate()+i);return d};
@@ -1207,7 +1219,7 @@ let tcTimer=0;
 function timeChanged(){route.browse=null;route.anchor=null;paintDay();clearTimeout(tcTimer);tcTimer=setTimeout(()=>{if(route.pt.rFrom&&route.pt.rTo)showRoute(false)},200)}
 $('rTm').onclick=e=>{const b=e.target.closest('[data-tm]');if(!b)return;tsel.mode=b.dataset.tm;
   $('rTm').querySelectorAll('[data-tm]').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  $('rDial').hidden=tsel.mode==='now';if(tsel.mode!=='now'&&!tsel.touched){tsel.touched=true;setDialNow()}
+  $('rDial').hidden=tsel.mode==='now';if(tsel.mode!=='now'){if(!tsel.touched){tsel.touched=true;setDialNow()}else{W_HOUR.set(tsel.h);W_MIN.set(tsel.m)}}
   timeChanged()};
 $('rDayOv').onchange=e=>{tsel.ov=e.target.value;timeChanged()};
 paintDay();
@@ -1310,13 +1322,12 @@ $('routeCard').addEventListener('click',e=>{const x=e.target.closest('[data-x]')
 // 이전/다음 열차로 고른 상태면 그 열차 출발 시각을 기준으로 남겨 둠
 const keepTime=()=>{if(route.browse!=null&&route.res)route.anchor=route.res.depart;route.browse=null};
 const setMode=m=>{route.mode=m;keepTime();route.tfMax=null;$('rFast').setAttribute('aria-pressed',m==='fast');$('rFew').setAttribute('aria-pressed',m==='few');
-  const t=$('rModeTog'),nm=m==='fast'?'최단 시간':'최소 환승';t.querySelector('em').textContent=nm;
-  t.setAttribute('aria-label',`경로 기준: ${nm}. 눌러서 ${m==='fast'?'최소 환승':'최단 시간'}으로 바꾸기`);
+  $('rModeSel').value=m;
   if(route.res){showRoute(false);panToInclude([...route.cs])}}; // 기준을 바꿔도 축척은 그대로
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tfk]');if(!b)return;e.preventDefault();
   const K=b.dataset.tfk===''?null:+b.dataset.tfk;if((route.tfMax??null)===K)return;
   route.tfMax=K;keepTime();showRoute(false);panToInclude([...route.cs])}); // 환승 줄이기 단계 고르기(축척 그대로)
-$('rModeTog').addEventListener('click',e=>{e.preventDefault();setMode(route.mode==='fast'?'few':'fast')}); // 지도 위 버튼 하나로 전환
+$('rModeSel').addEventListener('change',e=>{if(e.target.value!==route.mode)setMode(e.target.value)}); // 지도 위 드롭다운으로 기준 고르기
 $('rFast').onclick=()=>setMode('fast');$('rFew').onclick=()=>setMode('few');
 $('rSwap').onclick=()=>{route.browse=null;const{rFrom:a,rTo:b}=route.pt;route.pt.rFrom=b;route.pt.rTo=a;$('rFrom').value=b?cLabel(b):'';$('rTo').value=a?cLabel(a):'';showRoute()};
 $('rClear').onclick=()=>{['rFrom','rVia','rTo'].forEach(id=>{route.pt[id]=null;$(id).value=''});showRoute(false)};
