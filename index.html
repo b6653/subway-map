@@ -728,6 +728,15 @@ function zoomAt(f,sx,sy){
   const mx=view.x+(sx-w/2)/k0,my=view.y+(sy-h/2)/k0;
   view.k=k1;view.x=mx-(sx-w/2)/k1;view.y=my-(sy-h/2)/k1;schedule();
 }
+// 축척은 그대로 두고, 경로 일부가 화면 밖이면 그만큼만 옮김 (위쪽은 시간 막대 자리를 비움)
+function panToInclude(items,pad=50,top=150){
+  if(!items.length)return;const k=view.k,w=W(),h=H();
+  const xs=items.map(c=>c.x),ys=items.map(c=>c.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const L=view.x-(w/2-pad)/k,R=view.x+(w/2-pad)/k,T=view.y-(h/2-top)/k,B=view.y+(h/2-pad)/k;
+  if(x1-x0>R-L)view.x+=((x0+x1)/2-(L+R)/2);else if(x0<L)view.x+=x0-L;else if(x1>R)view.x+=x1-R;
+  if(y1-y0>B-T)view.y+=((y0+y1)/2-(T+B)/2);else if(y0<T)view.y+=y0-T;else if(y1>B)view.y+=y1-B;
+  schedule();
+}
 function fitTo(items,pad=50){
   const xs=items.map(c=>c.x),ys=items.map(c=>c.y);
   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
@@ -1302,10 +1311,11 @@ $('routeCard').addEventListener('click',e=>{const x=e.target.closest('[data-x]')
 const keepTime=()=>{if(route.browse!=null&&route.res)route.anchor=route.res.depart;route.browse=null};
 const setMode=m=>{route.mode=m;keepTime();route.tfMax=null;$('rFast').setAttribute('aria-pressed',m==='fast');$('rFew').setAttribute('aria-pressed',m==='few');
   const t=$('rModeTog'),nm=m==='fast'?'최단 시간':'최소 환승';t.querySelector('em').textContent=nm;
-  t.setAttribute('aria-label',`경로 기준: ${nm}. 눌러서 ${m==='fast'?'최소 환승':'최단 시간'}으로 바꾸기`);if(route.res)showRoute()};
+  t.setAttribute('aria-label',`경로 기준: ${nm}. 눌러서 ${m==='fast'?'최소 환승':'최단 시간'}으로 바꾸기`);
+  if(route.res){showRoute(false);panToInclude([...route.cs])}}; // 기준을 바꿔도 축척은 그대로
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tfk]');if(!b)return;e.preventDefault();
   const K=b.dataset.tfk===''?null:+b.dataset.tfk;if((route.tfMax??null)===K)return;
-  route.tfMax=K;keepTime();showRoute(false)}); // 환승 줄이기 단계 고르기
+  route.tfMax=K;keepTime();showRoute(false);panToInclude([...route.cs])}); // 환승 줄이기 단계 고르기(축척 그대로)
 $('rModeTog').addEventListener('click',e=>{e.preventDefault();setMode(route.mode==='fast'?'few':'fast')}); // 지도 위 버튼 하나로 전환
 $('rFast').onclick=()=>setMode('fast');$('rFew').onclick=()=>setMode('few');
 $('rSwap').onclick=()=>{route.browse=null;const{rFrom:a,rTo:b}=route.pt;route.pt.rFrom=b;route.pt.rTo=a;$('rFrom').value=b?cLabel(b):'';$('rTo').value=a?cLabel(a):'';showRoute()};
