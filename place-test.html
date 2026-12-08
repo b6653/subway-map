@@ -138,9 +138,6 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
 .cbtn.tog{display:grid;place-items:center;position:relative}
 .ctrls .ic-close{display:none}.ctrls .ic-open{display:block!important}
 .mapbox{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.lpring{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:3px solid var(--acc);pointer-events:none;z-index:7;opacity:0}
-.lpring.go{animation:lpgrow .8s linear forwards}
-@keyframes lpgrow{0%{transform:scale(.3);opacity:.15}100%{transform:scale(1);opacity:.85}}
 .radial{position:absolute;width:0;height:0;z-index:9}
 .radial[hidden],.rdi[hidden]{display:none}
 .radial button{position:absolute;display:grid;place-items:center;border-radius:50%;cursor:pointer;color:#fff;border:0;-webkit-tap-highlight-color:transparent}
@@ -152,7 +149,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
 .rdi:focus-visible,.rdx:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .rdx{width:56px;height:56px;margin:-28px 0 0 -28px;background:#1b1d22;color:#4d8dff!important;box-shadow:0 3px 10px rgba(0,0,0,.35)}
 .rdx svg{width:26px;height:26px}
-@media (prefers-reduced-motion:reduce){.rdi{transition:none}.lpring.go{animation:none;opacity:.6}}
+@media (prefers-reduced-motion:reduce){.rdi{transition:none}}
 .ctrls[data-open=true] .ic-open,.ctrls[data-open=false] .ic-close{display:none}
 .cbtn.tog.live::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#E8336D;box-shadow:0 0 0 2px var(--panel)}
 .mapbox.cclosed .fbar{width:min(250px,calc(100% - 80px))}
@@ -342,7 +339,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
       <svg id="svg"><g id="gMap"></g><g id="gLbl"></g></svg>
       <div class="north">N ↑</div>
       <div class="ctrls" id="ctrls" data-open="true">
-        <button class="cbtn tog" id="tog" aria-haspopup="menu" aria-controls="radial" aria-label="지도 메뉴 열기 (지도를 길게 눌러도 열림)">
+        <button class="cbtn tog" id="tog" aria-haspopup="menu" aria-controls="radial" aria-label="지도 메뉴 열기">
           <svg class="ic-close" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12.5l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <svg class="ic-open" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M4 10h12M4 14h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
         </button>
@@ -357,7 +354,6 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
       <div class="legend2" aria-hidden="true"><span><svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="#2b3038"/><circle cx="8" cy="8" r="5" fill="#fff"/><circle cx="8" cy="8" r="3" fill="#2b3038"/></svg>환승역</span><span><svg width="16" height="16"><circle cx="8" cy="8" r="5.5" fill="#fff" stroke="#EF7C1C" stroke-width="3"/></svg>일반역</span></div>
       <div class="scale" id="scale" role="img" aria-label="축척"><div class="sb"><i></i><i></i><i></i><i></i></div><div class="sl"><span style="left:0">0</span><span id="sMid" style="left:50%"></span><span id="sEnd" style="left:100%"></span></div></div>
       <div class="nearTag" id="nearTag" role="status" hidden></div>
-      <div class="lpring" id="lpRing" hidden aria-hidden="true"></div>
       <div class="radial" id="radial" hidden role="menu" aria-label="지도 메뉴">
         <button class="rdi" data-act="me" role="menuitem" aria-label="내 위치"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>내 위치</span></button>
         <button class="rdi" data-act="fol" role="menuitem" aria-label="따라가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 20l-7-3.5L5 20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>따라가기</span></button>
@@ -459,7 +455,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>데이터: <a href="https://github.com/minseok852/subway-etl">minseok852/subway-etl</a>의 station_nodes.csv·station_edges.csv. 원본은 서울교통공사 열차운행시각표 등 공공데이터(공공누리 제1유형)이며, 일부 역 좌표는 Wikidata 값입니다. 한강 수면은 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a>(ODbL) 데이터의 한강·여의도 샛강 다중 폴리곤을 약 8m 오차 이내로 단순화해 그렸습니다. 하류 끝(김포·일산 경계)은 데이터 범위에서 잘려 직선으로 닫았습니다. 초록 음영은 해발 100m 이상 지역을 100m 단위로 겹쳐 칠한 것으로(높을수록 진함), Copernicus DEM GLO-90(약 90m 격자)에서 만들었습니다: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. 표면 모델이라 건물 높이가 섞일 수 있어 아주 작은 조각(0.15㎢ 미만)은 뺐습니다. 축척 막대가 500m 이하로 확대되면 화면 가운데에서 가장 가까운 역의 반경 750m 도로·건물·공원·출구(그 역 출구만)와 지명·건물·주요 시설 이름도 같은 OpenStreetMap 데이터로 그립니다(수도권 전 역).</p>
         <p>선은 이웃한 두 역을 곧게 이은 것이라, 실제 선로의 곡선은 생략되어 있습니다. 소요시간 '시각표'는 열차운행시각표 실측값, '추정'은 데이터 제공자가 추정한 값입니다. 급행 열차(1·4·9호선, 수인분당선, 경의·중앙선, 경춘선)는 시각표의 정차역 기준으로 타며, 경로 결과에 '급행'으로 표시합니다.</p>
         <p>열차 시각: <a href="https://www.data.go.kr/data/15098251/fileData.do">서울교통공사 서울 도시철도 열차운행시각표</a>(1~9호선, 2026.9.1 기준, 공공데이터포털), 코레일 광역전철 평일·휴일 시각표(1호선·4호선 코레일 구간 2026.9.1·8.22, 수인분당선 8.22, 경의·중앙선·경춘선·서해선 8.26, 경강선 3.23 시행. 토·일·공휴일은 휴일 시각표. 급행 열차 포함, ITX-청춘은 빠짐), 인천교통공사 인천 1호선 평일·토휴일 시각표, 7호선 평일·토휴일 시각표(서울교통공사 자료와 대조), 신분당선 역별 평일·공휴일 시각표(2026.11.6 시행, 토요일도 공휴일 시각표로 계산). 환승 걷기 시간: 서울교통공사 환승역거리·소요시간 정보(2026.8.31, 보행속도 1.2m/s 기준, 최소 1분). 시각표가 없는 노선은 평소 배차 간격으로 추정합니다.</p>
-        <p class="ver">버전 2026.12.08-13 (테스트판) · 장소 이름·좌표 검색 · 따라가기: 위치를 못 받아도 경로 시각표로 추정</p>
+        <p class="ver">버전 2026.12.08-14 (테스트판) · 지도 길게 누르기 삭제 · 장소 이름·좌표 검색 · 따라가기: 위치를 못 받아도 경로 시각표로 추정</p>
       </div></div>
     </aside>
   </div>
@@ -1799,8 +1795,8 @@ $('mForm').addEventListener('submit',e=>{
 // 예전 버튼 줄은 숨기고(기능은 그대로 둠), 오른쪽 위 ☰ 버튼은 지도 가운데에 둥근 메뉴를 엶
 $('ctrls').dataset.open='false';box.classList.add('cclosed');
 $('tog').addEventListener('click',()=>{const r=$('radial');if(!r.hidden)closeRadial();else openRadial(W()/2,H()/2,true)});
-// ── 둥근 메뉴: 지도를 0.8초 길게 누르면 누른 곳을 가운데로 펼침 (가운데 X = 닫기) ──
-const LP_MS=800,RAD_R=84;let lpTimer=0,lpStart=null,lpFired=false,radC=null,lastPtrType='';
+// ── 둥근 메뉴: 오른쪽 위 메뉴 버튼으로 펼침 (가운데 X = 닫기) ──
+const RAD_R=84;let lpFired=false,radC=null,lastPtrType=''; // lpFired: 이번 누름은 역 고르기로 치지 않음(메뉴 닫기용 누름 등)
 function openRadial(cx,cy,kbd){
   const rad=$('radial');rad.querySelector('[data-act="rclr"]').hidden=!(route.pt.rFrom||route.pt.rVia||route.pt.rTo); // 경로가 있을 때만
   const items=[...rad.querySelectorAll('.rdi:not([hidden])')],n=items.length;
@@ -1831,31 +1827,16 @@ $('radial').addEventListener('keydown',e=>{
   if(e.key==='ArrowRight'||e.key==='ArrowDown'){bs[(i+1)%bs.length].focus();e.preventDefault()}
   if(e.key==='ArrowLeft'||e.key==='ArrowUp'){bs[(i+bs.length-1)%bs.length].focus();e.preventDefault()}
 });
-function lpCancel(){clearTimeout(lpTimer);lpTimer=0;lpStart=null;$('lpRing').hidden=true}
 box.addEventListener('pointerdown',e=>{
   lastPtrType=e.pointerType;
   if(e.target.closest('.ctrls,.fbar,.rbar,.radial'))return;
-  if(!$('radial').hidden){closeRadial();lpCancel();return} // 메뉴 밖을 누르면 닫힘
-  if(ptrs.size>1){lpCancel();return} // 두 손가락(확대·축소)이면 취소
-  if(e.button>0)return;
-  const r=box.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-  lpStart={x:e.clientX,y:e.clientY};
-  const ring=$('lpRing');ring.style.left=x+'px';ring.style.top=y+'px';ring.hidden=false;ring.classList.remove('go');void ring.offsetWidth;ring.classList.add('go');
-  lpTimer=setTimeout(()=>{
-    lpTimer=0;$('lpRing').hidden=true;lpFired=true;drag=null;moved=true;
-    try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}
-    openRadial(x,y,false);
-  },LP_MS);
+  if(!$('radial').hidden){closeRadial();lpFired=true} // 메뉴 밖을 누르면 닫기만 (역은 고르지 않음)
 });
-box.addEventListener('pointermove',e=>{if(lpStart&&Math.hypot(e.clientX-lpStart.x,e.clientY-lpStart.y)>10)lpCancel()});
-['pointerup','pointercancel','pointerleave'].forEach(ev=>box.addEventListener(ev,()=>{if(lpTimer)lpCancel()}));
-box.addEventListener('contextmenu',e=>{ // 휴대폰 길게 누르기의 기본 메뉴는 막고, 마우스 오른쪽 클릭은 바로 메뉴 열기
+box.addEventListener('contextmenu',e=>{ // 마우스 오른쪽 클릭: 누른 곳에 메뉴 열기
   e.preventDefault();
-  if(lastPtrType==='mouse'){lpCancel();const r=box.getBoundingClientRect();openRadial(e.clientX-r.left,e.clientY-r.top,false)}
+  if(lastPtrType==='mouse'){const r=box.getBoundingClientRect();openRadial(e.clientX-r.left,e.clientY-r.top,false)}
 });
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('radial').hidden)closeRadial()});
-// 처음 한 번 알려 주기
-try{if(!localStorage.getItem('lpHint')){setTimeout(()=>msg('지도를 길게(0.8초) 누르면 메뉴가 열립니다'),1500);localStorage.setItem('lpHint','1')}}catch(e){}
 // 접혀 있어도 따라가기 중이면 버튼에 분홍 점 표시
 new MutationObserver(()=>$('tog').classList.toggle('live',$('vFollow').getAttribute('aria-pressed')==='true')).observe($('vFollow'),{attributes:true,attributeFilter:['aria-pressed']});
 
