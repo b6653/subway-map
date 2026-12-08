@@ -82,16 +82,21 @@ button,input{font:inherit}
 .rtf button em{font-style:normal;font-size:11.5px;color:var(--mute)}
 .rtf button[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:#fff;font-weight:700}.rtf button[aria-pressed=true] em{color:#dde6ff}
 .rmode{flex:none;position:relative;display:flex;align-items:center;min-height:40px;padding:0;border-radius:999px;border:1.5px solid var(--acc);background:var(--acc);color:#fff;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.14);cursor:pointer;white-space:nowrap}
-.rmode select{appearance:none;-webkit-appearance:none;border:0;background:transparent;color:inherit;font:inherit;font-weight:700;min-height:40px;padding:0 28px 0 14px;border-radius:999px;cursor:pointer}
-.rmode select:focus-visible{outline:2px solid #fff;outline-offset:-4px}
-.rmode option{color:CanvasText;background:Canvas;font-weight:400}
-.rmode>span{position:absolute;right:11px;top:50%;transform:translateY(-52%);font-size:11px;pointer-events:none}
+.rmode>button{display:flex;align-items:center;gap:6px;border:0;background:transparent;color:inherit;font:inherit;font-weight:700;min-height:40px;padding:0 12px 0 14px;border-radius:999px;cursor:pointer}
+.rmode>button em{font-style:normal}.rmode>button span{font-size:11px;transition:transform .15s}
+.rmode>button[aria-expanded=true] span{transform:rotate(180deg)}
+.rmode>button:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+/* 펼침 목록: 버튼 바로 아래에 나머지 기준 */
+.rmenu{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);z-index:8;display:flex;flex-direction:column;gap:4px}
+.rmenu[hidden]{display:none}
+.rmenu button{white-space:nowrap;min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--acc);background:var(--panel);color:light-dark(var(--acc),#9db7ff);font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.rmenu button:hover,.rmenu button:focus-visible{background:color-mix(in srgb,var(--acc) 12%,var(--panel))}
 .rbar.stack .rmode{order:1}.rbar.stack [data-rnav="1"]{order:2} /* 두 줄일 때: 위 = 시간, 아래 = 이전 · 기준 전환 · 다음 */
 .rnav:disabled{opacity:.4;cursor:default}
 .rbar.stack{flex-wrap:wrap;row-gap:6px}
 .rbar.stack .rchip{order:-1;flex:0 0 100%;justify-content:center}
 .rbar.tight .rnav em{display:none}
-.rbar.cmp .rmode{font-size:12px}.rbar.cmp .rmode select{padding:0 22px 0 10px}.rbar.cmp .rmode>span{right:8px}.rbar.cmp .rnav{padding:0 8px;min-width:36px}
+.rbar.cmp .rmode{font-size:12px}.rbar.cmp .rmode>button{padding:0 9px 0 10px;gap:4px}.rbar.cmp .rnav{padding:0 8px;min-width:36px}
 .rnavs{display:flex;gap:6px;margin:0 0 8px}
 .rnavs .mbtn{flex:1;min-height:38px;font-size:14px}
 .rbrowse{font-size:13px;color:#b45309;margin:0 0 6px}
@@ -351,7 +356,8 @@ button,input{font:inherit}
       <div class="rbar" id="rBar" hidden>
         <button class="rnav" data-rnav="-1" aria-label="이전 열차로 보기"><span aria-hidden="true">◀</span><em>이전</em></button>
         <button class="rchip" id="rChip"></button>
-        <label class="rmode"><select id="rModeSel" aria-label="경로 기준"><option value="fast">최단 시간</option><option value="few">최소 환승</option></select><span aria-hidden="true">▾</span></label>
+        <div class="rmode" id="rMode"><button id="rModeBtn" aria-haspopup="true" aria-expanded="false" aria-controls="rModeMenu" aria-label="경로 기준: 최단 시간. 눌러서 바꾸기"><em>최단 시간</em><span aria-hidden="true">▾</span></button>
+          <div class="rmenu" id="rModeMenu" role="menu" hidden><button role="menuitem" data-mode="few">최소 환승</button></div></div>
         <button class="rnav" data-rnav="1" aria-label="다음 열차로 보기"><em>다음</em><span aria-hidden="true">▶</span></button>
         <div class="rtfm" id="rTfMap" role="group" aria-label="환승 줄이기" hidden></div>
       </div>
@@ -439,7 +445,7 @@ button,input{font:inherit}
         <p>데이터: <a href="https://github.com/minseok852/subway-etl">minseok852/subway-etl</a>의 station_nodes.csv·station_edges.csv. 원본은 서울교통공사 열차운행시각표 등 공공데이터(공공누리 제1유형)이며, 일부 역 좌표는 Wikidata 값입니다. 한강 수면은 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a>(ODbL) 데이터의 한강·여의도 샛강 다중 폴리곤을 약 8m 오차 이내로 단순화해 그렸습니다. 하류 끝(김포·일산 경계)은 데이터 범위에서 잘려 직선으로 닫았습니다. 초록 음영은 해발 100m 이상 지역을 100m 단위로 겹쳐 칠한 것으로(높을수록 진함), Copernicus DEM GLO-90(약 90m 격자)에서 만들었습니다: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. 표면 모델이라 건물 높이가 섞일 수 있어 아주 작은 조각(0.15㎢ 미만)은 뺐습니다. 축척 막대가 500m 이하로 확대되면 화면 가운데에서 가장 가까운 역의 반경 750m 도로·건물·공원·출구(그 역 출구만)와 지명·건물·주요 시설 이름도 같은 OpenStreetMap 데이터로 그립니다(수도권 전 역).</p>
         <p>선은 이웃한 두 역을 곧게 이은 것이라, 실제 선로의 곡선은 생략되어 있습니다. 소요시간 '시각표'는 열차운행시각표 실측값, '추정'은 데이터 제공자가 추정한 값입니다. 급행 전용 구간은 빠져 있습니다.</p>
         <p>열차 시각: <a href="https://www.data.go.kr/data/15098251/fileData.do">서울교통공사 서울 도시철도 열차운행시각표</a>(1~9호선, 2026.9.1 기준, 공공데이터포털), 코레일 광역전철 평일·휴일 시각표(1호선·4호선 코레일 구간 2026.9.1·8.22, 수인분당선 8.22, 경의·중앙선·경춘선·서해선 8.26, 경강선 3.23 시행. 토·일·공휴일은 휴일 시각표. 역을 건너뛰는 급행과 ITX-청춘은 빠짐), 인천교통공사 인천 1호선 평일·토휴일 시각표, 7호선 평일·토휴일 시각표(서울교통공사 자료와 대조), 신분당선 역별 평일·공휴일 시각표(2026.11.6 시행, 토요일도 공휴일 시각표로 계산). 환승 걷기 시간: 서울교통공사 환승역거리·소요시간 정보(2026.8.31, 보행속도 1.2m/s 기준, 최소 1분). 시각표가 없는 노선은 평소 배차 간격으로 추정합니다.</p>
-        <p class="ver">버전 2026.12.08-2 · 기준 드롭다운·순환 다이얼</p>
+        <p class="ver">버전 2026.12.08-3 · 기준 펼침 목록·순환 다이얼</p>
       </div></div>
     </aside>
   </div>
@@ -1322,12 +1328,19 @@ $('routeCard').addEventListener('click',e=>{const x=e.target.closest('[data-x]')
 // 이전/다음 열차로 고른 상태면 그 열차 출발 시각을 기준으로 남겨 둠
 const keepTime=()=>{if(route.browse!=null&&route.res)route.anchor=route.res.depart;route.browse=null};
 const setMode=m=>{route.mode=m;keepTime();route.tfMax=null;$('rFast').setAttribute('aria-pressed',m==='fast');$('rFew').setAttribute('aria-pressed',m==='few');
-  $('rModeSel').value=m;
+  const nm=x=>x==='fast'?'최단 시간':'최소 환승',o=m==='fast'?'few':'fast';
+  $('rModeBtn').querySelector('em').textContent=nm(m);$('rModeBtn').setAttribute('aria-label',`경로 기준: ${nm(m)}. 눌러서 바꾸기`);
+  const it=$('rModeMenu').querySelector('[data-mode]');it.dataset.mode=o;it.textContent=nm(o);menuMode(false);
   if(route.res){showRoute(false);panToInclude([...route.cs])}}; // 기준을 바꿔도 축척은 그대로
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tfk]');if(!b)return;e.preventDefault();
   const K=b.dataset.tfk===''?null:+b.dataset.tfk;if((route.tfMax??null)===K)return;
   route.tfMax=K;keepTime();showRoute(false);panToInclude([...route.cs])}); // 환승 줄이기 단계 고르기(축척 그대로)
-$('rModeSel').addEventListener('change',e=>{if(e.target.value!==route.mode)setMode(e.target.value)}); // 지도 위 드롭다운으로 기준 고르기
+// 지도 위 기준 펼침 목록: 버튼을 누르면 바로 아래 나머지 기준이 나타나고, 누르면 바뀜
+function menuMode(open){const b=$('rModeBtn'),m=$('rModeMenu');m.hidden=!open;b.setAttribute('aria-expanded',open);if(open)m.querySelector('button').focus({preventScroll:true})}
+$('rModeBtn').addEventListener('click',e=>{e.preventDefault();menuMode($('rModeMenu').hidden)});
+$('rModeMenu').addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(!b)return;e.preventDefault();const m=b.dataset.mode;menuMode(false);$('rModeBtn').focus({preventScroll:true});if(m!==route.mode)setMode(m)});
+document.addEventListener('pointerdown',e=>{if(!$('rModeMenu').hidden&&!e.target.closest('#rMode'))menuMode(false)},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('rModeMenu').hidden){menuMode(false);$('rModeBtn').focus()}});
 $('rFast').onclick=()=>setMode('fast');$('rFew').onclick=()=>setMode('few');
 $('rSwap').onclick=()=>{route.browse=null;const{rFrom:a,rTo:b}=route.pt;route.pt.rFrom=b;route.pt.rTo=a;$('rFrom').value=b?cLabel(b):'';$('rTo').value=a?cLabel(a):'';showRoute()};
 $('rClear').onclick=()=>{['rFrom','rVia','rTo'].forEach(id=>{route.pt[id]=null;$(id).value=''});showRoute(false)};
