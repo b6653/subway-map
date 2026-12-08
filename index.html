@@ -60,6 +60,7 @@ button,input{font:inherit}
 @media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
 /* PC: 오른쪽 칸 순서 = 검색, 경로, 내 위치, 역 정보 */
 .pg{display:contents}
+.ver{margin-top:14px;font-size:12px;color:var(--mute)}
 .card.search{order:1}#routeCard{order:2}#meCard{order:3}#info{order:4}#aboutCard{order:5}
 .about h2{font-size:18px;margin:0 0 6px}.about h3{font-size:15px;margin:14px 0 4px}.about p,.about li{font-size:13px;line-height:1.6;color:var(--mute)}.about ul{margin:6px 0;padding-left:18px}.about b{color:var(--ink)}.about a{color:var(--acc)}
 .tabbar{display:none}
@@ -70,6 +71,16 @@ button,input{font:inherit}
 .rchip{display:flex;align-items:center;min-width:0;min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--acc);background:var(--panel);color:var(--ink);font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;box-shadow:0 2px 8px rgba(0,0,0,.14);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rnav{flex:none;display:flex;align-items:center;gap:3px;min-height:40px;min-width:40px;justify-content:center;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer}
 .rnav em{font-style:normal}
+.rtfm{order:9;flex:0 0 100%;display:flex;justify-content:center;align-items:center;gap:4px;pointer-events:none}
+.rtfm[hidden]{display:none}
+.rtfm span{font-size:11.5px;font-weight:700;color:var(--ink);padding:3px 8px;border-radius:999px;background:color-mix(in srgb,var(--panel) 85%,transparent)}
+.rtfm button{pointer-events:auto;min-width:40px;min-height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 90%,transparent);color:var(--ink);font-size:12.5px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.rtfm button[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:#fff;font-weight:700}
+.rtf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 4px}
+.rtfh{font-size:12.5px;font-weight:700;color:var(--mute);margin-right:2px}
+.rtf button{min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:13px;cursor:pointer}
+.rtf button em{font-style:normal;font-size:11.5px;color:var(--mute)}
+.rtf button[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:#fff;font-weight:700}.rtf button[aria-pressed=true] em{color:#dde6ff}
 .rmode{flex:none;display:flex;align-items:center;gap:4px;min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--acc);background:var(--acc);color:#fff;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.14);cursor:pointer;white-space:nowrap}
 .rmode em{font-style:normal}
 .rbar.stack .rmode{order:1}.rbar.stack [data-rnav="1"]{order:2} /* 두 줄일 때: 위 = 시간, 아래 = 이전 · 기준 전환 · 다음 */
@@ -324,6 +335,7 @@ button,input{font:inherit}
         <button class="rchip" id="rChip"></button>
         <button class="rmode" id="rModeTog" aria-label="경로 기준: 최소 시간. 눌러서 최소 환승으로 바꾸기"><span aria-hidden="true">⇄</span><em>최소 시간</em></button>
         <button class="rnav" data-rnav="1" aria-label="다음 열차로 보기"><em>다음</em><span aria-hidden="true">▶</span></button>
+        <div class="rtfm" id="rTfMap" role="group" aria-label="환승 줄이기" hidden></div>
       </div>
       <div class="toast" id="toast" role="status" hidden></div>
       <div class="fbar" id="fbar" hidden>
@@ -402,13 +414,14 @@ button,input{font:inherit}
         <p>도식 노선도가 아니라 각 역의 실제 위도·경도 위에 수도권 지하철 25개 노선, 659개 역을 그렸습니다.</p>
         <ul>
           <li><b>내 위치</b>: 가장 가까운 역 찾기, 따라가기, 타고 있는 노선 강조</li>
-          <li><b>경로 찾기</b>: 출발·경유·도착, 최소 시간/최소 환승, 시각표 기준 승차·도착 시각, 이전·다음 열차, 제외 노선</li>
+          <li><b>경로 찾기</b>: 출발·경유·도착, 최소 시간/최소 환승(환승 3번 이상이면 환승 줄이기 단계), 시각표 기준 승차·도착 시각, 이전·다음 열차, 제외 노선</li>
           <li><b>역 주변 지도</b>: 축척 500m 이하로 확대하면 가장 가까운 역의 반경 750m 도로·건물·출구·이름</li>
         </ul>
         <h3>데이터 출처</h3>
         <p>데이터: <a href="https://github.com/minseok852/subway-etl">minseok852/subway-etl</a>의 station_nodes.csv·station_edges.csv. 원본은 서울교통공사 열차운행시각표 등 공공데이터(공공누리 제1유형)이며, 일부 역 좌표는 Wikidata 값입니다. 한강 수면은 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a>(ODbL) 데이터의 한강·여의도 샛강 다중 폴리곤을 약 8m 오차 이내로 단순화해 그렸습니다. 하류 끝(김포·일산 경계)은 데이터 범위에서 잘려 직선으로 닫았습니다. 초록 음영은 해발 100m 이상 지역을 100m 단위로 겹쳐 칠한 것으로(높을수록 진함), Copernicus DEM GLO-90(약 90m 격자)에서 만들었습니다: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. 표면 모델이라 건물 높이가 섞일 수 있어 아주 작은 조각(0.15㎢ 미만)은 뺐습니다. 축척 막대가 500m 이하로 확대되면 화면 가운데에서 가장 가까운 역의 반경 750m 도로·건물·공원·출구(그 역 출구만)와 지명·건물·주요 시설 이름도 같은 OpenStreetMap 데이터로 그립니다(수도권 전 역).</p>
         <p>선은 이웃한 두 역을 곧게 이은 것이라, 실제 선로의 곡선은 생략되어 있습니다. 소요시간 '시각표'는 열차운행시각표 실측값, '추정'은 데이터 제공자가 추정한 값입니다. 급행 전용 구간은 빠져 있습니다.</p>
         <p>열차 시각: <a href="https://www.data.go.kr/data/15098251/fileData.do">서울교통공사 서울 도시철도 열차운행시각표</a>(1~9호선, 2026.9.1 기준, 공공데이터포털), 코레일 광역전철 평일·휴일 시각표(1호선·4호선 코레일 구간 2026.9.1·8.22, 수인분당선 8.22, 경의·중앙선·경춘선·서해선 8.26, 경강선 3.23 시행. 토·일·공휴일은 휴일 시각표. 역을 건너뛰는 급행과 ITX-청춘은 빠짐), 인천교통공사 인천 1호선 평일·토휴일 시각표, 7호선 평일·토휴일 시각표(서울교통공사 자료와 대조), 신분당선 역별 평일·공휴일 시각표(2026.11.6 시행, 토요일도 공휴일 시각표로 계산). 환승 걷기 시간: 서울교통공사 환승역거리·소요시간 정보(2026.8.31, 보행속도 1.2m/s 기준, 최소 1분). 시각표가 없는 노선은 평소 배차 간격으로 추정합니다.</p>
+        <p class="ver">버전 2026.12.08-1 · 환승 줄이기</p>
       </div></div>
     </aside>
   </div>
@@ -928,8 +941,23 @@ function showRoute(fit=true){
   }
   const q=queryTime(),few=route.mode==='few';
   HREF=q.sec>=86400?86400:0;
+  const run=(fw,K=null)=>tsel.mode==='arr'?timedRouteArrive(a,v,b,q.sec,q.days,fw,route.ex,K):timedRoute(a,v,b,q.sec,q.days,fw,route.ex,K);
+  // 환승 줄이기 단계: 조건(역·기준·시각·제외)이 바뀌면 새로 계산
+  const ckey=[a.i,v?v.i:'',b.i,route.mode,tsel.mode,tsel.mode==='now'?'':q.sec,q.day,[...route.ex].sort().join()].join('|'),tkey=ckey+'|'+TT.size;
+  if(route.cKey!==ckey){route.cKey=ckey;route.tfMax=null} // 조건이 바뀌면 고른 단계 해제
+  if(route.tfKey!==tkey){route.tfKey=tkey;route.tfSteps=null} // 시각표를 더 받으면 단계만 다시 계산
   // route.browse: '이전/다음 열차'로 고른 첫 열차 출발 시각(초). 있으면 그 열차부터 계산
-  let r=tsel.mode==='arr'?timedRouteArrive(a,v,b,q.sec,q.days,few):timedRoute(a,v,b,q.sec,q.days,few);
+  let r=run(few,few?null:route.tfMax);
+  if(!few&&route.tfSteps==null){ // 최소 시간이 환승 3번 이상이면: 환승을 1번씩 줄인 가장 빠른 경로를 '최소 환승 횟수+1'까지
+    route.tfSteps=[];const base=route.tfMax==null?r:run(false);
+    if(base&&base.legs.length&&base.tf>=3){
+      const fr=run(true),minTf=fr&&fr.legs.length?fr.tf:0;
+      route.tfSteps.push({K:null,tf:base.tf,dep:base.depart,arr:base.arrive});
+      for(let K=base.tf-1;K>=minTf+1;){const x=run(false,K);if(!x||!x.legs.length)break;route.tfSteps.push({K:x.tf,tf:x.tf,dep:x.depart,arr:x.arrive});K=x.tf-1}
+      if(route.tfSteps.length<2)route.tfSteps=[];
+    }
+  }
+  const steps=few?[]:route.tfSteps||[];
   if(r&&route.browse!=null)r=retime(r,route.browse,q.days);
   if(r&&TT_INDEX){ // 이 경로에 쓰인 노선의 시각표가 있는데 아직 안 받았으면 받아서 다시 계산
     const need=[...new Set(r.legs.map(l=>l.line))].map(loadTT).filter(Boolean);
@@ -950,6 +978,7 @@ function showRoute(fit=true){
   const E=`<span class="est" title="이 노선은 시각표 데이터가 없어 배차 간격으로 추정">추정</span>`;
   let h=`<button class="mbtn pri rmap" data-go-pg="0">지도에서 경로 보기</button>${route.browse!=null?`<p class="rbrowse">다른 열차로 보는 중 · <button data-rnav="0">처음 결과로</button></p>`:''}<div class="rtimes"><b>${hhmm(r.depart)} 승차 → ${hhmm(r.arrive)} 도착</b><span>${route.browse!=null?'고른 열차 기준':tsel.mode==='arr'?`${hhmm(q.sec)}까지 도착하려면`:`${hhmm(r.t0)} 출발 기준`} · ${DAYNAME[r.depart>=86400?q.days[1]:q.day]} 시각표</span></div>`+
     `<div class="rnavs"><button class="mbtn" data-rnav="-1"${route.prevT==null?' disabled':''}>◀ 이전 열차</button><button class="mbtn" data-rnav="1">다음 열차 ▶</button></div>`+
+    (steps.length?`<div class="rtf" role="group" aria-label="환승 줄이기"><span class="rtfh">환승 줄이기</span>${steps.map(x=>`<button data-tfk="${x.K??''}" aria-pressed="${(route.tfMax??null)===x.K}">환승 ${x.tf}회 · ${tsel.mode==='arr'?hhmm(x.dep)+' 출발':hhmm(x.arr)+' 도착'}${x.K==null?' <em>최단</em>':''}</button>`).join('')}</div>`:'')+
     `<div class="rsum"><b>약 ${mm(r.total)}</b><span>환승 ${r.tf}회 · ${r.stops}개 역${r.via?` · ${esc(r.via.name)} 경유`:''}${tsel.mode!=='arr'&&r.firstWait>=60?` · 첫 열차까지 ${mm(r.firstWait)} 기다림`:''}</span></div>`+
     (tsel.mode!=='arr'&&r.firstWait>2*3600?`<p class="hint" style="color:#b45309">운행이 끝난 시간이라 첫차 기준으로 계산했습니다.</p>`:'')+`<ol class="rsteps">`;
   r.legs.forEach((l,i)=>{
@@ -969,6 +998,8 @@ function showRoute(fit=true){
   if(fit)fitTo([...route.cs],60); // 휴대폰에선 경로 페이지에 머물고, 지도는 미리 맞춰 둠 ('지도에서 보기'·지도 위 요약 버튼)
   const chip=$('rChip');$('rBar').hidden=false;chip.textContent=`${hhmm(r.depart)} → ${hhmm(r.arrive)} · ${mm(r.arrive-r.depart)}`;
   chip.setAttribute('aria-label',`${hhmm(r.depart)} 승차, ${hhmm(r.arrive)} 도착. 경로 자세히 보기`);
+  const tm=$('rTfMap');tm.hidden=!steps.length;
+  tm.innerHTML=steps.length?`<span>환승</span>`+steps.map(x=>`<button data-tfk="${x.K??''}" aria-pressed="${(route.tfMax??null)===x.K}" aria-label="환승 ${x.tf}회 경로, ${hhmm(tsel.mode==='arr'?x.dep:x.arr)} ${tsel.mode==='arr'?'출발':'도착'}">${x.tf}회</button>`).join(''):'';
   route.prevT=depAround(r.legs[0].ns[0].i,r.legs[0].ns[1].i,q.days,r.depart,-1);
   document.querySelectorAll('[data-rnav="-1"]').forEach(x=>x.disabled=route.prevT==null);
   layoutRBar();
@@ -1030,46 +1061,57 @@ function nextDep(n,m,days,t){
 const DE=[];edges.forEach(e=>{DE.push({a:e.a,b:e.b,e});DE.push({a:e.b,b:e.a,e})});
 const DE_OUT=nodes.map(()=>[]);DE.forEach((d,i)=>DE_OUT[d.a].push(i));
 // 시간 기준 최단 도착(다익스트라, 상태 = 승강장에 내려 있음 / 열차를 타고 구간 도착)
-function tdSearch(seeds,days,few,ex){
-  const N=nodes.length,S=N+DE.length;
-  const cost=new Float64Array(S).fill(Infinity),time=new Float64Array(S),prev=new Int32Array(S).fill(-1),rode=new Uint8Array(S),board=new Float64Array(S).fill(-1),est=new Uint8Array(S),done=new Uint8Array(S);
+// K: 최대 환승 횟수(없으면 제한 없음). 제한이 있으면 상태를 '환승 k번 한 상태' 층으로 나눔: 상태 번호 = 기본 상태 + S×k
+function tdSearch(seeds,days,few,ex,K=null){
+  const N=nodes.length,S=N+DE.length,L=K==null?1:K+1,T=S*L;
+  const cost=new Float64Array(T).fill(Infinity),time=new Float64Array(T),prev=new Int32Array(T).fill(-1),rode=new Uint8Array(T),board=new Float64Array(T).fill(-1),est=new Uint8Array(T),done=new Uint8Array(T);
   const heap=[];const push=(c,s)=>{heap.push([c,s]);let i=heap.length-1;while(i){const p=(i-1)>>1;if(heap[p][0]<=heap[i][0])break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p}};
   const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===i)break;[heap[m],heap[i]]=[heap[i],heap[m]];i=m}}return top};
   const relax=(from,to,c,tm,rd,bd,es)=>{if(c<cost[to]){cost[to]=c;time[to]=tm;prev[to]=from;rode[to]=rd;board[to]=bd;est[to]=es;push(c,to)}};
   for(const s of seeds){if(s.c<cost[s.s]){cost[s.s]=s.c;time[s.s]=s.t;rode[s.s]=s.r;prev[s.s]=-1;push(s.c,s.s)}}
   while(heap.length){
-    const[c,u]=pop();if(done[u]||c>cost[u])continue;done[u]=1;const tu=time[u];
-    if(u<N){ // 승강장: 같은 역 다른 노선으로 걸어가기 / 열차 타기
-      const n=nodes[u];
-      for(const m of n.c.ns)if(m!==n&&!ex.has(m.line)){const w=xferSec(n,m);relax(u,m.i,c+w,tu+w,rode[u],-1,0)}
+    const[c,u]=pop();if(done[u]||c>cost[u])continue;done[u]=1;const tu=time[u],b0=u%S,k=(u-b0)/S,o=S*k;
+    if(b0<N){ // 승강장: 같은 역 다른 노선으로 걸어가기 / 열차 타기
+      const n=nodes[b0];
+      for(const m of n.c.ns)if(m!==n&&!ex.has(m.line)){const w=xferSec(n,m);relax(u,o+m.i,c+w,tu+w,rode[u],-1,0)}
       if(ex.has(n.line))continue;
-      for(const di of DE_OUT[u]){const d=DE[di];if(ex.has(d.e.line))continue;
+      const k2=K!=null&&rode[u]?k+1:k;if(k2>=L)continue; // 다시 타면 환승 1번 더
+      for(const di of DE_OUT[b0]){const d=DE[di];if(ex.has(d.e.line))continue;
         const q=nextDep(d.a,d.b,days,tu);if(!q)continue;const pen=rode[u]?(few?TF_FEW:TF_PEN):0,arr=q.dep+d.e.s;
-        relax(u,N+di,c+(arr-tu)+pen,arr,1,q.dep,q.est?1:0)}
+        relax(u,S*k2+N+di,c+(arr-tu)+pen,arr,1,q.dep,q.est?1:0)}
     }else{ // 열차 안: 계속 가기 / 내리기
-      const d=DE[u-N];
-      relax(u,d.b,c,tu,1,-1,0);
-      for(const di of DE_OUT[d.b]){const d2=DE[di];if(d2.b===d.a||d2.e.line!==d.e.line||ex.has(d2.e.line))continue;const arr=rideOn(d2.a,d2.b,days,tu,d2.e.s);relax(u,N+di,c+Math.max(0,arr-tu),arr,1,-1,0)}
+      const d=DE[b0-N];
+      relax(u,o+d.b,c,tu,1,-1,0);
+      for(const di of DE_OUT[d.b]){const d2=DE[di];if(d2.b===d.a||d2.e.line!==d.e.line||ex.has(d2.e.line))continue;const arr=rideOn(d2.a,d2.b,days,tu,d2.e.s);relax(u,o+N+di,c+Math.max(0,arr-tu),arr,1,-1,0)}
     }
   }
-  return{cost,time,prev,rode,board,est,N};
+  return{cost,time,prev,rode,board,est,N,S,L};
+}
+// 층으로 나뉜 탐색 결과에서 고른 길만 기본 상태 번호로 옮겨 담기 (경로 풀이 코드는 그대로 씀)
+function projPath(R,full){
+  if(R.L===1)return[R,full];
+  const S=R.S,P={N:R.N,S,L:1,cost:new Float64Array(S).fill(Infinity),time:new Float64Array(S),prev:new Int32Array(S).fill(-1),rode:new Uint8Array(S),board:new Float64Array(S).fill(-1),est:new Uint8Array(S)};
+  full.forEach((f,i)=>{const b=f%S;P.cost[b]=R.cost[f];P.time[b]=R.time[f];P.prev[b]=i?full[i-1]%S:-1;P.rode[b]=R.rode[f];P.board[b]=R.board[f];P.est[b]=R.est[f]});
+  return[P,full.map(f=>f%S)];
 }
 const stNode=(R,s)=>s<R.N?s:DE[s-R.N].b;
-function bestState(R,c,alighted=true){let b=-1;for(const n of c.ns){if(R.cost[n.i]<(b<0?Infinity:R.cost[b]))b=n.i}
-  if(!alighted)for(let di=0;di<DE.length;di++){const s=R.N+di;if(nodes[DE[di].b].c===c&&R.cost[s]<(b<0?Infinity:R.cost[b]))b=s}
+function bestState(R,c,alighted=true){let b=-1;const L=R.L||1,S=R.S||0;
+  for(let k=0;k<L;k++)for(const n of c.ns){const s=n.i+S*k;if(R.cost[s]<(b<0?Infinity:R.cost[b]))b=s}
+  if(!alighted)for(let k=0;k<L;k++)for(let di=0;di<DE.length;di++){const s=R.N+di+S*k;if(nodes[DE[di].b].c===c&&R.cost[s]<(b<0?Infinity:R.cost[b]))b=s}
   return b>=0&&R.cost[b]<Infinity?b:-1}
 function chain(R,s){const p=[];for(;s>=0;s=R.prev[s])p.unshift(s);return p}
 // t0: 서비스일 0시 기준 초(새벽 3시 전은 전날 서비스일 24시 이후로 들어옴)
-function timedRoute(a,v,b,t0,days,few,ex=route.ex){
+function timedRoute(a,v,b,t0,days,few,ex=route.ex,K=null){
   const seeds=a.ns.filter(n=>!ex.has(n.line)).map(n=>({s:n.i,c:0,t:t0,r:0}));if(!seeds.length)return null;
-  const R1=tdSearch(seeds,days,few,ex);let parts;
+  const R1=tdSearch(seeds,days,few,ex,K);let parts;
   if(v){
-    // 경유역: 내려 있거나 그 역을 지나는 열차 안 상태를 모두 2구간 시작으로 (열차에서 내리지 않고 지나가도 됨)
+    // 경유역: 내려 있거나 그 역을 지나는 열차 안 상태를 모두 2구간 시작으로 (열차에서 내리지 않고 지나가도 됨). 환승 횟수 층은 그대로 이어감
     const s2=[];const add=s=>{if(R1.cost[s]<Infinity)s2.push({s,c:R1.cost[s],t:R1.time[s],r:R1.rode[s]})};
-    v.ns.forEach(n=>add(n.i));DE.forEach((d,di)=>{if(nodes[d.b].c===v)add(R1.N+di)});if(!s2.length)return null;
-    const R2=tdSearch(s2,days,few,ex),end=bestState(R2,b);if(end<0)return null;
-    const c2=chain(R2,end);parts=[[R1,chain(R1,c2[0])],[R2,c2]];
-  }else{const end=bestState(R1,b);if(end<0)return null;parts=[[R1,chain(R1,end)]]}
+    for(let k=0;k<R1.L;k++){const o=R1.S*k;v.ns.forEach(n=>add(o+n.i));DE.forEach((d,di)=>{if(nodes[d.b].c===v)add(o+R1.N+di)})}
+    if(!s2.length)return null;
+    const R2=tdSearch(s2,days,few,ex,K),end=bestState(R2,b);if(end<0)return null;
+    const c2=chain(R2,end);parts=[projPath(R1,chain(R1,c2[0])),projPath(R2,c2)];
+  }else{const end=bestState(R1,b);if(end<0)return null;parts=[projPath(R1,chain(R1,end))]}
   // 상태 열 → 구간(같은 열차로 가는 덩어리)
   const legs=[];let cur=null,pend=null;
   for(const[R,ch]of parts)ch.forEach((s,k)=>{
@@ -1096,9 +1138,9 @@ function timedRoute(a,v,b,t0,days,few,ex=route.ex){
     tf:legs.length-1,stops:legs.reduce((s,l)=>s+l.ns.length-1,0),from:a,via:v,to:b,anyEst:legs.some(l=>l.est),next:false};
 }
 // 도착 시각 기준: 늦어도 몇 시에 출발해야 그 시각까지 도착하는지 (출발 시각을 1분 단위로 이분 탐색)
-function timedRouteArrive(a,v,b,T,days,few,ex=route.ex){
+function timedRouteArrive(a,v,b,T,days,few,ex=route.ex,K=null){
   let lo=T-5*3600,hi=T,best=null;
-  const f=t=>timedRoute(a,v,b,t,days,few,ex);
+  const f=t=>timedRoute(a,v,b,t,days,few,ex,K);
   for(let it=0;it<14&&hi-lo>60;it++){const mid=Math.floor((lo+hi)/120)*60;const r=f(mid);if(r&&r.arrive<=T){best=r;lo=mid}else hi=mid}
   if(!best){const r=f(lo);if(r&&r.arrive<=T)best=r}
   if(best){const r=f(best.depart);if(r&&r.arrive<=T){r.t0=r.depart;r.firstWait=0;r.total=r.arrive-r.depart;best=r}}
@@ -1231,9 +1273,12 @@ function setPt(id,c,fit=true,focusNext=true){
   inp.addEventListener('blur',()=>setTimeout(()=>{close();if(!route.pt[id]&&inp.value.trim()){const c=clusters.find(c=>c.name===inp.value.trim());if(c)setPt(id,c)}},150));
 });
 $('routeCard').addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x)setPt(x.dataset.x,null)});
-const setMode=m=>{route.mode=m;route.browse=null;$('rFast').setAttribute('aria-pressed',m==='fast');$('rFew').setAttribute('aria-pressed',m==='few');
+const setMode=m=>{route.mode=m;route.browse=null;route.tfMax=null;$('rFast').setAttribute('aria-pressed',m==='fast');$('rFew').setAttribute('aria-pressed',m==='few');
   const t=$('rModeTog'),nm=m==='fast'?'최소 시간':'최소 환승';t.querySelector('em').textContent=nm;
   t.setAttribute('aria-label',`경로 기준: ${nm}. 눌러서 ${m==='fast'?'최소 환승':'최소 시간'}으로 바꾸기`);if(route.res)showRoute()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tfk]');if(!b)return;e.preventDefault();
+  const K=b.dataset.tfk===''?null:+b.dataset.tfk;if((route.tfMax??null)===K)return;
+  route.tfMax=K;route.browse=null;showRoute(false)}); // 환승 줄이기 단계 고르기
 $('rModeTog').addEventListener('click',e=>{e.preventDefault();setMode(route.mode==='fast'?'few':'fast')}); // 지도 위 버튼 하나로 전환
 $('rFast').onclick=()=>setMode('fast');$('rFew').onclick=()=>setMode('few');
 $('rSwap').onclick=()=>{route.browse=null;const{rFrom:a,rTo:b}=route.pt;route.pt.rFrom=b;route.pt.rTo=a;$('rFrom').value=b?cLabel(b):'';$('rTo').value=a?cLabel(a):'';showRoute()};
