@@ -941,9 +941,12 @@ function showRoute(fit=true){
   }
   const q=queryTime(),few=route.mode==='few';
   HREF=q.sec>=86400?86400:0;
-  const run=(fw,K=null)=>tsel.mode==='arr'?timedRouteArrive(a,v,b,q.sec,q.days,fw,route.ex,K):timedRoute(a,v,b,q.sec,q.days,fw,route.ex,K);
+  // route.anchor: 이전/다음 열차로 고른 뒤 기준(최소 시간·최소 환승)이나 환승 단계를 바꾸면, 그 열차의 출발 시각부터 다시 찾음
+  const akey=[a.i,v?v.i:'',b.i,tsel.mode,tsel.mode==='now'?'':q.sec,q.day].join('|');
+  if(route.aKey!==akey){route.aKey=akey;route.anchor=null} // 역·시각을 바꾸면 원래 시각으로
+  const run=(fw,K=null)=>route.anchor!=null?timedRoute(a,v,b,route.anchor,q.days,fw,route.ex,K):tsel.mode==='arr'?timedRouteArrive(a,v,b,q.sec,q.days,fw,route.ex,K):timedRoute(a,v,b,q.sec,q.days,fw,route.ex,K);
   // 환승 줄이기 단계: 조건(역·기준·시각·제외)이 바뀌면 새로 계산
-  const ckey=[a.i,v?v.i:'',b.i,route.mode,tsel.mode,tsel.mode==='now'?'':q.sec,q.day,[...route.ex].sort().join()].join('|'),tkey=ckey+'|'+TT.size;
+  const ckey=[a.i,v?v.i:'',b.i,route.mode,tsel.mode,tsel.mode==='now'?'':q.sec,q.day,[...route.ex].sort().join()].join('|'),tkey=ckey+'|'+(route.anchor??'')+'|'+TT.size;
   if(route.cKey!==ckey){route.cKey=ckey;route.tfMax=null} // 조건이 바뀌면 고른 단계 해제
   if(route.tfKey!==tkey){route.tfKey=tkey;route.tfSteps=null} // 시각표를 더 받으면 단계만 다시 계산
   // route.browse: '이전/다음 열차'로 고른 첫 열차 출발 시각(초). 있으면 그 열차부터 계산
@@ -976,7 +979,7 @@ function showRoute(fit=true){
   drawRoute(r);applyLines();
   const badge=l=>`<span class="badge" style="background:${COLOR[l]||'#888'}">${esc(lname(l))}</span>`;
   const E=`<span class="est" title="이 노선은 시각표 데이터가 없어 배차 간격으로 추정">추정</span>`;
-  let h=`<button class="mbtn pri rmap" data-go-pg="0">지도에서 경로 보기</button>${route.browse!=null?`<p class="rbrowse">다른 열차로 보는 중 · <button data-rnav="0">처음 결과로</button></p>`:''}<div class="rtimes"><b>${hhmm(r.depart)} 승차 → ${hhmm(r.arrive)} 도착</b><span>${route.browse!=null?'고른 열차 기준':tsel.mode==='arr'?`${hhmm(q.sec)}까지 도착하려면`:`${hhmm(r.t0)} 출발 기준`} · ${DAYNAME[r.depart>=86400?q.days[1]:q.day]} 시각표</span></div>`+
+  let h=`<button class="mbtn pri rmap" data-go-pg="0">지도에서 경로 보기</button>${route.browse!=null||route.anchor!=null?`<p class="rbrowse">${route.browse!=null?'다른 열차로 보는 중':`${hhmm(route.anchor)} 열차 기준으로 찾는 중`} · <button data-rnav="0">처음 결과로</button></p>`:''}<div class="rtimes"><b>${hhmm(r.depart)} 승차 → ${hhmm(r.arrive)} 도착</b><span>${route.browse!=null?'고른 열차 기준':route.anchor!=null?`${hhmm(route.anchor)} 출발 기준`:tsel.mode==='arr'?`${hhmm(q.sec)}까지 도착하려면`:`${hhmm(r.t0)} 출발 기준`} · ${DAYNAME[r.depart>=86400?q.days[1]:q.day]} 시각표</span></div>`+
     `<div class="rnavs"><button class="mbtn" data-rnav="-1"${route.prevT==null?' disabled':''}>◀ 이전 열차</button><button class="mbtn" data-rnav="1">다음 열차 ▶</button></div>`+
     (steps.length?`<div class="rtf" role="group" aria-label="환승 줄이기"><span class="rtfh">환승 줄이기</span>${steps.map(x=>`<button data-tfk="${x.K??''}" aria-pressed="${(route.tfMax??null)===x.K}">환승 ${x.tf}회 · ${tsel.mode==='arr'?hhmm(x.dep)+' 출발':hhmm(x.arr)+' 도착'}${x.K==null?' <em>최단</em>':''}</button>`).join('')}</div>`:'')+
     `<div class="rsum"><b>약 ${mm(r.total)}</b><span>환승 ${r.tf}회 · ${r.stops}개 역${r.via?` · ${esc(r.via.name)} 경유`:''}${tsel.mode!=='arr'&&r.firstWait>=60?` · 첫 열차까지 ${mm(r.firstWait)} 기다림`:''}</span></div>`+
@@ -1177,7 +1180,7 @@ function queryTime(){
 }
 function paintDay(){const q=queryTime();$('rDayLbl').innerHTML=`<b>${DAYNAME[q.day]} 시각표</b> · ${esc(q.why)}${q.sec>=86400?' (자정 넘김: 전날 시각표)':''}`}
 let tcTimer=0;
-function timeChanged(){route.browse=null;paintDay();clearTimeout(tcTimer);tcTimer=setTimeout(()=>{if(route.pt.rFrom&&route.pt.rTo)showRoute(false)},200)}
+function timeChanged(){route.browse=null;route.anchor=null;paintDay();clearTimeout(tcTimer);tcTimer=setTimeout(()=>{if(route.pt.rFrom&&route.pt.rTo)showRoute(false)},200)}
 $('rTm').onclick=e=>{const b=e.target.closest('[data-tm]');if(!b)return;tsel.mode=b.dataset.tm;
   $('rTm').querySelectorAll('[data-tm]').forEach(x=>x.setAttribute('aria-pressed',x===b));
   $('rDial').hidden=tsel.mode==='now';if(tsel.mode!=='now'&&!tsel.touched){tsel.touched=true;setDialNow()}
@@ -1211,7 +1214,7 @@ function retime(r,firstDep,days){
 }
 function navTrain(dir){
   const r=route.res;if(!r||!r.timed)return;
-  if(dir===0){route.browse=null;showRoute(false);return}
+  if(dir===0){route.browse=null;route.anchor=null;showRoute(false);return}
   const q=queryTime(),f=r.legs[0],d=depAround(f.ns[0].i,f.ns[1].i,q.days,r.depart,dir);
   if(d==null)return;route.browse=d;showRoute(false);
 }
@@ -1273,12 +1276,14 @@ function setPt(id,c,fit=true,focusNext=true){
   inp.addEventListener('blur',()=>setTimeout(()=>{close();if(!route.pt[id]&&inp.value.trim()){const c=clusters.find(c=>c.name===inp.value.trim());if(c)setPt(id,c)}},150));
 });
 $('routeCard').addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x)setPt(x.dataset.x,null)});
-const setMode=m=>{route.mode=m;route.browse=null;route.tfMax=null;$('rFast').setAttribute('aria-pressed',m==='fast');$('rFew').setAttribute('aria-pressed',m==='few');
+// 이전/다음 열차로 고른 상태면 그 열차 출발 시각을 기준으로 남겨 둠
+const keepTime=()=>{if(route.browse!=null&&route.res)route.anchor=route.res.depart;route.browse=null};
+const setMode=m=>{route.mode=m;keepTime();route.tfMax=null;$('rFast').setAttribute('aria-pressed',m==='fast');$('rFew').setAttribute('aria-pressed',m==='few');
   const t=$('rModeTog'),nm=m==='fast'?'최소 시간':'최소 환승';t.querySelector('em').textContent=nm;
   t.setAttribute('aria-label',`경로 기준: ${nm}. 눌러서 ${m==='fast'?'최소 환승':'최소 시간'}으로 바꾸기`);if(route.res)showRoute()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tfk]');if(!b)return;e.preventDefault();
   const K=b.dataset.tfk===''?null:+b.dataset.tfk;if((route.tfMax??null)===K)return;
-  route.tfMax=K;route.browse=null;showRoute(false)}); // 환승 줄이기 단계 고르기
+  route.tfMax=K;keepTime();showRoute(false)}); // 환승 줄이기 단계 고르기
 $('rModeTog').addEventListener('click',e=>{e.preventDefault();setMode(route.mode==='fast'?'few':'fast')}); // 지도 위 버튼 하나로 전환
 $('rFast').onclick=()=>setMode('fast');$('rFew').onclick=()=>setMode('few');
 $('rSwap').onclick=()=>{route.browse=null;const{rFrom:a,rTo:b}=route.pt;route.pt.rFrom=b;route.pt.rTo=a;$('rFrom').value=b?cLabel(b):'';$('rTo').value=a?cLabel(a):'';showRoute()};
