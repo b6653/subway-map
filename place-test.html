@@ -390,7 +390,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
     </div>
     <aside class="side">
       <div class="pg" id="pgInfo" data-pg="2"><div class="card search">
-        <input id="q" type="search" placeholder="역·장소 검색 (예: 고양세무서, 스타벅스 마두)" autocomplete="off" aria-label="역이나 장소 검색">
+        <input id="q" type="search" placeholder="역·장소·좌표 검색 (예: 고양세무서, 37.6522, 126.7776)" autocomplete="off" aria-label="역이나 장소 검색">
         <div class="res" id="res"></div>
       </div>
 <div class="card info" id="info" aria-live="polite">
@@ -459,7 +459,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>데이터: <a href="https://github.com/minseok852/subway-etl">minseok852/subway-etl</a>의 station_nodes.csv·station_edges.csv. 원본은 서울교통공사 열차운행시각표 등 공공데이터(공공누리 제1유형)이며, 일부 역 좌표는 Wikidata 값입니다. 한강 수면은 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a>(ODbL) 데이터의 한강·여의도 샛강 다중 폴리곤을 약 8m 오차 이내로 단순화해 그렸습니다. 하류 끝(김포·일산 경계)은 데이터 범위에서 잘려 직선으로 닫았습니다. 초록 음영은 해발 100m 이상 지역을 100m 단위로 겹쳐 칠한 것으로(높을수록 진함), Copernicus DEM GLO-90(약 90m 격자)에서 만들었습니다: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. 표면 모델이라 건물 높이가 섞일 수 있어 아주 작은 조각(0.15㎢ 미만)은 뺐습니다. 축척 막대가 500m 이하로 확대되면 화면 가운데에서 가장 가까운 역의 반경 750m 도로·건물·공원·출구(그 역 출구만)와 지명·건물·주요 시설 이름도 같은 OpenStreetMap 데이터로 그립니다(수도권 전 역).</p>
         <p>선은 이웃한 두 역을 곧게 이은 것이라, 실제 선로의 곡선은 생략되어 있습니다. 소요시간 '시각표'는 열차운행시각표 실측값, '추정'은 데이터 제공자가 추정한 값입니다. 급행 열차(1·4·9호선, 수인분당선, 경의·중앙선, 경춘선)는 시각표의 정차역 기준으로 타며, 경로 결과에 '급행'으로 표시합니다.</p>
         <p>열차 시각: <a href="https://www.data.go.kr/data/15098251/fileData.do">서울교통공사 서울 도시철도 열차운행시각표</a>(1~9호선, 2026.9.1 기준, 공공데이터포털), 코레일 광역전철 평일·휴일 시각표(1호선·4호선 코레일 구간 2026.9.1·8.22, 수인분당선 8.22, 경의·중앙선·경춘선·서해선 8.26, 경강선 3.23 시행. 토·일·공휴일은 휴일 시각표. 급행 열차 포함, ITX-청춘은 빠짐), 인천교통공사 인천 1호선 평일·토휴일 시각표, 7호선 평일·토휴일 시각표(서울교통공사 자료와 대조), 신분당선 역별 평일·공휴일 시각표(2026.11.6 시행, 토요일도 공휴일 시각표로 계산). 환승 걷기 시간: 서울교통공사 환승역거리·소요시간 정보(2026.8.31, 보행속도 1.2m/s 기준, 최소 1분). 시각표가 없는 노선은 평소 배차 간격으로 추정합니다.</p>
-        <p class="ver">버전 2026.12.08-12 (테스트판) · 장소 이름 검색 · 따라가기: 위치를 못 받아도 경로 시각표로 추정</p>
+        <p class="ver">버전 2026.12.08-13 (테스트판) · 장소 이름·좌표 검색 · 따라가기: 위치를 못 받아도 경로 시각표로 추정</p>
       </div></div>
     </aside>
   </div>
@@ -738,7 +738,9 @@ function render(){
   const UIB=uiBoxes();LB.push(...UIB);
   L+=routeTimeLabels(w,h,k,LB);
   if(me){const sx=w/2+(me.x-view.x)*k,sy=h/2+(me.y-view.y)*k;L+=`<text class="lbl s" style="fill:var(--acc)" x="${(sx-12).toFixed(1)}" y="${(sy+24).toFixed(1)}" text-anchor="end">내 위치</text>`}
-  if(dest){const sx=w/2+(dest.x-view.x)*k,sy=h/2+(dest.y-view.y)*k;L+=`<text class="lbl s" style="fill:#dc2626" x="${sx.toFixed(1)}" y="${(sy-20).toFixed(1)}" text-anchor="middle">${esc(dest.n)}</text>`}
+  if(dest){const sx=w/2+(dest.x-view.x)*k,sy=h/2+(dest.y-view.y)*k,t=dest.lab||dest.n,tw2=twd(t,16);
+    LB.push([sx-tw2/2-4,sy-38,sx+tw2/2+4,sy+16]); // 목적지 글자·점 자리는 다른 이름이 피해 감
+    L+=`<text class="lbl s" style="fill:#dc2626" x="${sx.toFixed(1)}" y="${(sy-20).toFixed(1)}" text-anchor="middle">${esc(t)}</text>`}
   // 축척 막대
   const nice=niceScale(w,k);
   const px=(nice*k).toFixed(0)+'px',km=nice>=1000,num=v=>km?String(+(v/1000).toFixed(2)):String(Math.round(v));
@@ -863,9 +865,24 @@ const res=$('res');
 let PL=null,plLoad=null,dest=null;
 function loadPlaces(){if(!plLoad)plLoad=fetch('places.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>{PL=a;search()}).catch(()=>{plLoad=null;PL=[]});return plLoad}
 const KIND=['지명','시설','건물','시설'];
+// 숫자 두 개(소수)만 있으면 좌표로 봄. 위도 33~39, 경도 124~132(한국) 밖이면 안내
+function parseDD(q){
+  const m=q.trim().match(/^\(?\s*(-?\d{1,3}(?:\.\d+)?)\s*°?\s*[NnSs]?\s*[,\s]\s*(-?\d{1,3}(?:\.\d+)?)\s*°?\s*[EeWw]?\s*\)?$/);
+  if(!m)return null;
+  let a=+m[1],b=+m[2];if(Math.abs(a)>90&&Math.abs(b)<=90)[a,b]=[b,a];
+  if(!(a>=33&&a<=39&&b>=124&&b<=132))return{ok:false,why:`좌표로 읽었지만(위도 ${a}, 경도 ${b}) 한국 범위를 벗어납니다. "37.65219, 126.77764"처럼 위도, 경도 순서의 십진수로 입력하세요.`};
+  return{ok:true,lat:a,lon:b};
+}
 function search(){
   const q=$('q').value.trim();
   if(!q){res.innerHTML='';return}
+  // DD 좌표: '37.6522, 126.7776' · '37.6522 126.7776' · 경도를 먼저 써도 됨
+  const co=parseDD(q);
+  if(co){
+    res.innerHTML=co.ok?`<h4>좌표</h4><button class="plc" data-coord="${co.lat},${co.lon}"><i></i><span>위도 ${co.lat.toFixed(5)}, 경도 ${co.lon.toFixed(5)}</span><small>지도에 표시 (Enter)</small></button>`
+      :`<p class="hint">${esc(co.why)}</p>`;
+    return;
+  }
   const hits=clusters.filter(c=>c.name.includes(q)).sort((a,b)=>(b.name.startsWith(q)-a.name.startsWith(q))||a.name.length-b.name.length).slice(0,6);
   let h=hits.length?`<h4>역</h4>`+hits.map(c=>`<button data-go="${c.i}">${esc(c.name)} ${c.lines.map(l=>`<span class="badge" style="background:${COLOR[l]||'#888'}">${esc(lname(l))}</span>`).join(' ')}</button>`).join(''):'';
   if(q.length>=2){
@@ -885,19 +902,22 @@ function search(){
   res.innerHTML=h;
 }
 // 목적지 표시: 지도에 빨간 점 + 주변 750m 지도가 보이도록 확대, 가까운 역 2곳과 걸어서 걸리는 시간
-function showPlace(k){
-  const p=PL[k];if(!p)return;
-  dest={n:p[0],x:p[1],y:p[2],k};
+function showPlace(k){const p=PL[k];if(p)showDest(p[0],p[1],p[2],`${KIND[p[3]]||'장소'} · OpenStreetMap 이름`)}
+// 위도·경도(DD)로 목적지 표시
+function showCoord(lat,lon){const[x,y]=P([0,0,lat,lon]);showDest(`${lat.toFixed(5)}, ${lon.toFixed(5)}`,x,y,'입력한 좌표 (위도, 경도)');dest.lab='목적지';schedule()}
+function showDest(name,x,y,sub){
+  const p=[name,x,y];
+  dest={n:name,x,y};
   $('gDest').innerHTML=dot(p[1],p[2],30,'#fff')+dot(p[1],p[2],24,'#dc2626')+dot(p[1],p[2],9,'#fff');
   const rk=clusters.map(c=>({c,d:Math.hypot(c.x-p[1],c.y-p[2])})).sort((a,b)=>a.d-b.d).slice(0,2);
   const walk=d=>Math.max(1,Math.round(d*1.3/80)); // 길이 직선보다 약 1.3배, 분속 80m
-  $('info').innerHTML=`<div class="dest"><h2><i></i>${esc(p[0])}</h2><div class="co">목적지 · ${KIND[p[3]]||'장소'} · OpenStreetMap 이름</div>
-    <ul class="dl">${rk.map(({c,d})=>`<li><span><b>${esc(c.name)}</b> ${c.lines.map(l=>`<span class="badge" style="background:${COLOR[l]||'#888'}">${esc(lname(l))}</span>`).join(' ')}</span><span class="w">걸어서 약 ${walk(d)}분<small>직선 ${dist(d)}</small></span><button class="mbtn" data-dto="${c.i}">도착역으로</button></li>`).join('')}</ul>
+  $('info').innerHTML=`<div class="dest"><h2><i></i>${esc(p[0])}</h2><div class="co">목적지 · ${esc(sub)}${rk[0].d>NEAR_R?' · 역 반경 750m 밖이라 주변 지도는 나오지 않습니다':''}</div>
+    <ul class="dl">${rk.map(({c,d})=>`<li><span><b>${esc(c.name)}</b> ${c.lines.map(l=>`<span class="badge" style="background:${COLOR[l]||'#888'}">${esc(lname(l))}</span>`).join(' ')}</span><span class="w">${d<=3000?`걸어서 약 ${walk(d)}분<small>직선 ${dist(d)}</small>`:`직선 ${dist(d)}<small>걷기엔 멂</small>`}</span><button class="mbtn" data-dto="${c.i}">도착역으로</button></li>`).join('')}</ul>
     <div class="setr"><button class="mbtn" data-dzoom="1">지도에서 보기</button><button class="mbtn" data-dclr="1">목적지 지우기</button></div></div>`;
   if(isPager()&&curPg!==2)$('infoDot').hidden=false;
   sel=null;$('gSel').innerHTML='';
   view.x=p[1];view.y=p[2];view.k=Math.max(view.k,Math.min(W(),H())/1700,.2);clampView();schedule();
-  const t=$('toast');t.innerHTML=`목적지 <b>${esc(p[0])}</b> · ${esc(rk[0].c.name)}역에서 걸어서 약 ${walk(rk[0].d)}분`;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,7000);
+  const t=$('toast');t.innerHTML=`목적지 <b>${esc(p[0])}</b> · ${esc(rk[0].c.name)}역에서 ${rk[0].d<=3000?`걸어서 약 ${walk(rk[0].d)}분`:`직선 ${dist(rk[0].d)}`}`;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,7000);
 }
 function clearDest(){dest=null;$('gDest').innerHTML='';$('info').innerHTML='<h2>역을 눌러 보세요</h2><p class="hint">지도의 역을 누르거나, 역 이름·장소 이름을 검색하세요.</p>';schedule()}
 $('info').addEventListener('click',e=>{
@@ -906,8 +926,8 @@ $('info').addEventListener('click',e=>{
   if(e.target.closest('[data-dzoom]')&&dest){view.x=dest.x;view.y=dest.y;view.k=Math.max(view.k,Math.min(W(),H())/1700,.2);clampView();schedule();goPage(0)}
 });
 $('q').addEventListener('input',search);
-$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=res.querySelector('[data-go]');if(b)b.click()}});
-res.addEventListener('click',e=>{const pl=e.target.closest('[data-place]');if(pl){showPlace(+pl.dataset.place);goPage(0);return}const b=e.target.closest('[data-go]');if(b){select(clusters[+b.dataset.go]);goPage(0)}});
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=res.querySelector('[data-coord],[data-go],[data-place]');if(b){b.click();$('q').blur()}}});
+res.addEventListener('click',e=>{const cd=e.target.closest('[data-coord]');if(cd){const[a,b]=cd.dataset.coord.split(',').map(Number);showCoord(a,b);goPage(0);return}const pl=e.target.closest('[data-place]');if(pl){showPlace(+pl.dataset.place);goPage(0);return}const b=e.target.closest('[data-go]');if(b){select(clusters[+b.dataset.go]);goPage(0)}});
 $('q').addEventListener('focus',()=>loadPlaces(),{once:true});
 
 // ── 경로 찾기: 역(노선별 점)과 역 사이 이동시간으로 최단 경로(다익스트라) ──
