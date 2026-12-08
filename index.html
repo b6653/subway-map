@@ -12,7 +12,7 @@
    PICTURE: 화면을 채우는 확대·이동 가능한 실좌표 노선도
    COLOUR and TYPE: 종이색 바탕, 먹색 글자, 각 노선 공식 색. Noto Sans KR
    LAYOUT: 제목 띠 → 노선 선택 → 지도(+역 정보 패널) → 출처 */
-:root{--water:light-dark(#cde3f4,#1b3447);--relief:light-dark(#3f9a52,#4f9a5e);color-scheme:light dark;--bg:light-dark(#f7f6f2,#141518);--ink:light-dark(#16181b,#ecebe7);--mute:light-dark(#646a72,#9da3ab);--paper:light-dark(#fbfaf6,#1b1d21);--grid:light-dark(#e6e3da,#2a2d33);--line:light-dark(#dcd9d0,#32353b);--panel:light-dark(#ffffff,#212328);--acc:#1f4fd1}
+:root{--water:light-dark(#cde3f4,#1b3447);color-scheme:light dark;--bg:light-dark(#f7f6f2,#141518);--ink:light-dark(#16181b,#ecebe7);--mute:light-dark(#646a72,#9da3ab);--paper:light-dark(#fbfaf6,#1b1d21);--grid:light-dark(#e6e3da,#2a2d33);--line:light-dark(#dcd9d0,#32353b);--panel:light-dark(#ffffff,#212328);--acc:#1f4fd1}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
@@ -88,6 +88,7 @@ button,input{font:inherit}
 .rbar.stack{flex-wrap:wrap;row-gap:6px}
 .rbar.stack .rchip{order:-1;flex:0 0 100%;justify-content:center}
 .rbar.tight .rnav em{display:none}
+.rbar.cmp .rmode{padding:0 9px;font-size:12px;gap:2px}.rbar.cmp .rnav{padding:0 8px;min-width:36px}
 .rnavs{display:flex;gap:6px;margin:0 0 8px}
 .rnavs .mbtn{flex:1;min-height:38px;font-size:14px}
 .rbrowse{font-size:13px;color:#b45309;margin:0 0 6px}
@@ -170,7 +171,21 @@ button,input{font:inherit}
 .legend2{position:absolute;right:12px;bottom:12px;display:flex;gap:10px;font-size:12px;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 8px;pointer-events:none}
 .legend2 span{display:flex;align-items:center;gap:4px}
 .north{position:absolute;left:14px;top:12px;font-size:13px;font-weight:700;color:var(--mute);pointer-events:none}
-#gRelief path{fill:var(--relief);fill-opacity:.11;fill-rule:evenodd;stroke:none}
+/* 고도 음영: 100m 단위 '이 높이 이상' 영역을 낮은 층부터 불투명하게 겹침. 색은 카카오맵 산지 색조(아주 옅은 초록 → 정상부 조금 진한 초록) */
+#gRelief path{fill-rule:evenodd;stroke:none}
+#gRelief .r0{fill:light-dark(#ebf2ea,#1f2622)}
+#gRelief .r1{fill:light-dark(#e6f0e5,#212a25)}
+#gRelief .r2{fill:light-dark(#e1eee1,#222e27)}
+#gRelief .r3{fill:light-dark(#dcecdc,#24322a)}
+#gRelief .r4{fill:light-dark(#d9ead8,#26352c)}
+#gRelief .r5{fill:light-dark(#d6e7d4,#28382e)}
+#gRelief .r6{fill:light-dark(#d2e4d0,#293c2f)}
+#gRelief .r7{fill:light-dark(#cfe2cc,#2b3f31)}
+#gRelief .r8{fill:light-dark(#cde0ca,#2c4132)}
+#gRelief .r9{fill:light-dark(#cadec7,#2e4334)}
+#gRelief .r10{fill:light-dark(#c8ddc5,#2f4635)}
+#gRelief .r11{fill:light-dark(#c5dbc2,#314837)}
+#gRelief .r12{fill:light-dark(#c3d9c0,#324a38)}
 .lbl{font-size:12px;fill:var(--ink);paint-order:stroke;stroke:var(--paper);stroke-width:3.5px;stroke-linejoin:round;pointer-events:none}
 .lbl.t{font-weight:700;font-size:13px}
 .lbl.dim{opacity:.25}
@@ -333,7 +348,7 @@ button,input{font:inherit}
       <div class="rbar" id="rBar" hidden>
         <button class="rnav" data-rnav="-1" aria-label="이전 열차로 보기"><span aria-hidden="true">◀</span><em>이전</em></button>
         <button class="rchip" id="rChip"></button>
-        <button class="rmode" id="rModeTog" aria-label="경로 기준: 최소 시간. 눌러서 최소 환승으로 바꾸기"><span aria-hidden="true">⇄</span><em>최소 시간</em></button>
+        <button class="rmode" id="rModeTog" aria-label="경로 기준: 최단 시간. 눌러서 최소 환승으로 바꾸기"><span aria-hidden="true">⇄</span><em>최단 시간</em></button>
         <button class="rnav" data-rnav="1" aria-label="다음 열차로 보기"><em>다음</em><span aria-hidden="true">▶</span></button>
         <div class="rtfm" id="rTfMap" role="group" aria-label="환승 줄이기" hidden></div>
       </div>
@@ -368,7 +383,7 @@ button,input{font:inherit}
         <div class="rrow"><label for="rVia">경유</label><input id="rVia" placeholder="경유역 (선택)" autocomplete="off"><button class="x" data-x="rVia" aria-label="경유역 지우기">×</button></div>
         <div class="rrow"><label for="rTo">도착</label><input id="rTo" placeholder="도착역" autocomplete="off"><button class="x" data-x="rTo" aria-label="도착역 지우기">×</button></div>
         <div class="ropt">
-          <button class="mbtn" id="rFast" aria-pressed="true">최소 시간</button>
+          <button class="mbtn" id="rFast" aria-pressed="true">최단 시간</button>
           <button class="mbtn" id="rFew" aria-pressed="false">최소 환승</button>
           <button class="mbtn" id="rSwap" aria-label="출발역과 도착역 바꾸기">⇅ 바꾸기</button>
           <button class="mbtn" id="rClear">지우기</button>
@@ -414,7 +429,7 @@ button,input{font:inherit}
         <p>도식 노선도가 아니라 각 역의 실제 위도·경도 위에 수도권 지하철 25개 노선, 659개 역을 그렸습니다.</p>
         <ul>
           <li><b>내 위치</b>: 가장 가까운 역 찾기, 따라가기, 타고 있는 노선 강조</li>
-          <li><b>경로 찾기</b>: 출발·경유·도착, 최소 시간/최소 환승(환승 3번 이상이면 환승 줄이기 단계), 시각표 기준 승차·도착 시각, 이전·다음 열차, 제외 노선</li>
+          <li><b>경로 찾기</b>: 출발·경유·도착, 최단 시간/최소 환승(환승 3번 이상이면 환승 줄이기 단계), 시각표 기준 승차·도착 시각, 이전·다음 열차, 제외 노선</li>
           <li><b>역 주변 지도</b>: 축척 500m 이하로 확대하면 가장 가까운 역의 반경 750m 도로·건물·출구·이름</li>
         </ul>
         <h3>데이터 출처</h3>
@@ -492,13 +507,13 @@ for(const[k,s]of OV)if(s.size<2)OV.delete(k);
 // 고도: Copernicus DEM GLO-90 → 100m 단위 '이 높이 이상' 영역(relief.json). 지도가 뜬 뒤 따로 받아 강·노선 아래에 깔기
 let RELIEF_SVG='';
 fetch('relief.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;
-  RELIEF_SVG=j.d.map(d=>`<path d="${d}"/>`).join('');
+  RELIEF_SVG=j.d.map((d,i)=>`<path class="r${Math.min(i,12)}" d="${d}"/>`).join('');
   const g=document.getElementById('gRelief');if(g)g.innerHTML=RELIEF_SVG}).catch(()=>{});
 function buildMap(){
   let grid='<g stroke="var(--grid)" stroke-width="1" vector-effect="non-scaling-stroke">';
   for(let v=-100000;v<=100000;v+=5000){grid+=`<path d="M${v} -120000V120000" vector-effect="non-scaling-stroke"/><path d="M-120000 ${v}H120000" vector-effect="non-scaling-stroke"/>`}
   grid+='</g>';
-  let s=grid+`<g id="gRelief" aria-hidden="true">${RELIEF_SVG}</g>`; // 고도 100m마다 겹쳐 칠한 초록(높을수록 진함)
+  let s=`<g id="gRelief" aria-hidden="true">${RELIEF_SVG}</g>`+grid; // 고도 100m마다 겹쳐 칠한 초록(높을수록 진함), 격자는 그 위
   // 한강: OpenStreetMap 한강 수면 다중 폴리곤(섬은 구멍, 여의도 샛강 포함)을 실제 위경도 그대로
   const hp=HAN.map(ring=>'M'+ring.map(([lo,la])=>{const[x,y]=P([0,0,la,lo]);return x.toFixed(0)+' '+y.toFixed(0)}).join('L')+'Z').join('');
   s+=`<path d="${hp}" fill="var(--water)" fill-rule="evenodd" stroke="var(--water)" stroke-width="1.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><g id="gNear"></g>`; // 테두리는 많이 축소해도 보이도록
@@ -776,7 +791,7 @@ const fmt=s=>s>=60?`${Math.floor(s/60)}분 ${String(s%60).padStart(2,'0')}초`:`
 // ── 휴대폰: 좌우로 넘기는 페이지 (0 지도 · 1 경로 · 2 역 정보 · 3 내 위치) ──
 const stageEl=document.querySelector('.stage'),isPager=()=>matchMedia('(max-width:900px)').matches;let curPg=0;
 function setTab(i){curPg=i;$('tabbar').querySelectorAll('[data-go-pg]').forEach(b=>{if(+b.dataset.goPg===i)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});if(i===2)$('infoDot').hidden=true}
-function goPage(i,smooth=true){if(!isPager())return false;stageEl.scrollTo({left:i*stageEl.clientWidth,behavior:smooth?'smooth':'auto'});setTab(i);return true}
+function goPage(i,smooth=true){setTimeout(layoutRBar,350);if(!isPager())return false;stageEl.scrollTo({left:i*stageEl.clientWidth,behavior:smooth?'smooth':'auto'});setTab(i);return true}
 let pgT=0;stageEl.addEventListener('scroll',()=>{clearTimeout(pgT);pgT=setTimeout(()=>{if(isPager())setTab(Math.round(stageEl.scrollLeft/stageEl.clientWidth))},80)},{passive:true});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go-pg]');if(b){e.preventDefault();goPage(+b.dataset.goPg)}});
 addEventListener('resize',()=>{if(isPager())stageEl.scrollTo({left:curPg*stageEl.clientWidth,behavior:'auto'})});
@@ -817,7 +832,7 @@ $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=res.querySelec
 res.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){select(clusters[+b.dataset.go]);goPage(0)}});
 
 // ── 경로 찾기: 역(노선별 점)과 역 사이 이동시간으로 최단 경로(다익스트라) ──
-const TF_PEN=180;       // '최소 시간'에서도 환승 한 번마다 3분을 더 무겁게 쳐서, 몇 분 아끼려고 여러 번 갈아타는 경로를 피함 (표시 시간에는 안 넣음)
+const TF_PEN=180;       // '최단 시간'에서도 환승 한 번마다 3분을 더 무겁게 쳐서, 몇 분 아끼려고 여러 번 갈아타는 경로를 피함 (표시 시간에는 안 넣음)
 const TF_FEW=3600;      // '최소 환승'일 때 환승 한 번에 매기는 큰 벌점
 const route={res:null,H:new Set(),cs:new Set(),key:new Set(),mode:'fast',pt:{rFrom:null,rVia:null,rTo:null},ex:new Set()};
 try{JSON.parse(localStorage.getItem('routeExclude')||'[]').forEach(l=>{if(LINES.includes(l))route.ex.add(l)})}catch(e){}
@@ -941,7 +956,7 @@ function showRoute(fit=true){
   }
   const q=queryTime(),few=route.mode==='few';
   HREF=q.sec>=86400?86400:0;
-  // route.anchor: 이전/다음 열차로 고른 뒤 기준(최소 시간·최소 환승)이나 환승 단계를 바꾸면, 그 열차의 출발 시각부터 다시 찾음
+  // route.anchor: 이전/다음 열차로 고른 뒤 기준(최단 시간·최소 환승)이나 환승 단계를 바꾸면, 그 열차의 출발 시각부터 다시 찾음
   const akey=[a.i,v?v.i:'',b.i,tsel.mode,tsel.mode==='now'?'':q.sec,q.day].join('|');
   if(route.aKey!==akey){route.aKey=akey;route.anchor=null} // 역·시각을 바꾸면 원래 시각으로
   const run=(fw,K=null)=>route.anchor!=null?timedRoute(a,v,b,route.anchor,q.days,fw,route.ex,K):tsel.mode==='arr'?timedRouteArrive(a,v,b,q.sec,q.days,fw,route.ex,K):timedRoute(a,v,b,q.sec,q.days,fw,route.ex,K);
@@ -951,7 +966,7 @@ function showRoute(fit=true){
   if(route.tfKey!==tkey){route.tfKey=tkey;route.tfSteps=null} // 시각표를 더 받으면 단계만 다시 계산
   // route.browse: '이전/다음 열차'로 고른 첫 열차 출발 시각(초). 있으면 그 열차부터 계산
   let r=run(few,few?null:route.tfMax);
-  if(!few&&route.tfSteps==null){ // 최소 시간이 환승 3번 이상이면: 환승을 1번씩 줄인 가장 빠른 경로를 '최소 환승 횟수+1'까지
+  if(!few&&route.tfSteps==null){ // 최단 시간이 환승 3번 이상이면: 환승을 1번씩 줄인 가장 빠른 경로를 '최소 환승 횟수+1'까지
     route.tfSteps=[];const base=route.tfMax==null?r:run(false);
     if(base&&base.legs.length&&base.tf>=3){
       const fr=run(true),minTf=fr&&fr.legs.length?fr.tf:0;
@@ -1225,10 +1240,17 @@ function layoutRBar(){
   const bw=box.clientWidth,ct=$('ctrls'),right=bw-ct.offsetLeft+8;
   bar.style.setProperty('--rbr',right+'px');
   const avail=bw-46-right;
-  bar.classList.toggle('stack',avail<300);bar.classList.toggle('tight',avail<200);
+  bar.classList.toggle('stack',avail<300);bar.classList.toggle('tight',avail<200);bar.classList.remove('cmp');
   bar.style.columnGap=bar.classList.contains('stack')?'12px':''; // 두 줄일 때 아래 줄: 이전 · 기준 전환 · 다음
+  // 아래 줄에서 '다음'이 다음 줄로 밀리면 단계적으로 줄임: ① 이전·다음 글자 숨김(◀ ▶만) ② 간격·버튼 안쪽 여백 줄임
+  const pv=bar.querySelector('[data-rnav="-1"]'),nx=bar.querySelector('[data-rnav="1"]'),wrapped=()=>nx.offsetTop>pv.offsetTop+4;
+  if(bar.classList.contains('stack')){
+    if(wrapped())bar.classList.add('tight');
+    if(wrapped()){bar.classList.add('cmp');bar.style.columnGap='6px'}
+  }
 }
 addEventListener('resize',layoutRBar);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layoutRBar); // 웹 글꼴이 늦게 와서 버튼이 넓어지면 다시 맞춤
 
 // ── 제외 노선 ──
 const josa=(w,a,b)=>{const c=w.charCodeAt(w.length-1);return w+(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?a:b)}; // 받침 있으면 a(은), 없으면 b(는)
@@ -1279,8 +1301,8 @@ $('routeCard').addEventListener('click',e=>{const x=e.target.closest('[data-x]')
 // 이전/다음 열차로 고른 상태면 그 열차 출발 시각을 기준으로 남겨 둠
 const keepTime=()=>{if(route.browse!=null&&route.res)route.anchor=route.res.depart;route.browse=null};
 const setMode=m=>{route.mode=m;keepTime();route.tfMax=null;$('rFast').setAttribute('aria-pressed',m==='fast');$('rFew').setAttribute('aria-pressed',m==='few');
-  const t=$('rModeTog'),nm=m==='fast'?'최소 시간':'최소 환승';t.querySelector('em').textContent=nm;
-  t.setAttribute('aria-label',`경로 기준: ${nm}. 눌러서 ${m==='fast'?'최소 환승':'최소 시간'}으로 바꾸기`);if(route.res)showRoute()};
+  const t=$('rModeTog'),nm=m==='fast'?'최단 시간':'최소 환승';t.querySelector('em').textContent=nm;
+  t.setAttribute('aria-label',`경로 기준: ${nm}. 눌러서 ${m==='fast'?'최소 환승':'최단 시간'}으로 바꾸기`);if(route.res)showRoute()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tfk]');if(!b)return;e.preventDefault();
   const K=b.dataset.tfk===''?null:+b.dataset.tfk;if((route.tfMax??null)===K)return;
   route.tfMax=K;keepTime();showRoute(false)}); // 환승 줄이기 단계 고르기
