@@ -151,6 +151,16 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
 .rdi span{position:absolute;top:56px;white-space:nowrap;font-size:11px;font-weight:700;color:var(--ink);paint-order:stroke;-webkit-text-stroke:0;text-shadow:0 0 3px var(--paper),0 0 3px var(--paper),0 0 3px var(--paper)}
 .rdi.on{background:rgba(232,51,109,.92)}
 .rdi:focus-visible,.rdx:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.fspick{position:absolute;left:0;display:flex;gap:6px;transform:translateX(-50%);padding:6px;border-radius:999px;background:var(--panel);border:1.5px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.fspick[hidden]{display:none}
+.radial .fspick button{position:static;border-radius:999px;min-height:40px;padding:0 12px;background:transparent;color:var(--ink);border:1.5px solid var(--line);font-weight:700;white-space:nowrap}
+.radial .fspick button[aria-checked=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.rdi .fsg{font-size:17px;font-weight:800;line-height:1;letter-spacing:-.04em}.rdi .fsg small{font-size:12px}
+/* 글자 크기: 크게(fs1) +2px, 아주 크게(fs2) +4px. 출구 번호는 원 안에 들어가게 +1px씩 */
+.fs1 .lbl{font-size:14px;stroke-width:4px}.fs1 .lbl.t{font-size:15px}.fs1 .lbl.s{font-size:18px}
+.fs1 .pl{font-size:13px;stroke-width:3.5px}.fs1 .pl.r0{font-size:15px}.fs1 .pl.r1{font-size:14px}.fs1 .rd{font-size:13px;stroke-width:3.5px}.fs1 .ex{font-size:11px}
+.fs2 .lbl{font-size:16px;stroke-width:4.5px}.fs2 .lbl.t{font-size:17px}.fs2 .lbl.s{font-size:20px}
+.fs2 .pl{font-size:15px;stroke-width:4px}.fs2 .pl.r0{font-size:17px}.fs2 .pl.r1{font-size:16px}.fs2 .rd{font-size:15px;stroke-width:4px}.fs2 .ex{font-size:12px}
 .rdx{width:56px;height:56px;margin:-28px 0 0 -28px;background:#1b1d22;color:#4d8dff!important;box-shadow:0 3px 10px rgba(0,0,0,.35)}
 .rdx svg{width:26px;height:26px}
 @media (prefers-reduced-motion:reduce){.rdi{transition:none}.lpring.go{animation:none;opacity:.6}}
@@ -354,6 +364,8 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <button class="rdi" data-act="rclr" role="menuitem" aria-label="경로 지우기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 18H13M9 12h4M9 6h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M15 9l6 6M21 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>경로 지우기</span></button>
         <button class="rdi" data-act="zin" role="menuitem" aria-label="확대"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>확대</span></button>
         <button class="rdi" data-act="zout" role="menuitem" aria-label="축소"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>축소</span></button>
+        <button class="rdi" data-act="fs" role="menuitem" aria-haspopup="true" aria-expanded="false" aria-controls="fsPick" aria-label="글자 크기"><b class="fsg" aria-hidden="true"><small>가</small>가</b><span>글자 크기</span></button>
+        <div class="fspick" id="fsPick" role="radiogroup" aria-label="지도 글자 크기" hidden><button data-fs="0" role="radio" style="font-size:13px">보통</button><button data-fs="1" role="radio" style="font-size:15px">크게</button><button data-fs="2" role="radio" style="font-size:17px">아주 크게</button></div>
         <button class="rdx" data-act="close" aria-label="메뉴 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
       </div>
       <div class="rbar" id="rBar" hidden>
@@ -443,12 +455,13 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
           <li><b>내 위치</b>: 가장 가까운 역 찾기, 따라가기, 타고 있는 노선 강조</li>
           <li><b>경로 찾기</b>: 출발·경유·도착, 최단 시간/최소 환승(환승 3번 이상이면 환승 줄이기 단계), 시각표 기준 승차·도착 시각, 이전·다음 열차, 제외 노선</li>
           <li><b>역 주변 지도</b>: 축척 500m 이하로 확대하면 가장 가까운 역의 반경 750m 도로·건물·출구·이름</li>
+          <li><b>글자 크기</b>: 지도를 길게 눌러 여는 둥근 메뉴의 '글자 크기'에서 보통·크게·아주 크게 (크게부터는 겹치는 일반 역 이름을 숨김)</li>
         </ul>
         <h3>데이터 출처</h3>
         <p>데이터: <a href="https://github.com/minseok852/subway-etl">minseok852/subway-etl</a>의 station_nodes.csv·station_edges.csv. 원본은 서울교통공사 열차운행시각표 등 공공데이터(공공누리 제1유형)이며, 일부 역 좌표는 Wikidata 값입니다. 한강 수면은 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a>(ODbL) 데이터의 한강·여의도 샛강 다중 폴리곤을 약 8m 오차 이내로 단순화해 그렸습니다. 하류 끝(김포·일산 경계)은 데이터 범위에서 잘려 직선으로 닫았습니다. 초록 음영은 해발 100m 이상 지역을 100m 단위로 겹쳐 칠한 것으로(높을수록 진함), Copernicus DEM GLO-90(약 90m 격자)에서 만들었습니다: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. 표면 모델이라 건물 높이가 섞일 수 있어 아주 작은 조각(0.15㎢ 미만)은 뺐습니다. 축척 막대가 500m 이하로 확대되면 화면 가운데에서 가장 가까운 역의 반경 750m 도로·건물·공원·출구(그 역 출구만)와 지명·건물·주요 시설 이름도 같은 OpenStreetMap 데이터로 그립니다(수도권 전 역).</p>
         <p>선은 이웃한 두 역을 곧게 이은 것이라, 실제 선로의 곡선은 생략되어 있습니다. 소요시간 '시각표'는 열차운행시각표 실측값, '추정'은 데이터 제공자가 추정한 값입니다. 급행 열차(1·4·9호선, 수인분당선, 경의·중앙선, 경춘선)는 시각표의 정차역 기준으로 타며, 경로 결과에 '급행'으로 표시합니다.</p>
         <p>열차 시각: <a href="https://www.data.go.kr/data/15098251/fileData.do">서울교통공사 서울 도시철도 열차운행시각표</a>(1~9호선, 2026.9.1 기준, 공공데이터포털), 코레일 광역전철 평일·휴일 시각표(1호선·4호선 코레일 구간 2026.9.1·8.22, 수인분당선 8.22, 경의·중앙선·경춘선·서해선 8.26, 경강선 3.23 시행. 토·일·공휴일은 휴일 시각표. 급행 열차 포함, ITX-청춘은 빠짐), 인천교통공사 인천 1호선 평일·토휴일 시각표, 7호선 평일·토휴일 시각표(서울교통공사 자료와 대조), 신분당선 역별 평일·공휴일 시각표(2026.11.6 시행, 토요일도 공휴일 시각표로 계산). 환승 걷기 시간: 서울교통공사 환승역거리·소요시간 정보(2026.8.31, 보행속도 1.2m/s 기준, 최소 1분). 시각표가 없는 노선은 평소 배차 간격으로 추정합니다.</p>
-        <p class="ver">버전 2026.12.09-2 · 공항철도·GTX-A·인천2·김포골드 시각표</p>
+        <p class="ver">버전 2026.12.09-3 · 지도 글자 크기 설정</p>
       </div></div>
     </aside>
   </div>
@@ -645,6 +658,14 @@ function nearUpdate(want){
 function uiBoxes(){const out=[],mb=box.getBoundingClientRect();box.querySelectorAll('.ctrls,.nearTag,.scale,.legend2,.north,.fbar,.toast,.rbar').forEach(el=>{if(el.hidden||!el.offsetParent)return;
   if(el.classList.contains('rbar')){el.querySelectorAll('button').forEach(b=>{const r=b.getBoundingClientRect();if(r.width)out.push([r.left-mb.left-4,r.top-mb.top-4,r.right-mb.left+4,r.bottom-mb.top+4])});return}
   const r=el.getBoundingClientRect();if(r.width)out.push([r.left-mb.left-4,r.top-mb.top-4,r.right-mb.left+4,r.bottom-mb.top+4])});return out}
+// 지도 글자 크기: 0 보통 · 1 크게(+2px) · 2 아주 크게(+4px). 이 기기에 저장
+let FSZ=0;try{FSZ=Math.max(0,Math.min(2,+localStorage.getItem('fontSize')||0))}catch(e){}
+const FO=()=>FSZ*2;
+function setFS(v){FSZ=v;try{localStorage.setItem('fontSize',String(v))}catch(e){}
+  document.documentElement.classList.toggle('fs1',v===1);document.documentElement.classList.toggle('fs2',v===2);
+  document.querySelectorAll('#fsPick [data-fs]').forEach(b=>b.setAttribute('aria-checked',String(+b.dataset.fs===v)));schedule()}
+document.documentElement.classList.toggle('fs1',FSZ===1);document.documentElement.classList.toggle('fs2',FSZ===2);
+document.querySelectorAll('#fsPick [data-fs]').forEach(b=>b.setAttribute('aria-checked',String(+b.dataset.fs===FSZ)));
 const twd=(s,px)=>[...s].reduce((a,ch)=>a+(ch.charCodeAt(0)>0x2e80?px:px*.6),0);
 // 경로 시각 표시: 출발역·환승역·도착역 이름 바로 아래에 같은 크기 글자로
 function routeTimeLabels(w,h,k,boxes){
@@ -654,19 +675,19 @@ function routeTimeLabels(w,h,k,boxes){
   r.legs.forEach((l,i)=>{if(i>0)items.push({c:l.ns[0].c,t:`환승 ${hhmm(r.legs[i-1].arr)}→${hhmm(l.dep)}`,col:'#2b3038'})});
   items.push({c:r.to,t:`${hhmm(r.arrive)} 도착`,col:'#dc2626'});
   // 피할 것: 경로에 이름이 표시되는 역(출발·환승·경유·도착)의 이름 상자, 먼저 놓은 시각 상자
-  const occ=[];
-  for(const c of route.key){const[sx,sy]=S(c.x,c.y);if(sx<-60||sx>w+60||sy<-20||sy>h+40)continue;const lx=sx+(c.tr?9:7);occ.push([lx-1,sy-11,lx+twd(c.name,13)+2,sy+5])}
+  const occ=[],f=13+FO(),by=4+FO()/2,d=f+3; // 글자 크기·한 줄 높이
+  for(const c of route.key){const[sx,sy]=S(c.x,c.y);if(sx<-60||sx>w+60||sy<-20||sy>h+40)continue;const lx=sx+(c.tr?9:7);occ.push([lx-1,sy+by-f+1,lx+twd(c.name,f)+2,sy+by+1])}
   const hit=(x0,y0,x1,y1)=>x0<2||x1>w-2||y0<2||y1>h-2||occ.some(b=>x0<b[2]&&x1>b[0]&&y0<b[3]&&y1>b[1]);
   let L='';
   for(const it of items){
     const[sx,sy]=S(it.c.x,it.c.y);if(sx<-60||sx>w+60||sy<-20||sy>h+40)continue;
-    const tw=twd(it.t,13),lx=sx+(it.c.tr?9:7),lf=sx-12-tw;
+    const tw=twd(it.t,f),lx=sx+(it.c.tr?9:7),lf=sx-12-tw;
     // 후보(글자 왼쪽 x, 글자 아래선 y): 이름 아래 → 이름 위 → 역 왼쪽 → 왼쪽 아래 → 왼쪽 위 → 한 줄 더 아래 → 한 줄 더 위
-    const cand=[[lx,sy+20],[lx,sy-12],[lf,sy+4],[lf,sy+20],[lf,sy-12],[lx,sy+36],[lx,sy-28],[lf,sy+36],[lf,sy-28]];
+    const cand=[[lx,sy+by+d],[lx,sy+by-d],[lf,sy+by],[lf,sy+by+d],[lf,sy+by-d],[lx,sy+by+2*d],[lx,sy+by-2*d],[lf,sy+by+2*d],[lf,sy+by-2*d]];
     let x=null,y=null;
-    for(const[cx,cy]of cand){const ax=Math.max(4,Math.min(cx,w-tw-6));if(!hit(ax-1,cy-11,ax+tw+2,cy+4)){x=ax;y=cy;break}}
-    if(x==null){x=Math.max(4,Math.min(lx,w-tw-6));y=sy+20} // 자리가 없으면 이름 아래
-    occ.push([x-1,y-11,x+tw+2,y+4]);boxes.push([x-1,y-12,x+tw+2,y+4]);
+    for(const[cx,cy]of cand){const ax=Math.max(4,Math.min(cx,w-tw-6));if(!hit(ax-1,cy-f+2,ax+tw+2,cy+4)){x=ax;y=cy;break}}
+    if(x==null){x=Math.max(4,Math.min(lx,w-tw-6));y=sy+by+d} // 자리가 없으면 이름 아래
+    occ.push([x-1,y-f+2,x+tw+2,y+4]);boxes.push([x-1,y-f+1,x+tw+2,y+4]);
     L+=`<text class="lbl t" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${esc(it.t)}</text>`; // 색·크기 = 역 이름과 같음
   }
   return L;
@@ -678,15 +699,15 @@ function nearLabels(w,h,k,nice,pre=[]){
   if(!pre.length)boxes.push(...uiBoxes()); // 버튼·범례 밑에는 글자를 두지 않음
   const tw=(s,px)=>[...s].reduce((a,ch)=>a+(ch.charCodeAt(0)>0x2e80?px:px*.6),0);
   if(nice<=100)for(const e of near.ex){const[sx,sy]=S(e.x,e.y);if(sx<-12||sx>w+12||sy<-12||sy>h+12)continue;
-    const t=String(e.r||'').slice(0,3),r=t.length>1?10:8;boxes.push([sx-r,sy-r,sx+r,sy+r]);
-    L+=`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${r}" fill="#1a9e5a" stroke="#fff" stroke-width="1.5"/>`+(t?`<text class="ex" x="${sx.toFixed(1)}" y="${(sy+3.5).toFixed(1)}" text-anchor="middle">${esc(t)}</text>`:'');
+    const t=String(e.r||'').slice(0,3),r=(t.length>1?10:8)+FSZ;boxes.push([sx-r,sy-r,sx+r,sy+r]);
+    L+=`<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${r}" fill="#1a9e5a" stroke="#fff" stroke-width="1.5"/>`+(t?`<text class="ex" x="${sx.toFixed(1)}" y="${(sy+3.5+FSZ/2).toFixed(1)}" text-anchor="middle">${esc(t)}</text>`:'');
   }
-  {const[sx,sy]=S(near.c.x,near.c.y);boxes.push([sx-10,sy-12,sx+12+tw(near.c.name,16),sy+12])} // 역 이름 자리
-  if(k>=.9)for(const r of near.roads){const[sx,sy]=S(r.x,r.y);const hw=tw(r.n,11)/2;if(fits(sx-hw,sy-11,sx+hw,sy+3))L+=`<text class="rd" x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" text-anchor="middle">${esc(r.n)}</text>`}
+  {const[sx,sy]=S(near.c.x,near.c.y);boxes.push([sx-10,sy-12-FO(),sx+12+tw(near.c.name,16+FO()),sy+12+FO()])} // 역 이름 자리
+  if(k>=.9)for(const r of near.roads){const[sx,sy]=S(r.x,r.y);const rp=11+FO(),hw=tw(r.n,rp)/2;if(fits(sx-hw,sy-rp,sx+hw,sy+3))L+=`<text class="rd" x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" text-anchor="middle">${esc(r.n)}</text>`}
   // 축척 100m: 지명·큰 시설 / 50m: 건물·일반 시설 / 20m 이하: 작은 시설까지
   const maxR=nice<=20?3:nice<=50?2:1;
   for(const q of near.t){if(q.r>maxR)continue;const[sx,sy]=S(q.x,q.y);if(sx<-50||sx>w+50||sy<-20||sy>h+20)continue;
-    const n=q.n.length>14?q.n.slice(0,13)+'…':q.n,px=q.r===0?13:q.r===1?12:11,hw=tw(n,px)*(q.r===0?1.12:1)/2+2;
+    const n=q.n.length>14?q.n.slice(0,13)+'…':q.n,px=(q.r===0?13:q.r===1?12:11)+FO(),hw=tw(n,px)*(q.r===0?1.12:1)/2+2;
     if(fits(sx-hw,sy-px+1,sx+hw,sy+4))L+=`<text class="pl r${q.r}" x="${sx.toFixed(1)}" y="${sy.toFixed(1)}" text-anchor="middle">${esc(n)}</text>`;
   }
   return L;
@@ -715,18 +736,26 @@ function render(){
   const showAll=k>=TR_K*ZSTEP*.999,showTr=k>=TR_K; // 환승역 이름이 보이는 배율에서 "+" 한 번 더 → 모든 역 이름
   let L='';const LB=[]; // 이미 자리를 차지한 글자 상자들
   const HL=hlSet();
+  const cand=[];
   for(const c of clusters){
     const isSel=sel===c;
     const isKey=route.res&&route.key.has(c);
     if(!isSel&&!isKey&&!(showAll||(showTr&&c.tr)))continue;
     const sx=w/2+(c.x-view.x)*k,sy=h/2+(c.y-view.y)*k;
     if(sx<-60||sx>w+60||sy<-20||sy>h+20)continue;
-    L+=`<text class="lbl${c.tr||isKey?' t':''}${isSel?' s':''}${!isSel&&dimC(c,HL)?' dim':''}${isSel&&selBlink?' blink':''}" x="${(sx+(c.tr?9:7)).toFixed(1)}" y="${(sy+4).toFixed(1)}">${esc(c.name)}</text>`;
-    const lx=sx+(c.tr?9:7),fs=c.tr||isKey?13:12;LB.push([lx-1,sy-fs+3,lx+twd(c.name,fs)+2,sy+6]);
+    cand.push({c,isSel,isKey,sx,sy,pr:isSel?0:isKey?1:c.tr?2:3});
+  }
+  if(FSZ)cand.sort((a,b)=>a.pr-b.pr); // 중요한 이름부터 자리 차지
+  const fo=FO(),by=4+fo/2;
+  for(const{c,isSel,isKey,sx,sy,pr}of cand){
+    const lx=sx+(c.tr?9:7),fs=(isSel?16:c.tr||isKey?13:12)+fo,bx=[lx-1,sy+by-fs+1,lx+twd(c.name,fs)+2,sy+by+3];
+    if(FSZ&&pr===3&&LB.some(b=>bx[0]<b[2]&&bx[2]>b[0]&&bx[1]<b[3]&&bx[3]>b[1]))continue; // 겹치는 일반 역 이름은 숨김
+    L+=`<text class="lbl${c.tr||isKey?' t':''}${isSel?' s':''}${!isSel&&dimC(c,HL)?' dim':''}${isSel&&selBlink?' blink':''}" x="${lx.toFixed(1)}" y="${(sy+by).toFixed(1)}">${esc(c.name)}</text>`;
+    LB.push(bx);
   }
   const UIB=uiBoxes();LB.push(...UIB);
   L+=routeTimeLabels(w,h,k,LB);
-  if(me){const sx=w/2+(me.x-view.x)*k,sy=h/2+(me.y-view.y)*k;L+=`<text class="lbl s" style="fill:var(--acc)" x="${(sx-12).toFixed(1)}" y="${(sy+24).toFixed(1)}" text-anchor="end">내 위치</text>`}
+  if(me){const sx=w/2+(me.x-view.x)*k,sy=h/2+(me.y-view.y)*k;L+=`<text class="lbl s" style="fill:var(--acc)" x="${(sx-12).toFixed(1)}" y="${(sy+24+FO()).toFixed(1)}" text-anchor="end">내 위치</text>`}
   // 축척 막대
   const nice=niceScale(w,k);
   const px=(nice*k).toFixed(0)+'px',km=nice>=1000,num=v=>km?String(+(v/1000).toFixed(2)):String(Math.round(v));
@@ -1651,10 +1680,11 @@ const LP_MS=800,RAD_R=84;let lpTimer=0,lpStart=null,lpFired=false,radC=null,last
 function openRadial(cx,cy,kbd){
   const rad=$('radial');rad.querySelector('[data-act="rclr"]').hidden=!(route.pt.rFrom||route.pt.rVia||route.pt.rTo); // 경로가 있을 때만
   const items=[...rad.querySelectorAll('.rdi:not([hidden])')],n=items.length;
-  const w=W(),h=H(),R=n>5?108:RAD_R,pad=34; // 6개면 반지름을 키워 겹치지 않게
+  const w=W(),h=H(),R=n>6?124:n>5?108:RAD_R,pad=34; // 6·7개면 반지름을 키워 겹치지 않게
   cx=Math.min(Math.max(cx,R+pad),w-R-pad);
   const up=cy>R+pad+20; // 위쪽에 자리가 있으면 위로 반원, 없으면 아래로
-  cy=Math.min(Math.max(cy,pad),h-pad);
+  cy=up?Math.min(cy,h-pad-108):Math.max(cy,pad+108); // 글자 크기 선택 줄(가운데 X 반대쪽, 양 끝 항목 이름 아래)이 들어갈 자리
+  const fp=$('fsPick');fp.hidden=true;fp.style.top=up?'52px':'-106px';rad.querySelector('[data-act="fs"]').setAttribute('aria-expanded','false');
   rad.style.left=cx+'px';rad.style.top=cy+'px';radC={x:cx,y:cy};
   items.forEach((b,i)=>{const a=Math.PI*(1-i/(n-1)),dx=Math.cos(a)*R,dy=(up?-1:1)*Math.sin(a)*R;b.style.setProperty('--dx',dx.toFixed(1)+'px');b.style.setProperty('--dy',dy.toFixed(1)+'px')});
   rad.querySelector('[data-act="fol"]').classList.toggle('on',$('vFollow').getAttribute('aria-pressed')==='true');
@@ -1662,10 +1692,12 @@ function openRadial(cx,cy,kbd){
   $('tog').setAttribute('aria-expanded','true');
   if(kbd)setTimeout(()=>items[0].focus({preventScroll:true}),30);
 }
-function closeRadial(){const rad=$('radial');if(rad.hidden)return;rad.hidden=true;rad.classList.remove('show');$('tog').setAttribute('aria-expanded','false')}
+function closeRadial(){const rad=$('radial');if(rad.hidden)return;rad.hidden=true;$('fsPick').hidden=true;rad.classList.remove('show');$('tog').setAttribute('aria-expanded','false')}
 $('radial').addEventListener('pointerdown',e=>e.stopPropagation());
 $('radial').addEventListener('click',e=>{
+  const f=e.target.closest('[data-fs]');if(f){setFS(+f.dataset.fs);return} // 메뉴를 연 채로 바로 적용
   const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act;
+  if(act==='fs'){const fp=$('fsPick');fp.hidden=!fp.hidden;b.setAttribute('aria-expanded',String(!fp.hidden));if(!fp.hidden)fp.querySelector(`[data-fs="${FSZ}"]`).focus({preventScroll:true});return}
   if(act==='close'){closeRadial();$('tog').focus({preventScroll:true});return}
   if(act==='zin'||act==='zout'){zoomAt(act==='zin'?ZSTEP:1/ZSTEP,radC.x,radC.y);return} // 확대·축소는 메뉴를 연 채로 누른 곳 기준
   closeRadial();
@@ -1674,7 +1706,7 @@ $('radial').addEventListener('click',e=>{
 });
 $('radial').addEventListener('keydown',e=>{
   if(e.key==='Escape'){closeRadial();$('tog').focus({preventScroll:true});e.preventDefault();return}
-  const bs=[...$('radial').querySelectorAll('button:not([hidden])')],i=bs.indexOf(document.activeElement);
+  const bs=[...$('radial').querySelectorAll('button:not([hidden])')].filter(x=>x.offsetParent),i=bs.indexOf(document.activeElement);
   if(e.key==='ArrowRight'||e.key==='ArrowDown'){bs[(i+1)%bs.length].focus();e.preventDefault()}
   if(e.key==='ArrowLeft'||e.key==='ArrowUp'){bs[(i+bs.length-1)%bs.length].focus();e.preventDefault()}
 });
