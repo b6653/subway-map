@@ -342,7 +342,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
       <svg id="svg"><g id="gMap"></g><g id="gLbl"></g></svg>
       <div class="north">N ↑</div>
       <div class="ctrls" id="ctrls" data-open="true">
-        <button class="cbtn tog" id="tog" aria-haspopup="menu" aria-controls="radial" aria-label="지도 메뉴 열기 (지도를 길게 눌러도 열림)">
+        <button class="cbtn tog" id="tog" aria-haspopup="menu" aria-controls="radial" aria-label="지도 메뉴 열기">
           <svg class="ic-close" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12.5l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <svg class="ic-open" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M4 10h12M4 14h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
         </button>
@@ -456,13 +456,13 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
           <li><b>내 위치</b>: 가장 가까운 역 찾기, 따라가기, 타고 있는 노선 강조</li>
           <li><b>경로 찾기</b>: 출발·경유·도착, 최단 시간/최소 환승(환승 3번 이상이면 환승 줄이기 단계), 시각표 기준 승차·도착 시각, 이전·다음 열차, 제외 노선</li>
           <li><b>역 주변 지도</b>: 축척 500m 이하로 확대하면 가장 가까운 역의 반경 750m 도로·건물·출구·이름</li>
-          <li><b>글자 크기</b>: 지도를 길게 눌러 여는 둥근 메뉴의 '글자 크기'에서 보통·크게·아주 크게 (크게부터는 겹치는 일반 역 이름을 숨김)</li>
+          <li><b>글자 크기</b>: 오른쪽 위 ☰ 버튼으로 여는 둥근 메뉴의 '글자 크기'에서 보통·크게·아주 크게 (크게부터는 겹치는 일반 역 이름을 숨김)</li>
         </ul>
         <h3>데이터 출처</h3>
         <p>데이터: <a href="https://github.com/minseok852/subway-etl">minseok852/subway-etl</a>의 station_nodes.csv·station_edges.csv. 원본은 서울교통공사 열차운행시각표 등 공공데이터(공공누리 제1유형)이며, 일부 역 좌표는 Wikidata 값입니다. 한강 수면은 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a>(ODbL) 데이터의 한강·여의도 샛강 다중 폴리곤을 약 8m 오차 이내로 단순화해 그렸습니다. 하류 끝(김포·일산 경계)은 데이터 범위에서 잘려 직선으로 닫았습니다. 초록 음영은 해발 100m 이상 지역을 100m 단위로 겹쳐 칠한 것으로(높을수록 진함), Copernicus DEM GLO-90(약 90m 격자)에서 만들었습니다: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. 표면 모델이라 건물 높이가 섞일 수 있어 아주 작은 조각(0.15㎢ 미만)은 뺐습니다. 축척 막대가 500m 이하로 확대되면 화면 가운데에서 가장 가까운 역의 반경 750m 도로·건물·공원·출구(그 역 출구만)와 지명·건물·주요 시설 이름도 같은 OpenStreetMap 데이터로 그립니다(수도권 전 역).</p>
         <p>선은 이웃한 두 역을 곧게 이은 것이라, 실제 선로의 곡선은 생략되어 있습니다. 소요시간 '시각표'는 열차운행시각표 실측값, '추정'은 데이터 제공자가 추정한 값입니다. 급행 열차(1·4·9호선, 수인분당선, 경의·중앙선, 경춘선)는 시각표의 정차역 기준으로 타며, 경로 결과에 '급행'으로 표시합니다.</p>
         <p>열차 시각: <a href="https://www.data.go.kr/data/15098251/fileData.do">서울교통공사 서울 도시철도 열차운행시각표</a>(1~9호선, 2026.9.1 기준, 공공데이터포털), 코레일 광역전철 평일·휴일 시각표(1호선·4호선 코레일 구간 2026.9.1·8.22, 수인분당선 8.22, 경의·중앙선·경춘선·서해선 8.26, 경강선 3.23 시행. 토·일·공휴일은 휴일 시각표. 급행 열차 포함, ITX-청춘은 빠짐), 인천교통공사 인천 1호선 평일·토휴일 시각표, 7호선 평일·토휴일 시각표(서울교통공사 자료와 대조), 신분당선 역별 평일·공휴일 시각표(2026.11.6 시행, 토요일도 공휴일 시각표로 계산). 환승 걷기 시간: 서울교통공사 환승역거리·소요시간 정보(2026.8.31, 보행속도 1.2m/s 기준, 최소 1분). 시각표가 없는 노선은 평소 배차 간격으로 추정합니다.</p>
-        <p class="ver">버전 2026.12.10-10 · 따라가기 2단계(정차역 위치 확정·시각표 보간·지연)</p>
+        <p class="ver">버전 2026.12.10-12 · 메뉴는 ☰ 버튼으로만 열기</p>
       </div></div>
     </aside>
   </div>
@@ -1613,8 +1613,9 @@ function setMe(lat,lon,acc,label,mode='fit'){
   const[x,y]=P([0,0,lat,lon]),near=ranked[0].c;
   let g='';
   if(acc)g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${acc}" fill="var(--acc)" fill-opacity=".1" stroke="var(--acc)" stroke-opacity=".5" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
-  g+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)}L${near.x.toFixed(1)} ${near.y.toFixed(1)}" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>`;
-  g+=dot(x,y,22,'#fff')+dot(x,y,16,'var(--acc)');
+  const fol=follow.on; // 따라가기 중: 가까운 역 점선·역 이름 깜빡임 없이 내 위치만 깜빡임
+  if(!fol)g+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)}L${near.x.toFixed(1)} ${near.y.toFixed(1)}" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>`;
+  g+=fol?`<g class="blink">${dot(x,y,22,'#fff')+dot(x,y,16,'var(--acc)')}</g>`:dot(x,y,22,'#fff')+dot(x,y,16,'var(--acc)');
   $('gMe').innerHTML=g;
   me={x,y,name:'내 위치',t:Date.now(),near,d:ranked[0].d,acc};
   hereToRoute(near,ranked[0].d,acc);
@@ -1622,14 +1623,15 @@ function setMe(lat,lon,acc,label,mode='fit'){
   const top=ranked[0];follow.top=top;
   const say=(mode==='follow'||label==='따라가기')?(t=>{$('mMsg').textContent=t}):msg; // 따라가기 중엔 지도 위 안내창 대신 상태줄만
   say(`${label} 기준 (위도 ${lat.toFixed(5)}, 경도 ${lon.toFixed(5)}${acc?`, 오차 약 ${dist(acc)}`:''})${acc>1000?' · 오차가 커서 순위가 실제와 다를 수 있습니다.':''}${ranked[0].d>5000?' · 가장 가까운 역도 5km 넘게 떨어져 있습니다.':''}`,`가장 가까운 역: <b>${esc(top.c.name)}</b> ${dist(top.d)}${acc>1000?' (위치 오차가 큼)':''}`);
-  if(mode!=='follow'||near!==lastNear)select(near,false,true); // 따라가는 중에는 가장 가까운 역이 바뀔 때만 다시 선택
+  if(fol){if(sel&&selBlink){selBlink=false;schedule()}} // 따라가기 중에는 가까운 역을 고르거나 깜빡이지 않음
+  else if(mode!=='follow'||near!==lastNear)select(near,false,true);
   lastNear=near;
   if(mode==='follow'){ // 내 위치가 화면 가장자리로 가면 다시 가운데로
     const sx=W()/2+(x-view.x)*view.k,sy=H()/2+(y-view.y)*view.k;
     if(sx<W()*.2||sx>W()*.8||sy<H()*.2||sy>H()*.8){view.x=x;view.y=y}
     schedule();
   }
-  if(mode==='fit'){const pad=Math.max(ranked[0].d*1.4,acc&&acc<4000?acc:0,1500);view.x=(x+near.x)/2;view.y=(y+near.y)/2;view.k=Math.min(W(),H())/(2*pad+200);schedule()}
+  if(mode==='fit'){const pad=fol?Math.max(acc&&acc<4000?acc:0,1500):Math.max(ranked[0].d*1.4,acc&&acc<4000?acc:0,1500);view.x=fol?x:(x+near.x)/2;view.y=fol?y:(y+near.y)/2;view.k=Math.min(W(),H())/(2*pad+200);schedule()}
 }
 $('mList').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){select(clusters[+b.dataset.go]);goPage(0)}});
 $('rChip').addEventListener('click',()=>goPage(1));
@@ -1848,6 +1850,7 @@ function placeFbar(){
 try{const ro=new ResizeObserver(placeFbar);ro.observe($('rBar'));ro.observe(box)}catch(e){}
 new MutationObserver(placeFbar).observe($('rBar'),{attributes:true,attributeFilter:['hidden','class']});
 function stopFollow(){
+  {const b=$('gMe').querySelector('.blink');if(b)b.classList.remove('blink')} // 따라가기를 끄면 내 위치 깜빡임도 멈춤
   follow.on=false;follow.est=null;follow.usingEst=false;clearFollowSources();clearInterval(follow.tick);clearRide();
   $('vFollow').setAttribute('aria-pressed','false');$('fbar').hidden=true;
 }
@@ -1925,7 +1928,7 @@ $('mForm').addEventListener('submit',e=>{
 // 예전 버튼 줄은 숨기고(기능은 그대로 둠), 오른쪽 위 ☰ 버튼은 지도 가운데에 둥근 메뉴를 엶
 $('ctrls').dataset.open='false';box.classList.add('cclosed');
 $('tog').addEventListener('click',()=>{const r=$('radial');if(!r.hidden)closeRadial();else openRadial(W()/2,H()/2,true)});
-// ── 둥근 메뉴: 지도를 0.8초 길게 누르면 누른 곳을 가운데로 펼침 (가운데 X = 닫기) ──
+// ── 둥근 메뉴: ☰ 버튼으로만 열고(지도 가운데), X·☰ 버튼·메뉴 밖을 누르면 닫힘 ──
 const LP_MS=800,RAD_R=84;let lpTimer=0,lpStart=null,lpFired=false,radC=null,lastPtrType='';
 function openRadial(cx,cy,kbd){
   const rad=$('radial');rad.querySelector('[data-act="rclr"]').hidden=!(route.pt.rFrom||route.pt.rVia||route.pt.rTo); // 경로가 있을 때만
@@ -1961,30 +1964,14 @@ $('radial').addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'||e.key==='ArrowUp'){bs[(i+bs.length-1)%bs.length].focus();e.preventDefault()}
 });
 function lpCancel(){clearTimeout(lpTimer);lpTimer=0;lpStart=null;$('lpRing').hidden=true}
-box.addEventListener('pointerdown',e=>{
-  lastPtrType=e.pointerType;
-  if(e.target.closest('.ctrls,.fbar,.rbar,.radial'))return;
-  if(!$('radial').hidden){closeRadial();lpCancel();return} // 메뉴 밖을 누르면 닫힘
-  if(ptrs.size>1){lpCancel();return} // 두 손가락(확대·축소)이면 취소
-  if(e.button>0)return;
-  const r=box.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-  lpStart={x:e.clientX,y:e.clientY};
-  const ring=$('lpRing');ring.style.left=x+'px';ring.style.top=y+'px';ring.hidden=false;ring.classList.remove('go');void ring.offsetWidth;ring.classList.add('go');
-  lpTimer=setTimeout(()=>{
-    lpTimer=0;$('lpRing').hidden=true;lpFired=true;drag=null;moved=true;
-    try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}
-    openRadial(x,y,false);
-  },LP_MS);
-});
-box.addEventListener('pointermove',e=>{if(lpStart&&Math.hypot(e.clientX-lpStart.x,e.clientY-lpStart.y)>10)lpCancel()});
-['pointerup','pointercancel','pointerleave'].forEach(ev=>box.addEventListener(ev,()=>{if(lpTimer)lpCancel()}));
-box.addEventListener('contextmenu',e=>{ // 휴대폰 길게 누르기의 기본 메뉴는 막고, 마우스 오른쪽 클릭은 바로 메뉴 열기
-  e.preventDefault();
-  if(lastPtrType==='mouse'){lpCancel();const r=box.getBoundingClientRect();openRadial(e.clientX-r.left,e.clientY-r.top,false)}
-});
+// 메뉴가 열려 있을 때 메뉴 버튼·☰ 밖을 누르면 닫힘(지도·시간 줄·상태 상자 어디든)
+document.addEventListener('pointerdown',e=>{
+  if($('radial').hidden||e.target.closest('#radial button,#tog'))return;
+  closeRadial();if(box.contains(e.target))lpFired=true; // 닫으려고 누른 지도 탭으로 역이 골라지지 않게
+},true);
+box.addEventListener('contextmenu',e=>e.preventDefault()); // 휴대폰 길게 누르기·마우스 오른쪽 클릭의 기본 메뉴는 막음(둥근 메뉴는 열지 않음)
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('radial').hidden)closeRadial()});
 // 처음 한 번 알려 주기
-try{if(!localStorage.getItem('lpHint')){setTimeout(()=>msg('지도를 길게(0.8초) 누르면 메뉴가 열립니다'),1500);localStorage.setItem('lpHint','1')}}catch(e){}
 // 접혀 있어도 따라가기 중이면 버튼에 분홍 점 표시
 new MutationObserver(()=>$('tog').classList.toggle('live',$('vFollow').getAttribute('aria-pressed')==='true')).observe($('vFollow'),{attributes:true,attributeFilter:['aria-pressed']});
 
