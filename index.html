@@ -130,7 +130,8 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
   /* 휴대폰: 지도 아래 끝(축척·범례)이 브라우저 도구 막대에 가리지 않도록, 실제 보이는 높이(svh)에 맞춤 */
   .mapbox{height:calc(100vh - 150px);height:calc(100svh - 150px);min-height:340px}
 }
-.ctrls{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
+/* ☰ 메뉴 버튼: 지도 아래 줄 가운데(축척과 역 표시 안내 사이) */
+.ctrls{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px}
 .cbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .cbtn.w{width:auto;padding:0 12px;font-size:14px}
 .ctrls{align-items:flex-end}
@@ -192,6 +193,10 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
 .scale .sl span:first-child{transform:translateX(-30%)}
 .legend2{position:absolute;right:12px;bottom:12px;display:flex;gap:10px;font-size:12px;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 8px;pointer-events:none}
 .legend2 span{display:flex;align-items:center;gap:4px}
+/* 지도 오른쪽 위: 출발·도착 바꾸기 ⇅ (경로가 있을 때만) */
+.mswap{position:absolute;right:12px;top:12px;z-index:6;display:grid;place-items:center;font-weight:700}
+.mswap[hidden]{display:none}
+.mswap:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .north{position:absolute;left:14px;top:12px;font-size:13px;font-weight:700;color:var(--mute);pointer-events:none}
 /* 고도 음영: 100m 단위 '이 높이 이상' 영역을 낮은 층부터 불투명하게 겹침. 색은 카카오맵 산지 색조(아주 옅은 초록 → 정상부 조금 진한 초록) */
 #gRelief path{fill-rule:evenodd;stroke:none}
@@ -352,7 +357,8 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <button class="cbtn" id="zout" aria-label="축소">−</button>
         </div>
       </div>
-      <div class="legend2" aria-hidden="true"><span><svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="#2b3038"/><circle cx="8" cy="8" r="5" fill="#fff"/><circle cx="8" cy="8" r="3" fill="#2b3038"/></svg>환승역</span><span><svg width="16" height="16"><circle cx="8" cy="8" r="5.5" fill="#fff" stroke="#EF7C1C" stroke-width="3"/></svg>일반역</span></div>
+      <div class="legend2" aria-hidden="true"><span><svg width="16" height="16"><circle cx="8" cy="8" r="7" fill="#2b3038"/><circle cx="8" cy="8" r="5" fill="#fff"/><circle cx="8" cy="8" r="3" fill="#2b3038"/></svg>환승역</span></div>
+      <button class="cbtn mswap" id="mSwap" hidden aria-label="출발역과 도착역 바꾸기" title="출발·도착 바꾸기">⇅</button>
       <div class="scale" id="scale" role="img" aria-label="축척"><div class="sb"><i></i><i></i><i></i><i></i></div><div class="sl"><span style="left:0">0</span><span id="sMid" style="left:50%"></span><span id="sEnd" style="left:100%"></span></div></div>
       <div class="nearTag" id="nearTag" role="status" hidden></div>
       <div class="lpring" id="lpRing" hidden aria-hidden="true"></div>
@@ -458,7 +464,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>데이터: <a href="https://github.com/minseok852/subway-etl">minseok852/subway-etl</a>의 station_nodes.csv·station_edges.csv. 원본은 서울교통공사 열차운행시각표 등 공공데이터(공공누리 제1유형)이며, 일부 역 좌표는 Wikidata 값입니다. 한강 수면은 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a>(ODbL) 데이터의 한강·여의도 샛강 다중 폴리곤을 약 8m 오차 이내로 단순화해 그렸습니다. 하류 끝(김포·일산 경계)은 데이터 범위에서 잘려 직선으로 닫았습니다. 초록 음영은 해발 100m 이상 지역을 100m 단위로 겹쳐 칠한 것으로(높을수록 진함), Copernicus DEM GLO-90(약 90m 격자)에서 만들었습니다: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. 표면 모델이라 건물 높이가 섞일 수 있어 아주 작은 조각(0.15㎢ 미만)은 뺐습니다. 축척 막대가 500m 이하로 확대되면 화면 가운데에서 가장 가까운 역의 반경 750m 도로·건물·공원·출구(그 역 출구만)와 지명·건물·주요 시설 이름도 같은 OpenStreetMap 데이터로 그립니다(수도권 전 역).</p>
         <p>선은 이웃한 두 역을 곧게 이은 것이라, 실제 선로의 곡선은 생략되어 있습니다. 소요시간 '시각표'는 열차운행시각표 실측값, '추정'은 데이터 제공자가 추정한 값입니다. 급행 열차(1·4·9호선, 수인분당선, 경의·중앙선, 경춘선)는 시각표의 정차역 기준으로 타며, 경로 결과에 '급행'으로 표시합니다.</p>
         <p>열차 시각: <a href="https://www.data.go.kr/data/15098251/fileData.do">서울교통공사 서울 도시철도 열차운행시각표</a>(1~9호선, 2026.9.1 기준, 공공데이터포털), 코레일 광역전철 평일·휴일 시각표(1호선·4호선 코레일 구간 2026.9.1·8.22, 수인분당선 8.22, 경의·중앙선·경춘선·서해선 8.26, 경강선 3.23 시행. 토·일·공휴일은 휴일 시각표. 급행 열차 포함, ITX-청춘은 빠짐), 인천교통공사 인천 1호선 평일·토휴일 시각표, 7호선 평일·토휴일 시각표(서울교통공사 자료와 대조), 신분당선 역별 평일·공휴일 시각표(2026.11.6 시행, 토요일도 공휴일 시각표로 계산). 환승 걷기 시간: 서울교통공사 환승역거리·소요시간 정보(2026.8.31, 보행속도 1.2m/s 기준, 최소 1분). 시각표가 없는 노선은 평소 배차 간격으로 추정합니다.</p>
-        <p class="ver">버전 2026.12.11-1 · 경로 찾기 칸 정리</p>
+        <p class="ver">버전 2026.12.11-3 · ☰ 아래 가운데, ⇅ 오른쪽 위</p>
       </div></div>
     </aside>
   </div>
@@ -1014,7 +1020,7 @@ function nearUpdate(want){
   }).catch(()=>{if(near.c!==c)return;near.loading=null;tag.innerHTML=`<b>${esc(c.name)}</b> 주변 지도를 불러오지 못했습니다`});
 }
 // 지도 위 버튼·범례·시간 막대 자리 (그 밑에는 글자를 두지 않음)
-function uiBoxes(){const out=[],mb=box.getBoundingClientRect();box.querySelectorAll('.ctrls,.nearTag,.scale,.legend2,.north,.fbar,.toast,.rbar').forEach(el=>{if(el.hidden||!el.offsetParent)return;
+function uiBoxes(){const out=[],mb=box.getBoundingClientRect();box.querySelectorAll('.ctrls,.nearTag,.scale,.legend2,.mswap,.north,.fbar,.toast,.rbar').forEach(el=>{if(el.hidden||!el.offsetParent)return;
   if(el.classList.contains('rbar')){el.querySelectorAll('button').forEach(b=>{const r=b.getBoundingClientRect();if(r.width)out.push([r.left-mb.left-4,r.top-mb.top-4,r.right-mb.left+4,r.bottom-mb.top+4])});return}
   const r=el.getBoundingClientRect();if(r.width)out.push([r.left-mb.left-4,r.top-mb.top-4,r.right-mb.left+4,r.bottom-mb.top+4])});return out}
 // 지도 글자 크기: 0 보통 · 1 크게(+2px) · 2 아주 크게(+4px). 이 기기에 저장
@@ -1163,7 +1169,7 @@ function fitTo(items,pad=50){
 // ── 이동·확대 (마우스, 터치, 휠, 키보드) ──
 const ptrs=new Map();let drag=null,moved=false,pinch=null;
 box.addEventListener('pointerdown',e=>{
-  if(e.target.closest('.ctrls,.fbar,.rbar'))return;
+  if(e.target.closest('button,select,input,a,label,.ctrls,.fbar,.rbar'))return; // 지도 위 버튼·입력은 지도 끌기·역 고르기로 처리하지 않음
   box.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;
   if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};
   if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:view.k};drag=null}
@@ -1289,7 +1295,7 @@ function saveLast(){const{rFrom:a,rVia:v,rTo:b}=route.pt;if(!a||!b)return;
 function showRoute(fit=true){
   saveLast();
   const{rFrom:a,rVia:v,rTo:b}=route.pt,out=$('rOut');
-  route.res=null;route.cs=new Set();route.key=new Set();route.stopC=new Set();drawRoute(null);$('rBar').hidden=true;
+  route.res=null;route.cs=new Set();route.key=new Set();route.stopC=new Set();drawRoute(null);$('rBar').hidden=true;$('mSwap').hidden=!(a&&b);
   $('rExBar').innerHTML=exBarHtml(); // 적용 중인 제외 노선은 결과 아래(제외 노선 설정 바로 위)에
   if(!a||!b){out.innerHTML='<p class="hint">출발역과 도착역을 정하면 바로 경로를 찾습니다.</p>';applyLines();schedule();return}
   const inl=l=>`<button class="mbtn rinl" data-inl="${esc(l)}">${esc(lname(l))} 다시 포함</button>`;
@@ -1343,7 +1349,7 @@ function showRoute(fit=true){
   let h=`<button class="mbtn pri rmap" data-go-pg="0">지도에서 경로 보기</button>${route.browse!=null||route.anchor!=null?`<p class="rbrowse">${route.browse!=null?'다른 열차로 보는 중':`${hhmm(route.anchor)} 열차 기준으로 찾는 중`} · <button data-rnav="0">처음 결과로</button></p>`:''}<div class="rtimes"><b>${hhmm(r.depart)} 승차 → ${hhmm(r.arrive)} 도착</b><span>${route.browse!=null?'고른 열차 기준':route.anchor!=null?`${hhmm(route.anchor)} 출발 기준`:tsel.mode==='arr'?`${hhmm(q.sec)}까지 도착하려면`:`${hhmm(r.t0)} 출발 기준`} · ${DAYNAME[r.depart>=86400?q.days[1]:q.day]} 시각표</span></div>`+
     `<div class="rnavs"><button class="mbtn" data-rnav="-1"${route.prevT==null?' disabled':''}>◀ 이전 열차</button><button class="mbtn" data-rnav="1">다음 열차 ▶</button></div>`+
     (steps.length?`<div class="rtf" role="group" aria-label="환승 줄이기"><span class="rtfh">환승 줄이기</span>${steps.map(x=>`<button data-tfk="${x.K??''}" aria-pressed="${(route.tfMax??null)===x.K}">환승 ${x.tf}회 · ${tsel.mode==='arr'?hhmm(x.dep)+' 출발':hhmm(x.arr)+' 도착'}${x.K==null?' <em>최단</em>':''}</button>`).join('')}</div>`:'')+
-    `<div class="rsum"><b>약 ${mm(r.total)}</b><span>환승 ${r.tf}회 · ${r.stops}개 역${r.via?` · ${esc(r.via.name)} 경유`:''}${tsel.mode!=='arr'&&r.firstWait>=60?` · 첫 열차까지 ${mm(r.firstWait)} 기다림`:''}</span></div>`+
+    `<div class="rsum"><b>약 ${mm(r.arrive-r.depart)}</b><span>환승 ${r.tf}회 · ${r.stops}개 역${r.via?` · ${esc(r.via.name)} 경유`:''}</span></div>`+
     (tsel.mode!=='arr'&&r.firstWait>2*3600?`<p class="hint" style="color:#b45309">운행이 끝난 시간이라 첫차 기준으로 계산했습니다.</p>`:'')+`<ol class="rsteps">`;
   r.legs.forEach((l,i)=>{
     const stp=new Set(l.stops||l.ns);
@@ -1450,7 +1456,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rnav]');if
 // 지도 위 시간 막대 자리: 오른쪽 메뉴와 겹치지 않게, 좁으면 시간을 위 줄·버튼을 아래 줄로
 function layoutRBar(){
   const bar=$('rBar');if(bar.hidden)return;
-  const bw=box.clientWidth,ct=$('ctrls'),right=bw-ct.offsetLeft+8;
+  const bw=box.clientWidth,ct=$('mSwap'),right=ct.hidden?12:bw-ct.offsetLeft+8; // 오른쪽 위 ⇅ 버튼과 겹치지 않게
   bar.style.setProperty('--rbr',right+'px');
   const avail=bw-46-right;
   bar.classList.toggle('stack',avail<300);bar.classList.toggle('tight',avail<200);bar.classList.remove('cmp');
@@ -1528,7 +1534,9 @@ $('rModeMenu').addEventListener('click',e=>{const b=e.target.closest('[data-mode
 document.addEventListener('pointerdown',e=>{if(!$('rModeMenu').hidden&&!e.target.closest('#rMode'))menuMode(false)},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('rModeMenu').hidden){menuMode(false);$('rModeBtn').focus()}});
 $('rFast').onclick=()=>setMode('fast');$('rFew').onclick=()=>setMode('few');
-$('rSwap').onclick=()=>{route.browse=null;const{rFrom:a,rTo:b}=route.pt;route.pt.rFrom=b;route.pt.rTo=a;$('rFrom').value=b?cLabel(b):'';$('rTo').value=a?cLabel(a):'';showRoute()};
+// 출발·도착 바꾸기: 경로 화면 '⇅ 바꾸기'와 지도 아래 '⇅ 바꾸기'가 같은 동작 (기준·시각·제외 노선·경유는 그대로 새로 찾음)
+function swapRoute(){route.browse=null;const{rFrom:a,rTo:b}=route.pt;route.pt.rFrom=b;route.pt.rTo=a;$('rFrom').value=b?cLabel(b):'';$('rTo').value=a?cLabel(a):'';showRoute()}
+$('rSwap').onclick=swapRoute;$('mSwap').onclick=swapRoute;
 function clearRoute(){['rFrom','rVia','rTo'].forEach(id=>{route.pt[id]=null;$(id).value=''});try{localStorage.removeItem(LASTR)}catch(e){}showRoute(false)};
 $('rExChips').innerHTML=LINES.map(l=>`<button class="chip" data-exc="${esc(l)}" aria-pressed="false"><i style="background:${COLOR[l]||'#888'}"></i>${esc(lname(l))}</button>`).join('');
 $('rExPre').innerHTML=EX_PRESETS.map(p=>`<button class="mbtn" data-pre="${p.id}" aria-pressed="false" title="${esc(p.note)}: ${presetLines(p).map(lname).join(', ')}">${esc(p.name)}</button>`).join('')+`<button class="mbtn" id="rExNone">모두 풀기</button>`;
