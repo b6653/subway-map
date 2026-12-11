@@ -196,6 +196,16 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
 /* 지도 오른쪽 위: 출발·도착 바꾸기 ⇅ (경로가 있을 때만) */
 .mswap{position:absolute;right:12px;top:12px;z-index:6;display:grid;place-items:center;font-weight:700}
 .mswap[hidden]{display:none}
+/* 지도에서 경로 역 고르기 막대: ☰ 줄 바로 위 */
+.pickbar{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);width:min(420px,calc(100% - 24px));z-index:8;background:var(--panel);color:var(--ink);border:1.5px solid var(--acc);border-radius:14px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.22);font-size:14px}
+.pickbar[hidden]{display:none}
+.pickbar .ph{display:flex;align-items:center;gap:8px}
+.pickbar .ph b{font-size:15px}
+.pickbar .pt{flex:1;min-width:0;color:var(--mute);font-size:13px;line-height:1.4}
+.pickbar .px{flex:none;width:36px;height:36px;border:0;border-radius:8px;background:transparent;color:var(--mute);font-size:18px;cursor:pointer}
+.pickbar .pb{display:flex;gap:6px;margin-top:6px}
+.pickbar .pb .mbtn{flex:1;min-height:40px;font-size:14px;padding:0 6px}
+.pickbar .pb .mbtn.del{background:#dc2626;border-color:#dc2626;color:#fff}
 .mswap:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .north{position:absolute;left:14px;top:12px;font-size:13px;font-weight:700;color:var(--mute);pointer-events:none}
 /* 고도 음영: 100m 단위 '이 높이 이상' 영역을 낮은 층부터 불투명하게 겹침. 색은 카카오맵 산지 색조(아주 옅은 초록 → 정상부 조금 진한 초록) */
@@ -382,6 +392,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <div class="rtfm" id="rTfMap" role="group" aria-label="환승 줄이기" hidden></div>
       </div>
       <div class="toast" id="toast" role="status" hidden></div>
+      <div class="pickbar" id="pickBar" role="group" aria-label="지도에서 경로 역 고르기" hidden></div>
       <div class="fbar" id="fbar" hidden>
         <label for="fInt">갱신 주기</label>
         <select id="fInt">
@@ -464,7 +475,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>데이터: <a href="https://github.com/minseok852/subway-etl">minseok852/subway-etl</a>의 station_nodes.csv·station_edges.csv. 원본은 서울교통공사 열차운행시각표 등 공공데이터(공공누리 제1유형)이며, 일부 역 좌표는 Wikidata 값입니다. 한강 수면은 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a>(ODbL) 데이터의 한강·여의도 샛강 다중 폴리곤을 약 8m 오차 이내로 단순화해 그렸습니다. 하류 끝(김포·일산 경계)은 데이터 범위에서 잘려 직선으로 닫았습니다. 초록 음영은 해발 100m 이상 지역을 100m 단위로 겹쳐 칠한 것으로(높을수록 진함), Copernicus DEM GLO-90(약 90m 격자)에서 만들었습니다: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. 표면 모델이라 건물 높이가 섞일 수 있어 아주 작은 조각(0.15㎢ 미만)은 뺐습니다. 축척 막대가 500m 이하로 확대되면 화면 가운데에서 가장 가까운 역의 반경 750m 도로·건물·공원·출구(그 역 출구만)와 지명·건물·주요 시설 이름도 같은 OpenStreetMap 데이터로 그립니다(수도권 전 역).</p>
         <p>선은 이웃한 두 역을 곧게 이은 것이라, 실제 선로의 곡선은 생략되어 있습니다. 소요시간 '시각표'는 열차운행시각표 실측값, '추정'은 데이터 제공자가 추정한 값입니다. 급행 열차(1·4·9호선, 수인분당선, 경의·중앙선, 경춘선)는 시각표의 정차역 기준으로 타며, 경로 결과에 '급행'으로 표시합니다.</p>
         <p>열차 시각: <a href="https://www.data.go.kr/data/15098251/fileData.do">서울교통공사 서울 도시철도 열차운행시각표</a>(1~9호선, 2026.9.1 기준, 공공데이터포털), 코레일 광역전철 평일·휴일 시각표(1호선·4호선 코레일 구간 2026.9.1·8.22, 수인분당선 8.22, 경의·중앙선·경춘선·서해선 8.26, 경강선 3.23 시행. 토·일·공휴일은 휴일 시각표. 급행 열차 포함, ITX-청춘은 빠짐), 인천교통공사 인천 1호선 평일·토휴일 시각표, 7호선 평일·토휴일 시각표(서울교통공사 자료와 대조), 신분당선 역별 평일·공휴일 시각표(2026.11.6 시행, 토요일도 공휴일 시각표로 계산). 환승 걷기 시간: 서울교통공사 환승역거리·소요시간 정보(2026.8.31, 보행속도 1.2m/s 기준, 최소 1분). 시각표가 없는 노선은 평소 배차 간격으로 추정합니다.</p>
-        <p class="ver">버전 2026.12.11-3 · ☰ 아래 가운데, ⇅ 오른쪽 위</p>
+        <p class="ver">버전 2026.12.11-5 · 지도에서 경로 역 고르기</p>
       </div></div>
     </aside>
   </div>
@@ -932,7 +943,7 @@ function buildMap(){
     const pts=c.ns.map(n=>`${n.x.toFixed(1)} ${n.y.toFixed(1)}`).join('L');
     return`<g data-c="${c.i}"><path d="M${pts}" stroke="${TRC}" stroke-width="3" stroke-dasharray="3 4" fill="none" vector-effect="non-scaling-stroke"/>${c.ns.map(n=>mk(n.x,n.y)).join('')}</g>`;
   }).join('')+'</g>';
-  s+='<g id="gRoute"></g><g id="gMe"></g><g id="gSel"></g>';
+  s+='<g id="gRoute"></g><g id="gMe"></g><g id="gSel"></g><g id="gPick"></g>';
   gMap.innerHTML=s;
 }
 buildMap();
@@ -1020,7 +1031,7 @@ function nearUpdate(want){
   }).catch(()=>{if(near.c!==c)return;near.loading=null;tag.innerHTML=`<b>${esc(c.name)}</b> 주변 지도를 불러오지 못했습니다`});
 }
 // 지도 위 버튼·범례·시간 막대 자리 (그 밑에는 글자를 두지 않음)
-function uiBoxes(){const out=[],mb=box.getBoundingClientRect();box.querySelectorAll('.ctrls,.nearTag,.scale,.legend2,.mswap,.north,.fbar,.toast,.rbar').forEach(el=>{if(el.hidden||!el.offsetParent)return;
+function uiBoxes(){const out=[],mb=box.getBoundingClientRect();box.querySelectorAll('.ctrls,.nearTag,.scale,.legend2,.mswap,.pickbar,.north,.fbar,.toast,.rbar').forEach(el=>{if(el.hidden||!el.offsetParent)return;
   if(el.classList.contains('rbar')){el.querySelectorAll('button').forEach(b=>{const r=b.getBoundingClientRect();if(r.width)out.push([r.left-mb.left-4,r.top-mb.top-4,r.right-mb.left+4,r.bottom-mb.top+4])});return}
   const r=el.getBoundingClientRect();if(r.width)out.push([r.left-mb.left-4,r.top-mb.top-4,r.right-mb.left+4,r.bottom-mb.top+4])});return out}
 // 지도 글자 크기: 0 보통 · 1 크게(+2px) · 2 아주 크게(+4px). 이 기기에 저장
@@ -1169,7 +1180,7 @@ function fitTo(items,pad=50){
 // ── 이동·확대 (마우스, 터치, 휠, 키보드) ──
 const ptrs=new Map();let drag=null,moved=false,pinch=null;
 box.addEventListener('pointerdown',e=>{
-  if(e.target.closest('button,select,input,a,label,.ctrls,.fbar,.rbar'))return; // 지도 위 버튼·입력은 지도 끌기·역 고르기로 처리하지 않음
+  if(e.target.closest('button,select,input,a,label,.ctrls,.fbar,.rbar,.pickbar'))return; // 지도 위 버튼·입력은 지도 끌기·역 고르기로 처리하지 않음
   box.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;
   if(ptrs.size===1)drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};
   if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:view.k};drag=null}
@@ -1215,6 +1226,7 @@ function pickAt(sx,sy){
   }
   let best=null,bd=18;
   for(const c of clusters){if(!visibleC(c))continue;const d=Math.hypot(w/2+(c.x-view.x)*view.k-sx,h/2+(c.y-view.y)*view.k-sy);if(d<bd){bd=d;best=c}}
+  if(best&&mapStationTap(best))return; // 경로 역 고르기 중이거나 경유역을 누르면 아래 막대에서 처리
   if(best)select(best,false);
 }
 
@@ -1227,6 +1239,9 @@ function goPage(i,smooth=true){setTimeout(layoutRBar,350);if(!isPager())return f
 let pgT=0;stageEl.addEventListener('scroll',()=>{clearTimeout(pgT);pgT=setTimeout(()=>{if(isPager())setTab(Math.round(stageEl.scrollLeft/stageEl.clientWidth))},80)},{passive:true});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go-pg]');if(b){e.preventDefault();goPage(+b.dataset.goPg)}});
 addEventListener('resize',()=>{if(isPager())stageEl.scrollTo({left:curPg*stageEl.clientWidth,behavior:'auto'})});
+const INFO0=$('info').innerHTML; // 처음 안내 문구
+// 역 선택 해제: 파란 동그라미·역 정보 탭의 점을 지우고 역 정보는 처음 안내로
+function clearSel(){if(!sel)return;sel=null;selBlink=false;$('gSel').innerHTML='';$('infoDot').hidden=true;$('info').innerHTML=INFO0;schedule()}
 function select(c,pan=true,blink=false){
   if(isPager()&&curPg!==2)$('infoDot').hidden=false; // 역 정보 탭에 새 소식 표시
   sel=c;selBlink=blink;
@@ -1293,7 +1308,7 @@ const LASTR='lastRoute';
 function saveLast(){const{rFrom:a,rVia:v,rTo:b}=route.pt;if(!a||!b)return;
   try{localStorage.setItem(LASTR,JSON.stringify({f:[a.i,a.name],v:v?[v.i,v.name]:null,t:[b.i,b.name],mode:route.mode,tm:tsel.mode,h:tsel.h,m:tsel.m,ov:tsel.ov}))}catch(e){}}
 function showRoute(fit=true){
-  saveLast();
+  saveLast();queueMicrotask(paintPickBar); // 지도에서 역 고르기 막대·표시를 새 상태로
   const{rFrom:a,rVia:v,rTo:b}=route.pt,out=$('rOut');
   route.res=null;route.cs=new Set();route.key=new Set();route.stopC=new Set();drawRoute(null);$('rBar').hidden=true;$('mSwap').hidden=!(a&&b);
   $('rExBar').innerHTML=exBarHtml(); // 적용 중인 제외 노선은 결과 아래(제외 노선 설정 바로 위)에
@@ -1554,6 +1569,50 @@ const exClick=e=>{
 $('rOut').addEventListener('click',exClick);$('rExBar').addEventListener('click',exClick);
 paintEx();
 
+
+// ── 지도에서 경로 역 고르기: ☰ 메뉴 '경로찾기' → 지도에 머문 채 역을 눌러 출발·경유·도착을 정함 ──
+// 이미 정해진 칸은 고른 역으로 바뀌고, 출발·도착이 다 있으면 바로 경로를 찾음. 경유역을 누르면 '경유 제거'를 물음(고르기 중이 아니어도)
+const pick={on:false,c:null,del:false};
+const ROLE={rFrom:'출발',rVia:'경유',rTo:'도착'};
+function paintPick(){
+  const g=$('gPick');if(!g)return;let s='';
+  if(pick.on)for(const[id,col]of[['rFrom','#16a34a'],['rVia','#6b7280'],['rTo','#dc2626']]){const c=route.pt[id];if(c&&!route.res)s+=dot(c.x,c.y,18,col)+dot(c.x,c.y,c.tr?9:7,'#fff')}
+  if(pick.c)s+=dot(pick.c.x,pick.c.y,26,'var(--acc)')+dot(pick.c.x,pick.c.y,pick.c.tr?11:9,'#fff');
+  g.innerHTML=s;
+}
+function paintPickBar(){
+  const bar=$('pickBar');
+  if(!pick.on&&!pick.del){bar.hidden=true;paintPick();return}
+  const now=['rFrom','rVia','rTo'].filter(id=>route.pt[id]).map(id=>`${ROLE[id]} <b>${esc(route.pt[id].name)}</b>`).join(' · ');
+  let h;
+  if(pick.del&&pick.c){ // 경유역을 눌렀을 때: 제거 확인
+    h=`<div class="ph"><span class="pt">경유역 <b>${esc(pick.c.name)}</b>${josa(pick.c.name,"을","를").slice(pick.c.name.length)} 경로에서 뺄까요?</span></div><div class="pb"><button class="mbtn del" data-pk="del">경유 제거</button><button class="mbtn" data-pk="cancel">취소</button></div>`;
+  }else if(pick.c){
+    const cur=['rFrom','rVia','rTo'].find(id=>route.pt[id]===pick.c);
+    h=`<div class="ph"><b>${esc(pick.c.name)}</b><span class="pt">${cur?`지금 ${ROLE[cur]}역`:'어디로 정할까요?'}</span><button class="px" data-pk="back" aria-label="다른 역 고르기">×</button></div><div class="pb">${['rFrom','rVia','rTo'].map(id=>`<button class="mbtn" data-pk="${id}" aria-pressed="${cur===id}">${ROLE[id]}</button>`).join('')}</div>`;
+  }else{
+    h=`<div class="ph"><span class="pt">지도에서 역을 눌러 출발·경유·도착을 정하세요${now?`<br>${now}`:''}</span><button class="px" data-pk="end" aria-label="역 고르기 끝내기">✕</button></div>`;
+  }
+  bar.innerHTML=h;bar.hidden=false;paintPick();
+}
+function pickMode(on){if(on)clearSel(); // 역 정보에서 골라 둔 역 표시가 경로 역 표시와 헷갈리지 않게
+  pick.on=on;pick.c=null;pick.del=false;paintPickBar()}
+// 04_map.js 의 pickAt 에서 부름: 여기서 처리했으면 true (역 정보로 넘기지 않음)
+function mapStationTap(c){
+  if(route.pt.rVia===c&&route.pt.rFrom!==c&&route.pt.rTo!==c&&(pick.on||route.res)){pick.c=c;pick.del=true;paintPickBar();return true}
+  if(!pick.on)return false;
+  pick.c=c;pick.del=false;paintPickBar();return true;
+}
+$('pickBar').addEventListener('click',e=>{
+  const b=e.target.closest('[data-pk]');if(!b)return;e.preventDefault();const k=b.dataset.pk;
+  if(k==='end'){pickMode(false);return}
+  if(k==='back'||k==='cancel'){pick.c=null;pick.del=false;paintPickBar();return}
+  if(k==='del'){pick.c=null;pick.del=false;setPt('rVia',null,false,false);paintPickBar();return}
+  const c=pick.c;pick.c=null;if(!c)return;
+  for(const id of['rFrom','rVia','rTo'])if(id!==k&&route.pt[id]===c){route.pt[id]=null;$(id).value=''} // 한 역은 한 역할만
+  setPt(k,c,true,false); // 경로 화면으로 넘어가지 않고 지도에 머묾(출발·도착이 다 있으면 경로를 찾아 지도에 맞춤)
+  paintPickBar();
+});
 // ── 출발역 = 내 위치에서 가장 가까운 역 ('내 위치' 버튼을 누를 때 한 번) ──
 try{localStorage.removeItem('routeAutoFrom')}catch(e){} // 예전 '자동 선택' 설정 지움
 const rHere=t=>{const el=$('rHere');el.hidden=!t;el.textContent=t||''};
@@ -1964,6 +2023,7 @@ $('radial').addEventListener('click',e=>{
   if(act==='zin'||act==='zout'){zoomAt(act==='zin'?ZSTEP:1/ZSTEP,radC.x,radC.y);return} // 확대·축소는 메뉴를 연 채로 누른 곳 기준
   closeRadial();
   if(act==='rclr'){clearRoute();return}
+  if(act==='route'){pickMode(!pick.on);return} // 경로찾기: 경로 화면으로 가지 않고 지도에서 역을 눌러 고름
   ({me:'vMe',fol:'vFollow',route:'vRoute'})[act]&&$(({me:'vMe',fol:'vFollow',route:'vRoute'})[act]).click();
 });
 $('radial').addEventListener('keydown',e=>{
