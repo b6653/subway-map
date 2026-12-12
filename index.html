@@ -130,8 +130,8 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
   /* 휴대폰: 지도 아래 끝(축척·범례)이 브라우저 도구 막대에 가리지 않도록, 실제 보이는 높이(svh)에 맞춤 */
   .mapbox{height:calc(100vh - 150px);height:calc(100svh - 150px);min-height:340px}
 }
-/* ☰ 메뉴 버튼: 지도 아래 줄 가운데(축척과 역 표시 안내 사이) */
-.ctrls{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px}
+/* ☰ 메뉴 버튼: 지도 오른쪽 위 */
+.ctrls{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}
 .cbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .cbtn.w{width:auto;padding:0 12px;font-size:14px}
 .ctrls{align-items:flex-end}
@@ -175,12 +175,12 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
 .nearTag:not([hidden])~.toast{bottom:98px} /* 아래 '주변 지도' 안내가 떠 있으면 그 위로 */
 .cbtn.fol{background:color-mix(in srgb,var(--panel) 50%,transparent)}
 .cbtn.fol[aria-pressed=true]{background:color-mix(in srgb,#E8336D 50%,transparent);border-color:#E8336D;color:#fff;font-weight:700}
-.fbar{position:absolute;left:12px;top:38px;width:min(250px,calc(100% - 132px));background:color-mix(in srgb,var(--panel) 50%,transparent);border:1px solid var(--line);border-radius:12px;padding:8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.15);font-size:13px;cursor:default}
+.fbar{position:absolute;left:12px;top:38px;width:min(250px,calc(100% - 132px));background:color-mix(in srgb,var(--panel) 50%,transparent);border:1px solid var(--line);border-radius:12px;padding:8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.15);font-size:13px;cursor:default;overflow:auto;overscroll-behavior:contain}
 .fbar label{display:block;color:var(--mute);margin-bottom:4px}
 /* 따라가기 수신 기록: 받은 값과 판단을 한 줄씩(최근 것이 위) */
 .fbar .flog{margin-top:6px;border-top:1px solid var(--line);padding-top:4px}
 .fbar .flog summary{cursor:pointer;color:var(--mute);font-size:12px;min-height:28px;display:flex;align-items:center}
-.fbar .flog ol{background:color-mix(in srgb,var(--panel) 85%,transparent);border-radius:8px;list-style:none;margin:2px 0 0;padding:0;max-height:min(34vh,260px);overflow:auto;font-size:12px;line-height:1.4}
+.fbar .flog ol{background:color-mix(in srgb,var(--panel) 85%,transparent);border-radius:8px;list-style:none;margin:2px 0 0;padding:0;font-size:12px;line-height:1.4}
 .fbar .flog li{padding:3px 0;border-bottom:1px dashed var(--line)}
 .fbar .flog .fl-no{color:#dc2626;font-weight:700}
 .fbar .flog .fl-ok{color:#16a34a;font-weight:700}
@@ -201,8 +201,8 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
 .scale .sl span:first-child{transform:translateX(-30%)}
 .legend2{position:absolute;right:12px;bottom:12px;display:flex;gap:10px;font-size:12px;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 8px;pointer-events:none}
 .legend2 span{display:flex;align-items:center;gap:4px}
-/* 지도 오른쪽 위: 출발·도착 바꾸기 ⇅ (경로가 있을 때만) */
-.mswap{position:absolute;right:12px;top:12px;z-index:6;display:grid;place-items:center;font-weight:700}
+/* 지도 아래 줄 가운데(축척과 역 표시 안내 사이): 출발·도착 바꾸기 ⇅ (경로가 있을 때만) */
+.mswap{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:6;display:grid;place-items:center;font-weight:700}
 .mswap[hidden]{display:none}
 /* 지도에서 경로 역 고르기 막대: ☰ 줄 바로 위 */
 .pickbar{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);width:min(420px,calc(100% - 24px));z-index:8;background:var(--panel);color:var(--ink);border:1.5px solid var(--acc);border-radius:14px;padding:8px 10px;box-shadow:0 6px 18px rgba(0,0,0,.22);font-size:14px}
@@ -484,7 +484,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>데이터: <a href="https://github.com/minseok852/subway-etl">minseok852/subway-etl</a>의 station_nodes.csv·station_edges.csv. 원본은 서울교통공사 열차운행시각표 등 공공데이터(공공누리 제1유형)이며, 일부 역 좌표는 Wikidata 값입니다. 한강 수면은 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a>(ODbL) 데이터의 한강·여의도 샛강 다중 폴리곤을 약 8m 오차 이내로 단순화해 그렸습니다. 하류 끝(김포·일산 경계)은 데이터 범위에서 잘려 직선으로 닫았습니다. 초록 음영은 해발 100m 이상 지역을 100m 단위로 겹쳐 칠한 것으로(높을수록 진함), Copernicus DEM GLO-90(약 90m 격자)에서 만들었습니다: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. 표면 모델이라 건물 높이가 섞일 수 있어 아주 작은 조각(0.15㎢ 미만)은 뺐습니다. 축척 막대가 500m 이하로 확대되면 화면 가운데에서 가장 가까운 역의 반경 750m 도로·건물·공원·출구(그 역 출구만)와 지명·건물·주요 시설 이름도 같은 OpenStreetMap 데이터로 그립니다(수도권 전 역).</p>
         <p>선은 이웃한 두 역을 곧게 이은 것이라, 실제 선로의 곡선은 생략되어 있습니다. 소요시간 '시각표'는 열차운행시각표 실측값, '추정'은 데이터 제공자가 추정한 값입니다. 급행 열차(1·4·9호선, 수인분당선, 경의·중앙선, 경춘선)는 시각표의 정차역 기준으로 타며, 경로 결과에 '급행'으로 표시합니다.</p>
         <p>열차 시각: <a href="https://www.data.go.kr/data/15098251/fileData.do">서울교통공사 서울 도시철도 열차운행시각표</a>(1~9호선, 2026.9.1 기준, 공공데이터포털), 코레일 광역전철 평일·휴일 시각표(1호선·4호선 코레일 구간 2026.9.1·8.22, 수인분당선 8.22, 경의·중앙선·경춘선·서해선 8.26, 경강선 3.23 시행. 토·일·공휴일은 휴일 시각표. 급행 열차 포함, ITX-청춘은 빠짐), 인천교통공사 인천 1호선 평일·토휴일 시각표, 7호선 평일·토휴일 시각표(서울교통공사 자료와 대조), 신분당선 역별 평일·공휴일 시각표(2026.11.6 시행, 토요일도 공휴일 시각표로 계산). 환승 걷기 시간: 서울교통공사 환승역거리·소요시간 정보(2026.8.31, 보행속도 1.2m/s 기준, 최소 1분). 시각표가 없는 노선은 평소 배차 간격으로 추정합니다.</p>
-        <p class="ver">버전 2026.12.12-1 · 따라가기: 저장된 위치 걸러 내기, 수신 기록</p>
+        <p class="ver">버전 2026.12.12-3 · ☰ 오른쪽 위·⇅ 아래 가운데, 따라가기: 갈 수 없는 위치 걸러 내기</p>
       </div></div>
     </aside>
   </div>
@@ -1482,7 +1482,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rnav]');if
 // 지도 위 시간 막대 자리: 오른쪽 메뉴와 겹치지 않게, 좁으면 시간을 위 줄·버튼을 아래 줄로
 function layoutRBar(){
   const bar=$('rBar');if(bar.hidden)return;
-  const bw=box.clientWidth,ct=$('mSwap'),right=ct.hidden?12:bw-ct.offsetLeft+8; // 오른쪽 위 ⇅ 버튼과 겹치지 않게
+  const bw=box.clientWidth,ct=$('ctrls'),right=bw-ct.offsetLeft+8; // 오른쪽 위 ☰ 버튼과 겹치지 않게
   bar.style.setProperty('--rbr',right+'px');
   const avail=bw-46-right;
   bar.classList.toggle('stack',avail<300);bar.classList.toggle('tight',avail<200);bar.classList.remove('cmp');
@@ -1823,9 +1823,14 @@ function trkFix(lat,lon,acc,t,sp){ // 한 일을 글로 돌려줌(따라가기 �
       const same=TRK.pend&&TRK.pend.j===j,near=Math.abs(t-(S[j].arr+TRK.delay))<=90;
       TRK.pend={j,t};if(!same&&!near){note=`덜 정확(오차 ${acc}m) · ${S[j].c.name}이 한 번 더 오면 확정`;continue}}
     if(j>0&&t<S[j].arr+TRK.delay-600)continue; // 예상보다 10분 넘게 이른 값은 다른 열차·다른 날의 잔상
+    // 물리 검사: 마지막으로 확인한 역(없으면 승차역 출발 시각)에서 여기까지 열차 최고 속도로도 못 오는 값은 버림
+    //  — 2026-12-12 불광 18:00 출발 열차인데 18:01에 '구파발 50m'(약 3.4km 앞)가 와서 구파발 도착을 4분 일찍 확정한 일
+    if(j>0){const r0=TRK.k>=0?S[TRK.k]:S[0],t0=TRK.k>=0?TRK.tConf:S[0].dep-60,dd=Math.hypot(S[j].c.x-r0.c.x,S[j].c.y-r0.c.y),el=Math.max(0,t-t0),vm=vmax(route.res.legs[S[j].li].line);
+      if(dd>vm*el+300){TRK.implaus=true;note=`${S[j].c.name}이라기엔 너무 빠름(${r0.c.name} ${hm(t0)} 뒤 ${Math.round(el)}초에 ${dist(dd)}) → 역 확정 안 함`;continue}}
     hit=j;break;
   }
   if(hit<0)return note||(acc<=150?'정차역 근처가 아님 · 역 확정 없음':'역 확정 없음');
+  TRK.implaus=false; // 더 앞 후보가 불가능했어도 이 역은 확정
   const s=S[hit],d0=t-s.arr,pd=TRK.delay;
   // 정차 중 늦게 들어온 위치면 앞 지연 유지, 아니면 이 시각으로 지연 갱신
   TRK.delay=s.first?Math.max(0,t-s.dep):(d0>pd&&d0<=pd+(s.dep-s.arr)+30)?pd:d0; // 승차역에서 기다린 것은 지연이 아님
@@ -1833,6 +1838,9 @@ function trkFix(lat,lon,acc,t,sp){ // 한 일을 글로 돌려줌(따라가기 �
   if(s.last&&hit+1<S.length&&S[hit+1].first){TRK.k=hit+1;TRK.delay=Math.max(0,t-S[hit+1].dep);TRK.log.push({j:hit+1,name:S[hit+1].c.name,t,delay:TRK.delay,xfer:1})} // 환승: 다음 구간 승차역에서 대기
   return `${s.c.name} ${s.first?'(승차역)':s.last?'(구간 끝)':''} 도착 확정 · 지연 ${sgn(TRK.delay)}`;
 }
+// 노선 최고 속도(m/초, 10% 여유): 지하철 80km/h · 광역 110km/h · GTX 180km/h
+function vmax(line){line=String(line||'');return /GTX/.test(line)?55:/경의|중앙|경춘|수인|분당|공항|서해|신분당|경강|1호선|ITX/.test(line)?34:25}
+const hm=v=>`${String(Math.floor(v/3600)%24).padStart(2,'0')}:${String(Math.floor(v/60)%60).padStart(2,'0')}`;
 function sgn(v){v=Math.round(v);const a=Math.abs(v);const s=a>=60?`${Math.floor(a/60)}분${a%60?` ${a%60}초`:''}`:`${a}초`;return v>0?`+${s}`:v<0?`−${s}`:'0초'}
 // ── 따라가기 창의 수신 기록: 위치를 받을 때마다 받은 값과 판단을 한 줄씩(최근 것이 위) ──
 const FLOG=[];
@@ -1960,7 +1968,8 @@ function placeFbar(){
     rb.querySelectorAll('button,.rchip').forEach(b=>{const r=b.getBoundingClientRect();if(r.width)bot=Math.max(bot,r.bottom-mb.top)});
     top=Math.max(top,Math.ceil(bot)+8);
   }
-  if(fb.style.top!==top+'px'){fb.style.top=top+'px';schedule()} // 지도 글자 배치도 다시
+  const mh=Math.max(120,box.clientHeight-top-72)+'px'; // 아래 줄(축척·⇅·표시 안내, 높이 약 60px)을 가리지 않게
+  if(fb.style.top!==top+'px'||fb.style.maxHeight!==mh){fb.style.top=top+'px';fb.style.maxHeight=mh;schedule()} // 지도 글자 배치도 다시
 }
 try{const ro=new ResizeObserver(placeFbar);ro.observe($('rBar'));ro.observe(box)}catch(e){}
 new MutationObserver(placeFbar).observe($('rBar'),{attributes:true,attributeFilter:['hidden','class']});
@@ -1980,10 +1989,12 @@ function onFix(p){
   const grade=acc<=50&&sp!=null?'A(GPS)':acc<=150?'B(정확)':acc<500?'C(덜 정확)':'D(기지국)';
   const rx=`받음 · 측정 ${age}초 전 · 오차 ${dist(acc)} · ${sp==null?'속도 없음':`초속 ${sp.toFixed(1)}m`} · ${grade} · ${nc?`${esc(nc.name)} ${dist(nd)}`:''}`;
   const key=la.toFixed(6)+','+lo.toFixed(6)+','+acc;
-  if(age>60){flog(`${rx}<br>→ <span class="fl-no">버림</span>: ${age}초 전에 잰 오래된 값(기기가 저장해 둔 위치)`);updStat();return}
+  const hms=v=>{const d=new Date(v);return[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':')};
+  if(age>60){flog(`${rx}<br>→ <span class="fl-no">버림</span>: ${hms(ts)}에 잰 값을 다시 줌 · 그 뒤 새로 잰 위치 없음`);updStat();return}
   if(follow.rawKey===key){follow.rawRep=(follow.rawRep||1)+1;flog(`${rx}<br>→ <span class="fl-no">버림</span>: 앞과 똑같은 값 ${follow.rawRep}번째(새로 잰 위치가 아니라 저장된 위치로 봄)`);updStat();return}
   follow.rawKey=key;follow.rawRep=1;
-  const tr=trkFix(la,lo,acc,nowSvc()-age,sp); // 정차역 확정(위치) — 걸러 내기 전에 모든 값으로, 측정 시각 기준
+  TRK.implaus=false;const tr=trkFix(la,lo,acc,nowSvc()-age,sp); // 정차역 확정(위치) — 걸러 내기 전에 모든 값으로, 측정 시각 기준
+  if(TRK.implaus){flog(`${rx}<br>→ ${tr} · 화면에는 안 씀(열차가 갈 수 없는 위치)`);updStat();return}
   if(acc<=150){follow.goodAt=now0;if(follow.low){follow.low=false;follow.fails=0;runFollow()}} // GPS가 다시 잡힘 → 저정밀 보조 끔
   else if(now0-follow.goodAt<20000){flog(`${rx}<br>→ ${tr} · 화면에는 안 씀(20초 안에 더 정확한 값이 있음)`);updStat();return} // 방금 GPS 위치가 있는데 더 부정확한 값(Wi-Fi·기지국)이 오면 무시
   if(n>0&&follow.last&&now0-follow.last<n*1000-1500&&acc>150){flog(`${rx}<br>→ ${tr} · 화면에는 안 씀(갱신 주기보다 일찍 온 덜 정확한 값)`);updStat();return} // 주기보다 일찍 온 위치는 무시(정확한 GPS 값은 받음)
