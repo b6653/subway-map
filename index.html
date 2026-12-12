@@ -177,6 +177,14 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
 .cbtn.fol[aria-pressed=true]{background:color-mix(in srgb,#E8336D 50%,transparent);border-color:#E8336D;color:#fff;font-weight:700}
 .fbar{position:absolute;left:12px;top:38px;width:min(250px,calc(100% - 132px));background:color-mix(in srgb,var(--panel) 50%,transparent);border:1px solid var(--line);border-radius:12px;padding:8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.15);font-size:13px;cursor:default}
 .fbar label{display:block;color:var(--mute);margin-bottom:4px}
+/* 따라가기 수신 기록: 받은 값과 판단을 한 줄씩(최근 것이 위) */
+.fbar .flog{margin-top:6px;border-top:1px solid var(--line);padding-top:4px}
+.fbar .flog summary{cursor:pointer;color:var(--mute);font-size:12px;min-height:28px;display:flex;align-items:center}
+.fbar .flog ol{background:color-mix(in srgb,var(--panel) 85%,transparent);border-radius:8px;list-style:none;margin:2px 0 0;padding:0;max-height:min(34vh,260px);overflow:auto;font-size:12px;line-height:1.4}
+.fbar .flog li{padding:3px 0;border-bottom:1px dashed var(--line)}
+.fbar .flog .fl-no{color:#dc2626;font-weight:700}
+.fbar .flog .fl-ok{color:#16a34a;font-weight:700}
+.fbar .flog .fl-est{color:#d97706;font-weight:700}
 .fbar select{width:100%;min-height:44px;font-size:16px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:0 8px}
 .fbar select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #fStat{margin-top:6px;font-variant-numeric:tabular-nums;line-height:1.35}
@@ -403,6 +411,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
           <option value="60">1분</option>
         </select>
         <div id="fStat" aria-live="polite">위치 찾는 중…</div>
+        <details class="flog" id="fLogD" open><summary>수신 기록 (받은 값 → 판단)</summary><ol id="fLog"></ol></details>
       </div>
     </div>
     <aside class="side">
@@ -475,7 +484,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>데이터: <a href="https://github.com/minseok852/subway-etl">minseok852/subway-etl</a>의 station_nodes.csv·station_edges.csv. 원본은 서울교통공사 열차운행시각표 등 공공데이터(공공누리 제1유형)이며, 일부 역 좌표는 Wikidata 값입니다. 한강 수면은 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a>(ODbL) 데이터의 한강·여의도 샛강 다중 폴리곤을 약 8m 오차 이내로 단순화해 그렸습니다. 하류 끝(김포·일산 경계)은 데이터 범위에서 잘려 직선으로 닫았습니다. 초록 음영은 해발 100m 이상 지역을 100m 단위로 겹쳐 칠한 것으로(높을수록 진함), Copernicus DEM GLO-90(약 90m 격자)에서 만들었습니다: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. 표면 모델이라 건물 높이가 섞일 수 있어 아주 작은 조각(0.15㎢ 미만)은 뺐습니다. 축척 막대가 500m 이하로 확대되면 화면 가운데에서 가장 가까운 역의 반경 750m 도로·건물·공원·출구(그 역 출구만)와 지명·건물·주요 시설 이름도 같은 OpenStreetMap 데이터로 그립니다(수도권 전 역).</p>
         <p>선은 이웃한 두 역을 곧게 이은 것이라, 실제 선로의 곡선은 생략되어 있습니다. 소요시간 '시각표'는 열차운행시각표 실측값, '추정'은 데이터 제공자가 추정한 값입니다. 급행 열차(1·4·9호선, 수인분당선, 경의·중앙선, 경춘선)는 시각표의 정차역 기준으로 타며, 경로 결과에 '급행'으로 표시합니다.</p>
         <p>열차 시각: <a href="https://www.data.go.kr/data/15098251/fileData.do">서울교통공사 서울 도시철도 열차운행시각표</a>(1~9호선, 2026.9.1 기준, 공공데이터포털), 코레일 광역전철 평일·휴일 시각표(1호선·4호선 코레일 구간 2026.9.1·8.22, 수인분당선 8.22, 경의·중앙선·경춘선·서해선 8.26, 경강선 3.23 시행. 토·일·공휴일은 휴일 시각표. 급행 열차 포함, ITX-청춘은 빠짐), 인천교통공사 인천 1호선 평일·토휴일 시각표, 7호선 평일·토휴일 시각표(서울교통공사 자료와 대조), 신분당선 역별 평일·공휴일 시각표(2026.11.6 시행, 토요일도 공휴일 시각표로 계산). 환승 걷기 시간: 서울교통공사 환승역거리·소요시간 정보(2026.8.31, 보행속도 1.2m/s 기준, 최소 1분). 시각표가 없는 노선은 평소 배차 간격으로 추정합니다.</p>
-        <p class="ver">버전 2026.12.11-8 · 따라가기: 역 정차 지연 반영, 점이 뒤로 튀지 않게</p>
+        <p class="ver">버전 2026.12.12-1 · 따라가기: 저장된 위치 걸러 내기, 수신 기록</p>
       </div></div>
     </aside>
   </div>
@@ -1798,30 +1807,36 @@ function trkSync(){ // 경로가 바뀌면 처음부터
 }
 const cDist=(c,x,y)=>Math.min(...c.ns.map(n=>Math.hypot(n.px-x,n.py-y)));
 // 위치 한 개로 정차역 확정: 앞으로만(이미 지난 역은 무시), 다음 4개 정차역 안에서
-function trkFix(lat,lon,acc,t,sp){
-  const S=trkSync();if(!S)return;
-  if(acc>=500)return; // 기지국 위치는 '대략 이 근처' 표시에만
+function trkFix(lat,lon,acc,t,sp){ // 한 일을 글로 돌려줌(따라가기 창의 수신 기록용)
+  const S=trkSync();if(!S)return '경로 시각표 없음';
+  if(acc>=500)return '오차가 커서(기지국 위치) 역 확정에 안 씀'; // 기지국 위치는 '대략 이 근처' 표시에만
   const[x,y]=P([0,0,lat,lon]);
   if(acc<=150){TRK.goodAt=t;let bj=TRK.k,bd=Infinity;for(let j=Math.max(0,TRK.k);j<S.length&&j<=TRK.k+4;j++){const d=cDist(S[j].c,x,y);if(d<bd){bd=d;bj=j}}TRK.goodJ=bj} // 정확한 위치가 가장 가까운 정차역
-  if(sp!=null&&sp>2)return; // GPS 속도가 있으면 거의 멈췄을 때(초속 2m 이하)만 도착으로 봄 — 역에 다가오는 중 150m 안에서 미리 확정하지 않게
+  if(sp!=null&&sp>2)return `달리는 중(초속 ${sp.toFixed(1)}m)이라 역 확정 안 함`; // GPS 속도가 있으면 거의 멈췄을 때(초속 2m 이하)만 도착으로 봄 — 역에 다가오는 중 150m 안에서 미리 확정하지 않게
   // 이미 확정한 역에 아직 있으면(정확한 위치·150m 안): 그 시각보다 일찍 떠나지 않았으므로 지연을 늘림 — 정차가 길어진 열차
-  if(acc<=150&&TRK.k>=0&&!S[TRK.k].last&&cDist(S[TRK.k].c,x,y)<=150){const s=S[TRK.k],dl=t-s.dep;if(dl>TRK.delay)TRK.delay=dl;const lg=TRK.log.at(-1);if(lg&&lg.j===TRK.k)lg.seen=t}
+  let note='';
+  if(acc<=150&&TRK.k>=0&&!S[TRK.k].last&&cDist(S[TRK.k].c,x,y)<=150){const s=S[TRK.k],dl=t-s.dep;if(dl>TRK.delay){TRK.delay=dl;note=`${s.c.name}에 아직 있음 → 지연 ${sgn(TRK.delay)}`}else note=`${s.c.name}에 있음(이미 확정)`;const lg=TRK.log.at(-1);if(lg&&lg.j===TRK.k)lg.seen=t}
   const thr=Math.max(150,Math.min(acc,300));let hit=-1;
   for(let j=TRK.k+1;j<S.length&&j<=TRK.k+4;j++){
     if(cDist(S[j].c,x,y)>thr)continue;
     if(acc>150){ // 덜 정확한 값: 같은 역이 두 번 이어 오거나, 시각표 예상(지연 반영) ±90초 안일 때만
       const same=TRK.pend&&TRK.pend.j===j,near=Math.abs(t-(S[j].arr+TRK.delay))<=90;
-      TRK.pend={j,t};if(!same&&!near)continue}
+      TRK.pend={j,t};if(!same&&!near){note=`덜 정확(오차 ${acc}m) · ${S[j].c.name}이 한 번 더 오면 확정`;continue}}
     if(j>0&&t<S[j].arr+TRK.delay-600)continue; // 예상보다 10분 넘게 이른 값은 다른 열차·다른 날의 잔상
     hit=j;break;
   }
-  if(hit<0)return;
+  if(hit<0)return note||(acc<=150?'정차역 근처가 아님 · 역 확정 없음':'역 확정 없음');
   const s=S[hit],d0=t-s.arr,pd=TRK.delay;
   // 정차 중 늦게 들어온 위치면 앞 지연 유지, 아니면 이 시각으로 지연 갱신
   TRK.delay=s.first?Math.max(0,t-s.dep):(d0>pd&&d0<=pd+(s.dep-s.arr)+30)?pd:d0; // 승차역에서 기다린 것은 지연이 아님
   TRK.k=hit;TRK.tConf=t;TRK.pend=null;TRK.log.push({j:hit,name:s.c.name,t,delay:TRK.delay});
   if(s.last&&hit+1<S.length&&S[hit+1].first){TRK.k=hit+1;TRK.delay=Math.max(0,t-S[hit+1].dep);TRK.log.push({j:hit+1,name:S[hit+1].c.name,t,delay:TRK.delay,xfer:1})} // 환승: 다음 구간 승차역에서 대기
+  return `${s.c.name} ${s.first?'(승차역)':s.last?'(구간 끝)':''} 도착 확정 · 지연 ${sgn(TRK.delay)}`;
 }
+function sgn(v){v=Math.round(v);const a=Math.abs(v);const s=a>=60?`${Math.floor(a/60)}분${a%60?` ${a%60}초`:''}`:`${a}초`;return v>0?`+${s}`:v<0?`−${s}`:'0초'}
+// ── 따라가기 창의 수신 기록: 위치를 받을 때마다 받은 값과 판단을 한 줄씩(최근 것이 위) ──
+const FLOG=[];
+function flog(h){const d=new Date();FLOG.unshift({t:d,h});if(FLOG.length>30)FLOG.length=30;const ol=$('fLog');if(ol)ol.innerHTML=FLOG.slice(0,10).map(x=>`<li><b>${[x.t.getHours(),x.t.getMinutes(),x.t.getSeconds()].map(v=>String(v).padStart(2,'0')).join(':')}</b> ${x.h}</li>`).join('')}
 // 역 사이 위치: 가속 20초 → 일정 속도 → 제동 20초 모양으로 시간 비율을 거리 비율로
 function trap(s,T){if(T<=0)return 1;s=Math.max(0,Math.min(T,s));const a=Math.min(20,T/3),v=1/(T-a);return s<a?.5*v*s*s/a:s<T-a?v*(a/2+(s-a)):1-.5*v*(T-s)*(T-s)/a}
 function legPoint(l,i0,i1,f){
@@ -1922,7 +1937,7 @@ function runFollow(){
 function startFollow(){
   if(!navigator.geolocation){msg('이 브라우저는 위치 기능을 지원하지 않습니다.');return}
   follow.on=true;follow.first=true;follow.last=0;follow.err=null;follow.fails=0;follow.low=false;follow.count=0;follow.nextAt=0;
-  follow.fix=null;follow.moveAt=0;follow.goodAt=0;follow.noGeo=false;follow.est=null;follow.estAt=0;follow.usingEst=false;follow.shown=null;follow.holding=false;
+  follow.fix=null;follow.moveAt=0;follow.goodAt=0;follow.noGeo=false;follow.est=null;follow.estAt=0;follow.usingEst=false;follow.shown=null;follow.holding=false;follow.rawKey='';follow.rawRep=0;follow.lastSrc='';FLOG.length=0;{const ol=$('fLog');if(ol)ol.innerHTML=''}
   $('toast').hidden=true;
   $('vFollow').setAttribute('aria-pressed','true');$('fbar').hidden=false;
   if(tapMode)setTap(false);
@@ -1930,7 +1945,11 @@ function startFollow(){
   follow.tick=setInterval(tick,1000);tick();
 }
 function tick(){
-  estTick();updStat();
+  estTick();
+  // 화면 근거가 바뀌면 기록: 실제 위치 ↔ 시각표 추정 ↔ 점 멈춤
+  const src=follow.usingEst?(follow.holding?'점 멈춤(시각표 추정이 지금 점보다 뒤)':'시각표 추정'):follow.fix?'실제 위치':'';
+  if(src&&src!==follow.lastSrc){if(follow.lastSrc){const f=follow.fix,a=f?Math.round((Date.now()-f.t)/1000):null;flog(`화면 근거 바뀜: ${follow.lastSrc} → <b>${src}</b>${follow.usingEst&&f?` (마지막 정확한 위치 ${a}초 전 측정${a>20?' · 20초 넘음':''})`:''}`)}follow.lastSrc=src}
+  updStat();
 }
 // 따라가기 상태 상자: 경로 시간 줄(◀ 최단 시간 ▶)이 보이면 그 아래로 내려 겹치지 않게
 function placeFbar(){
@@ -1953,23 +1972,34 @@ function stopFollow(){
 function onFix(p){
   if(!follow.on)return;
   const n=+fInt.value;
+  const la=p.coords.latitude,lo=p.coords.longitude,sp=p.coords.speed;
   const acc=Math.round(p.coords.accuracy),now0=Date.now();
-  trkFix(p.coords.latitude,p.coords.longitude,acc,nowSvc(),p.coords.speed); // 정차역 확정(위치) — 걸러 내기 전에 모든 값으로
+  const ts=p.timestamp&&p.timestamp<=now0+2000?p.timestamp:now0,age=Math.max(0,Math.round((now0-ts)/1000)); // 측정 시각 기준(받은 시각 아님)
+  // 받은 값 한 줄: 측정 몇 초 전 · 오차 · 속도 · 가장 가까운 역
+  let nc=null,nd=Infinity;{const[x,y]=P([0,0,la,lo]);for(const c of clusters){const d=cDist(c,x,y);if(d<nd){nd=d;nc=c}}}
+  const grade=acc<=50&&sp!=null?'A(GPS)':acc<=150?'B(정확)':acc<500?'C(덜 정확)':'D(기지국)';
+  const rx=`받음 · 측정 ${age}초 전 · 오차 ${dist(acc)} · ${sp==null?'속도 없음':`초속 ${sp.toFixed(1)}m`} · ${grade} · ${nc?`${esc(nc.name)} ${dist(nd)}`:''}`;
+  const key=la.toFixed(6)+','+lo.toFixed(6)+','+acc;
+  if(age>60){flog(`${rx}<br>→ <span class="fl-no">버림</span>: ${age}초 전에 잰 오래된 값(기기가 저장해 둔 위치)`);updStat();return}
+  if(follow.rawKey===key){follow.rawRep=(follow.rawRep||1)+1;flog(`${rx}<br>→ <span class="fl-no">버림</span>: 앞과 똑같은 값 ${follow.rawRep}번째(새로 잰 위치가 아니라 저장된 위치로 봄)`);updStat();return}
+  follow.rawKey=key;follow.rawRep=1;
+  const tr=trkFix(la,lo,acc,nowSvc()-age,sp); // 정차역 확정(위치) — 걸러 내기 전에 모든 값으로, 측정 시각 기준
   if(acc<=150){follow.goodAt=now0;if(follow.low){follow.low=false;follow.fails=0;runFollow()}} // GPS가 다시 잡힘 → 저정밀 보조 끔
-  else if(now0-follow.goodAt<20000)return; // 방금 GPS 위치가 있는데 더 부정확한 값(Wi-Fi·기지국)이 오면 무시
-  if(n>0&&follow.last&&now0-follow.last<n*1000-1500&&acc>150)return; // 주기보다 일찍 온 위치는 무시(정확한 GPS 값은 받음)
+  else if(now0-follow.goodAt<20000){flog(`${rx}<br>→ ${tr} · 화면에는 안 씀(20초 안에 더 정확한 값이 있음)`);updStat();return} // 방금 GPS 위치가 있는데 더 부정확한 값(Wi-Fi·기지국)이 오면 무시
+  if(n>0&&follow.last&&now0-follow.last<n*1000-1500&&acc>150){flog(`${rx}<br>→ ${tr} · 화면에는 안 씀(갱신 주기보다 일찍 온 덜 정확한 값)`);updStat();return} // 주기보다 일찍 온 위치는 무시(정확한 GPS 값은 받음)
   follow.count++;
   follow.last=Date.now();follow.err=null;follow.fails=0;follow.acc=Math.round(p.coords.accuracy);
   {const[x,y]=P([0,0,p.coords.latitude,p.coords.longitude]),pf=follow.fix,now=Date.now();
    if(!pf||Math.hypot(x-pf.x,y-pf.y)>80)follow.moveAt=pf?now:0;
-   if(!pf||Math.hypot(x-pf.x,y-pf.y)>80||now-pf.t>20000||follow.acc<pf.acc)follow.fix={x,y,acc:follow.acc,t:now};else follow.fix.t=now}
+   if(!pf||Math.hypot(x-pf.x,y-pf.y)>80||now-pf.t>20000||follow.acc<pf.acc)follow.fix={x,y,acc:follow.acc,t:ts};else follow.fix.t=ts} // t = 측정 시각
   updRide(p.coords.latitude,p.coords.longitude,Math.round(p.coords.accuracy));
   follow.est=routeEst();
-  if(follow.est&&!fixGood()){estTick();updStat();return} // 지하라 실제 위치가 멈춰 있음 → 시각표 추정 위치 유지
+  if(follow.est&&!fixGood()){const f=follow.fix,why=f.acc>150?`오차 ${dist(f.acc)}로 덜 정확`:Date.now()-f.t>20000?'측정한 지 20초가 넘음':'시각표 위치와 1.5km 넘게 다르고 1분 넘게 안 움직임';flog(`${rx}<br>→ ${tr} · 화면: <span class="fl-est">시각표 추정 유지</span>(${why})`);estTick();updStat();return} // 지하라 실제 위치가 멈춰 있음 → 시각표 추정 위치 유지
   follow.usingEst=false;
-  {const xy=P([0,0,p.coords.latitude,p.coords.longitude]),[la,lo]=XY2LL(...noBack(...xy));
+  {const xy=P([0,0,la,lo]),[la2,lo2]=XY2LL(...noBack(...xy));
    if(follow.holding){let bc=null,bd=Infinity;for(const c of clusters){const d=Math.hypot(c.x-xy[0],c.y-xy[1]);if(d<bd){bd=d;bc=c}}follow.realNear={c:bc,d:bd}} // 점은 멈춰도 글은 실제 위치 기준
-   setMe(la,lo,Math.round(p.coords.accuracy),'따라가기',follow.first?'fit':'follow')}
+   setMe(la2,lo2,Math.round(p.coords.accuracy),'따라가기',follow.first?'fit':'follow')}
+  flog(`${rx}<br>→ ${tr} · 화면: ${follow.holding?'<span class="fl-est">점 멈춤</span>(실제 위치가 지금 점보다 뒤 · 늦어진 만큼 기다림)':'<span class="fl-ok">실제 위치</span>'}`);
   follow.first=false;updStat();
 }
 function onFixErr(e){
@@ -1978,6 +2008,7 @@ function onFixErr(e){
     if(route.res&&route.res.timed){follow.noGeo=true;clearFollowSources();tick();return} // 경로가 있으면 시각표만으로 계속 따라감
     stopFollow();msg(geoErr(e));return}
   follow.err=e;follow.fails++;
+  flog(`위치 못 받음 · ${e&&e.code===3?'응답 시간 초과(지하·실내에서 흔함)':e&&e.code===2?'기기가 위치를 확인 못 함':'오류'} · ${follow.usingEst?'화면: 시각표 추정':'화면: 마지막 위치 그대로'}`);
   if(!follow.low&&follow.fails>=2){follow.low=true;follow.lowAt=Date.now();follow.fails=0;runFollow()} // GPS가 안 잡히면 Wi-Fi·기지국 위치로
   updStat();
 }
@@ -1997,7 +2028,7 @@ function updStat(){
       :`<b>${nm(e.prev)}</b> → <b>${nm(e.next)}</b> (${t>=e.arrA-30?'곧 도착':`${mn(e.arrA-t)}분 뒤 도착 예정`}${late})`;
     const lc=TRK.log.length?TRK.log.at(-1):null;
     el.className='';
-    el.innerHTML=`<i style="background:#f59e0b"></i>${where}<br>시각표로 추정한 위치 · ${follow.noGeo?'기기 위치를 받을 수 없어 경로 시각표로만 따라감':'GPS가 안 잡혀(지하) 경로 시각표 기준'}${lc?` · ${esc(lc.name)} 위치로 확인 ${hm(lc.seen||lc.t)}`:follow.last?` · 마지막 실제 위치 ${Math.round((Date.now()-follow.fix.t)/1000)}초 전`:''}${follow.holding?' · 늦어진 만큼 점이 잠시 멈춤':''}`;
+    el.innerHTML=`<i style="background:#f59e0b"></i>${where}<br>시각표로 추정한 위치 · ${follow.noGeo?'기기 위치를 받을 수 없어 경로 시각표로만 따라감':'정확한 위치가 없어 시각표로 추정'}${dl&&Math.abs(dl)<60?` · 지연 ${sgn(dl)}`:''}${lc?` · ${esc(lc.name)} 위치로 확인 ${hm(lc.seen||lc.t)}`:follow.last?` · 마지막 실제 위치 ${Math.round((Date.now()-follow.fix.t)/1000)}초 전`:''}${follow.holding?' · 늦어진 만큼 점이 잠시 멈춤':''}`;
     return;
   }
   if(follow.noGeo){el.className='err';el.innerHTML='기기 위치를 받을 수 없어 경로 시각표로 따라가는 중입니다. 지금은 경로 시간대(출발 15분 전 ~ 도착 2분 뒤)가 아니라 위치를 추정할 수 없습니다. 경로에서 "지금 출발"로 다시 찾거나 이전·다음 열차를 고르세요.';return}
@@ -2008,8 +2039,8 @@ function updStat(){
   const hms=[d.getHours(),d.getMinutes(),d.getSeconds()].map(v=>String(v).padStart(2,'0')).join(':');
   const left=Math.max(0,Math.ceil((follow.nextAt-Date.now())/1000));
   el.className=follow.err?'err':'';
-  const rn=follow.holding&&follow.realNear;
-  el.innerHTML=`<i></i>${rn?`<b>${esc(rn.c.name)}</b> ${dist(rn.d)}(실제 위치)`:t?`<b>${esc(t.c.name)}</b> ${dist(t.d)}`:''}${ride.lines.size?` · <span class="rideTag">주행 중: ${[...ride.lines].map(l=>esc(lname(l))).join('·')}</span>`:''}<br>${hms} 갱신 (${follow.count}회)${n>0?` · 다음 갱신 ${left}초 후`:' · 움직이면 갱신'}${follow.acc?` · 오차 ${dist(follow.acc)}`:''}${follow.low?' · 저정밀':''}${follow.err?` · 최근 시도 실패(${why(follow.err)})`:''}${follow.holding?' · 늦어진 만큼 점이 잠시 멈춤':''}${tip}`;
+  const rn=follow.holding&&follow.realNear,fa=follow.fix?Math.round((Date.now()-follow.fix.t)/1000):0,fresh=follow.fix&&fa<=20&&follow.fix.acc<=150;
+  el.innerHTML=`<i${fresh?'':' style="background:#9ca3af"'}></i>${fresh?'정확한 위치 · ':`마지막 위치(${fa}초 전 측정) · `}${rn?`<b>${esc(rn.c.name)}</b> ${dist(rn.d)}(실제 위치)`:t?`<b>${esc(t.c.name)}</b> ${dist(t.d)}`:''}${ride.lines.size?` · <span class="rideTag">주행 중: ${[...ride.lines].map(l=>esc(lname(l))).join('·')}</span>`:''}<br>${hms} 받음 (${follow.count}회)${n>0?` · 다음 갱신 ${left}초 후`:' · 움직이면 갱신'}${follow.acc?` · 오차 ${dist(follow.acc)}`:''}${follow.low?' · 저정밀':''}${follow.err?` · 최근 시도 실패(${why(follow.err)})`:''}${follow.holding?' · 늦어진 만큼 점이 잠시 멈춤':''}${tip}`;
 }
 $('vFollow').addEventListener('click',()=>follow.on?stopFollow():startFollow());
 fInt.addEventListener('change',()=>{try{localStorage.setItem('followInterval',fInt.value)}catch(e){}if(follow.on)runFollow()});
