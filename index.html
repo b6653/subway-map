@@ -385,8 +385,6 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <button class="rdi" data-act="fol" role="menuitem" aria-label="따라가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 20l-7-3.5L5 20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>따라가기</span></button>
         <button class="rdi" data-act="route" role="menuitem" aria-label="경로찾기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>경로찾기</span></button>
         <button class="rdi" data-act="rclr" role="menuitem" aria-label="경로 지우기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 18H13M9 12h4M9 6h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M15 9l6 6M21 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>경로 지우기</span></button>
-        <button class="rdi" data-act="zin" role="menuitem" aria-label="확대"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>확대</span></button>
-        <button class="rdi" data-act="zout" role="menuitem" aria-label="축소"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>축소</span></button>
         <button class="rdi" data-act="fs" role="menuitem" aria-haspopup="true" aria-expanded="false" aria-controls="fsPick" aria-label="글자 크기"><b class="fsg" aria-hidden="true"><small>가</small>가</b><span>글자 크기</span></button>
         <div class="fspick" id="fsPick" role="radiogroup" aria-label="지도 글자 크기" hidden><button data-fs="0" role="radio" style="font-size:13px">보통</button><button data-fs="1" role="radio" style="font-size:15px">크게</button><button data-fs="2" role="radio" style="font-size:17px">아주 크게</button></div>
         <button class="rdx" data-act="close" aria-label="메뉴 닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
@@ -407,8 +405,8 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
           <option value="0">움직일 때마다</option>
           <option value="5">5초</option>
           <option value="10">10초</option>
+          <option value="20">20초</option>
           <option value="30">30초</option>
-          <option value="60">1분</option>
         </select>
         <div id="fStat" aria-live="polite">위치 찾는 중…</div>
         <details class="flog" id="fLogD" open><summary>수신 기록 (받은 값 → 판단)</summary><ol id="fLog"></ol></details>
@@ -484,7 +482,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>데이터: <a href="https://github.com/minseok852/subway-etl">minseok852/subway-etl</a>의 station_nodes.csv·station_edges.csv. 원본은 서울교통공사 열차운행시각표 등 공공데이터(공공누리 제1유형)이며, 일부 역 좌표는 Wikidata 값입니다. 한강 수면은 <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap 기여자</a>(ODbL) 데이터의 한강·여의도 샛강 다중 폴리곤을 약 8m 오차 이내로 단순화해 그렸습니다. 하류 끝(김포·일산 경계)은 데이터 범위에서 잘려 직선으로 닫았습니다. 초록 음영은 해발 100m 이상 지역을 100m 단위로 겹쳐 칠한 것으로(높을수록 진함), Copernicus DEM GLO-90(약 90m 격자)에서 만들었습니다: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. 표면 모델이라 건물 높이가 섞일 수 있어 아주 작은 조각(0.15㎢ 미만)은 뺐습니다. 축척 막대가 500m 이하로 확대되면 화면 가운데에서 가장 가까운 역의 반경 750m 도로·건물·공원·출구(그 역 출구만)와 지명·건물·주요 시설 이름도 같은 OpenStreetMap 데이터로 그립니다(수도권 전 역).</p>
         <p>선은 이웃한 두 역을 곧게 이은 것이라, 실제 선로의 곡선은 생략되어 있습니다. 소요시간 '시각표'는 열차운행시각표 실측값, '추정'은 데이터 제공자가 추정한 값입니다. 급행 열차(1·4·9호선, 수인분당선, 경의·중앙선, 경춘선)는 시각표의 정차역 기준으로 타며, 경로 결과에 '급행'으로 표시합니다.</p>
         <p>열차 시각: <a href="https://www.data.go.kr/data/15098251/fileData.do">서울교통공사 서울 도시철도 열차운행시각표</a>(1~9호선, 2026.9.1 기준, 공공데이터포털), 코레일 광역전철 평일·휴일 시각표(1호선·4호선 코레일 구간 2026.9.1·8.22, 수인분당선 8.22, 경의·중앙선·경춘선·서해선 8.26, 경강선 3.23 시행. 토·일·공휴일은 휴일 시각표. 급행 열차 포함, ITX-청춘은 빠짐), 인천교통공사 인천 1호선 평일·토휴일 시각표, 7호선 평일·토휴일 시각표(서울교통공사 자료와 대조), 신분당선 역별 평일·공휴일 시각표(2026.11.6 시행, 토요일도 공휴일 시각표로 계산). 환승 걷기 시간: 서울교통공사 환승역거리·소요시간 정보(2026.8.31, 보행속도 1.2m/s 기준, 최소 1분). 시각표가 없는 노선은 평소 배차 간격으로 추정합니다.</p>
-        <p class="ver">버전 2026.12.12-3 · ☰ 오른쪽 위·⇅ 아래 가운데, 따라가기: 갈 수 없는 위치 걸러 내기</p>
+        <p class="ver">버전 2026.12.14-2 · 갱신 주기 20초, 메뉴 확대·축소 빼기, 메뉴가 시간 막대를 가리지 않게</p>
       </div></div>
     </aside>
   </div>
@@ -1150,7 +1148,7 @@ function render(){
   }
   const UIB=uiBoxes();LB.push(...UIB);
   L+=routeTimeLabels(w,h,k,LB);
-  if(me){const sx=w/2+(me.x-view.x)*k,sy=h/2+(me.y-view.y)*k;L+=`<text class="lbl s" style="fill:var(--acc)" x="${(sx-12).toFixed(1)}" y="${(sy+24+FO()).toFixed(1)}" text-anchor="end">내 위치</text>`}
+  if(me&&!follow.on){const sx=w/2+(me.x-view.x)*k,sy=h/2+(me.y-view.y)*k;L+=`<text class="lbl s" style="fill:var(--acc)" x="${(sx-12).toFixed(1)}" y="${(sy+24+FO()).toFixed(1)}" text-anchor="end">내 위치</text>`}
   // 축척 막대
   const nice=niceScale(w,k);
   const px=(nice*k).toFixed(0)+'px',km=nice>=1000,num=v=>km?String(+(v/1000).toFixed(2)):String(Math.round(v));
@@ -1689,12 +1687,13 @@ let lastNear=null;
 function setMe(lat,lon,acc,label,mode='fit'){
   if(!isFinite(lat)||!isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){msg('좌표를 읽을 수 없습니다. "37.8546, 126.7875"처럼 입력해 주세요.');return}
   const ranked=clusters.map(c=>({c,d:Math.min(...c.ns.map(n=>hav(lat,lon,n.lat,n.lon)))})).sort((a,b)=>a.d-b.d).slice(0,3);
-  const[x,y]=P([0,0,lat,lon]),near=ranked[0].c;
-  let g='';
-  if(acc)g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${acc}" fill="var(--acc)" fill-opacity=".1" stroke="var(--acc)" stroke-opacity=".5" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+  let[x,y]=P([0,0,lat,lon]);const near=ranked[0].c;
   const fol=follow.on; // 따라가기 중: 가까운 역 점선·역 이름 깜빡임 없이 내 위치만 깜빡임
+  if(fol)[x,y]=snapLine(x,y); // 따라가기 중 내 위치는 늘 노선 위(경로 선 300m 안이면 경로 선, 아니면 가장 가까운 노선)
+  let g='';
+  if(acc&&!fol)g+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${acc}" fill="var(--acc)" fill-opacity=".1" stroke="var(--acc)" stroke-opacity=".5" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
   if(!fol)g+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)}L${near.x.toFixed(1)} ${near.y.toFixed(1)}" stroke="var(--acc)" stroke-width="2.5" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>`;
-  g+=fol?`<g class="blink">${dot(x,y,22,'#fff')+dot(x,y,16,'var(--acc)')}</g>`:dot(x,y,22,'#fff')+dot(x,y,16,'var(--acc)');
+  g+=fol?`<g class="blink">${dot(x,y,22,'#fff')}${dot(x,y,16,follow.meCol||'var(--acc)').replace('<path ','<path class="mecore" ')}</g>`:dot(x,y,22,'#fff')+dot(x,y,16,'var(--acc)'); // 따라가기 중 점 색 = 따라가기 창 상태 점 색(초록·주황·회색)
   $('gMe').innerHTML=g;
   me={x,y,name:'내 위치',t:Date.now(),near,d:ranked[0].d,acc};
   hereToRoute(near,ranked[0].d,acc);
@@ -1883,8 +1882,20 @@ function fixGood(){
 }
 // ── 지도 점이 경로를 따라 뒤로 튀지 않게 (2026-12-11) ──
 // 실제 위치나 다시 계산한 시각표 위치가 지금 보이는 점보다 '뒤'면, 점은 그 자리에 잠시 멈춤(앞 위치가 따라잡으면 다시 움직임).
-// 열차를 타고 가는 동안만(승차역 대기·도착 뒤는 제외). 예외 — 바로 그 위치로 옮김: 지금 구간 선에서 300m 넘게 벗어남(잘못 탔거나 내림) · 1.5km 넘게 뒤 · 2분 넘게 멈춤 · 다른 구간(환승)
+// 열차를 타고 가는 동안만(승차역 대기·도착 뒤는 제외). 예외 — 바로 그 위치로 옮김: 1.5km 넘게 뒤 · 2분 넘게 멈춤 · 다른 구간(환승)
 const NOBACK={off:300,back:1500,ms:120000};
+// 따라가기 중 내 위치를 노선 위로: 지금 구간 선 → 경로 선(300m 안) → 전체 노선 중 가장 가까운 선
+function segNear(ax,ay,bx,by,x,y){const vx=bx-ax,vy=by-ay,l2=vx*vx+vy*vy,u=l2?Math.max(0,Math.min(1,((x-ax)*vx+(y-ay)*vy)/l2)):0,qx=ax+vx*u,qy=ay+vy*u;return[qx,qy,Math.hypot(x-qx,y-qy)]}
+function snapLine(x,y){
+  let best=[x,y,Infinity];
+  const eL=follow.est&&follow.est.leg; // 지금 타고 있는 구간 선이 먼저(점이 뒤로 가지 않게 재는 선과 같게)
+  if(eL)for(let i=1;i<eL.ns.length;i++){const A=eL.ns[i-1],B=eL.ns[i],q=segNear(A.px,A.py,B.px,B.py,x,y);if(q[2]<best[2])best=q}
+  if(best[2]<=300)return[best[0],best[1]];
+  if(route.res)for(const L of route.res.legs)for(let i=1;i<L.ns.length;i++){const A=L.ns[i-1],B=L.ns[i],q=segNear(A.px,A.py,B.px,B.py,x,y);if(q[2]<best[2])best=q}
+  if(best[2]<=300)return[best[0],best[1]];
+  for(const e of edges){const A=nodes[e.a],B=nodes[e.b];if(A.px==null||B.px==null)continue;const q=segNear(A.px,A.py,B.px,B.py,x,y);if(q[2]<best[2])best=q}
+  return best[2]<Infinity?[best[0],best[1]]:[x,y];
+}
 function legAlong(L,x,y){ // 구간 선 위 가장 가까운 점: 구간 시작부터 거리 d, 선까지 거리 off
   const ns=L.ns;let acc=0,best={d:0,off:Math.hypot(x-ns[0].px,y-ns[0].py)};
   for(let i=1;i<ns.length;i++){const A=ns[i-1],B=ns[i],vx=B.px-A.px,vy=B.py-A.py,l2=vx*vx+vy*vy,l=Math.sqrt(l2);
@@ -1896,7 +1907,7 @@ function noBack(x,y){
   const e=follow.est,sh=follow.shown,now=Date.now();follow.holding=false;
   if(!e||!e.leg||e.st==='wait'||e.st==='done'){follow.shown=null;return[x,y]} // 승차역에서 기다릴 때·도착한 뒤(걷는 중)는 그대로
   const a=legAlong(e.leg,x,y);
-  if(a.off>NOBACK.off){follow.shown=null;return[x,y]}
+  // (2026-12-14) 내 위치는 늘 노선 위에 그리므로, 선에서 멀리 떨어진 값도 선 위 위치로 보고 같은 규칙을 씀
   if(sh&&sh.leg===e.leg&&a.d<sh.d&&sh.d-a.d<=NOBACK.back){
     if(!sh.holdAt)sh.holdAt=now;
     if(now-sh.holdAt<NOBACK.ms){follow.holding=true;return[sh.x,sh.y]}
@@ -1915,7 +1926,8 @@ function estTick(){
   setMe(la,lo,null,'시각표 추정',first?'fit':'follow');
 }
 const fInt=$('fInt');
-try{const v=localStorage.getItem('followInterval');if(v!==null&&[...fInt.options].some(o=>o.value===v))fInt.value=v}catch(e){}
+try{let v=localStorage.getItem('followInterval');if(v==='60')v='30'; // 1분은 없앰(2026-12-14) → 30초
+  if(v!==null&&[...fInt.options].some(o=>o.value===v))fInt.value=v}catch(e){}
 function clearFollowSources(){
   if(follow.watch!==null){navigator.geolocation.clearWatch(follow.watch);follow.watch=null}
   if(follow.timer){clearInterval(follow.timer);follow.timer=null}
@@ -1945,7 +1957,7 @@ function runFollow(){
 function startFollow(){
   if(!navigator.geolocation){msg('이 브라우저는 위치 기능을 지원하지 않습니다.');return}
   follow.on=true;follow.first=true;follow.last=0;follow.err=null;follow.fails=0;follow.low=false;follow.count=0;follow.nextAt=0;
-  follow.fix=null;follow.moveAt=0;follow.goodAt=0;follow.noGeo=false;follow.est=null;follow.estAt=0;follow.usingEst=false;follow.shown=null;follow.holding=false;follow.rawKey='';follow.rawRep=0;follow.lastSrc='';FLOG.length=0;{const ol=$('fLog');if(ol)ol.innerHTML=''}
+  follow.fix=null;follow.moveAt=0;follow.goodAt=0;follow.noGeo=false;follow.est=null;follow.estAt=0;follow.usingEst=false;follow.shown=null;follow.holding=false;follow.rawKey='';follow.rawRep=0;follow.lastSrc='';follow.meCol='';FLOG.length=0;{const ol=$('fLog');if(ol)ol.innerHTML=''}
   $('toast').hidden=true;
   $('vFollow').setAttribute('aria-pressed','true');$('fbar').hidden=false;
   if(tapMode)setTap(false);
@@ -2023,7 +2035,9 @@ function onFixErr(e){
   if(!follow.low&&follow.fails>=2){follow.low=true;follow.lowAt=Date.now();follow.fails=0;runFollow()} // GPS가 안 잡히면 Wi-Fi·기지국 위치로
   updStat();
 }
-function updStat(){
+// 따라가기 창 상태 점 색(초록 정확한 위치·주황 시각표 추정·회색 오래된 위치)을 지도의 내 위치 점에도
+function updStat(){updStat0();const i=$('fStat').querySelector('i'),c=$('gMe').querySelector('.mecore');if(i){follow.meCol=getComputedStyle(i).backgroundColor;if(c)c.setAttribute('stroke',follow.meCol)}}
+function updStat0(){
   const el=$('fStat');
   const why=e=>!e?'':e.code===3?'응답 시간 초과':e.code===2?'기기가 위치를 확인 못 함':'오류';
   const e=follow.usingEst&&follow.est;
@@ -2076,6 +2090,9 @@ function openRadial(cx,cy,kbd){
   const items=[...rad.querySelectorAll('.rdi:not([hidden])')],n=items.length;
   const w=W(),h=H(),R=n>6?124:n>5?108:RAD_R,pad=34; // 6·7개면 반지름을 키워 겹치지 않게
   cx=Math.min(Math.max(cx,R+pad),w-R-pad);
+  // 위쪽 시간 막대(경로 결과)와 겹치지 않게: 맨 위 버튼(반지름 R 위, 버튼 반 27px + 이름 여유)이 막대 아래로 오도록 가운데를 내림
+  {const rb=$('rBar');if(rb&&!rb.hidden){const mb=box.getBoundingClientRect();let bot=0;rb.querySelectorAll('button,.rchip').forEach(b=>{const r=b.getBoundingClientRect();if(r.width)bot=Math.max(bot,r.bottom-mb.top)});
+    if(bot)cy=Math.max(cy,Math.min(bot+10+27+R,h-pad-108))}}
   const up=cy>R+pad+20; // 위쪽에 자리가 있으면 위로 반원, 없으면 아래로
   cy=up?Math.min(cy,h-pad-108):Math.max(cy,pad+108); // 글자 크기 선택 줄(가운데 X 반대쪽, 양 끝 항목 이름 아래)이 들어갈 자리
   const fp=$('fsPick');fp.hidden=true;fp.style.top=up?'52px':'-106px';rad.querySelector('[data-act="fs"]').setAttribute('aria-expanded','false');
@@ -2093,7 +2110,7 @@ $('radial').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act;
   if(act==='fs'){const fp=$('fsPick');fp.hidden=!fp.hidden;b.setAttribute('aria-expanded',String(!fp.hidden));if(!fp.hidden)fp.querySelector(`[data-fs="${FSZ}"]`).focus({preventScroll:true});return}
   if(act==='close'){closeRadial();$('tog').focus({preventScroll:true});return}
-  if(act==='zin'||act==='zout'){zoomAt(act==='zin'?ZSTEP:1/ZSTEP,radC.x,radC.y);return} // 확대·축소는 메뉴를 연 채로 누른 곳 기준
+  // (확대·축소는 2026-12-14 메뉴에서 뺌 — 두 손가락·휠로) 곳 기준
   closeRadial();
   if(act==='rclr'){clearRoute();return}
   if(act==='route'){pickMode(!pick.on);return} // 경로찾기: 경로 화면으로 가지 않고 지도에서 역을 눌러 고름
