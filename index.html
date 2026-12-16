@@ -496,8 +496,8 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>열차 시각: <a href="https://www.data.go.kr/data/15098251/fileData.do">서울교통공사 서울 도시철도 열차운행시각표</a>(1~9호선, 2026.9.1 기준, 공공데이터포털), 코레일 광역전철 평일·휴일 시각표(1호선·4호선 코레일 구간 2026.9.1·8.22, 수인분당선 8.22, 경의·중앙선·경춘선·서해선 8.26, 경강선 3.23 시행. 토·일·공휴일은 휴일 시각표. 급행 열차 포함, ITX-청춘은 빠짐), 인천교통공사 인천 1호선 평일·토휴일 시각표, 7호선 평일·토휴일 시각표(서울교통공사 자료와 대조), 신분당선 역별 평일·공휴일 시각표(2026.11.6 시행, 토요일도 공휴일 시각표로 계산). 환승 걷기 시간: 서울교통공사 환승역거리·소요시간 정보(2026.8.31, 보행속도 1.2m/s 기준, 최소 1분). 시각표가 없는 노선은 평소 배차 간격으로 추정합니다.</p>
         <p>실시간 열차 위치: <a href="https://data.seoul.go.kr/dataList/OA-12601/A/1/datasetView.do">서울특별시 지하철 실시간 열차 위치정보</a>(서울 열린데이터광장). 인증키는 중계 서버에만 두고 앱에는 넣지 않음. 열차번호는 위 시각표 원본의 열차번호로 연결.</p>
         <p>빠른 환승: <a href="https://www.data.go.kr/data/15151816/fileData.do">국토교통부 철도역 빠른 환승 정보</a>(2026.11.13, 공공데이터포털). "빠른 환승 6-4"는 6번째 칸 4번 문에서 내리면 갈아타는 길이 가장 가깝다는 뜻입니다.</p>
-        <p>빠른 하차: <a href="https://www.data.go.kr/data/15143840/openapi.do">서울교통공사 빠른하차정보</a>(2024.12.31 기준, 공공데이터포털, 1~8호선 서울교통공사 역). 지도의 도착역·환승역 아래 "계 7-4"는 계단, 그 아래 줄 "자 3-4"는 에스컬레이터(자동계단)와 가장 가까운 칸-문입니다. 경로 화면에는 엘리베이터까지 모두 보여 줍니다. 서울교통공사 역이 아닌 곳(코레일 노선·9호선 등)은 출구 정보가 없어, 그 역의 빠른 환승 칸(환승 통로와 가까운 칸)을 "환 3-1"처럼 참고로 보여 줌(출구와 다를 수 있음). 타고 온 방향 자료가 없으면 반대 방향 자료의 칸을 그대로 씀.</p>
-        <p class="ver">버전 2026.12.16-2 · 출구 정보 없는 역은 환승 통로 칸(참고)</p>
+        <p>빠른 하차: <a href="https://www.data.go.kr/data/15143840/openapi.do">서울교통공사 빠른하차정보</a>(2024.12.31 기준, 공공데이터포털, 1~8호선 서울교통공사 역). 지도에서는 마지막 열차를 타는 역(출발역 또는 마지막 환승역) 아래에 도착역의 "자 3-4"(에스컬레이터·자동계단), 그 아래 줄 "계 7-4"(계단)와 가장 가까운 칸-문을 보여 줍니다. 두 칸이 똑같으면 "자·계 1-1·10-4" 한 줄로 씁니다. 경로 화면에는 엘리베이터까지 모두 보여 줍니다. 서울교통공사 역이 아닌 곳(코레일 노선·9호선 등)이나 계단·에스컬레이터 정보가 없는 역(예: 4호선 이촌)은, 그 역의 빠른 환승 칸(환승 통로와 가까운 칸)을 "환 3-1"처럼 참고로 보여 줌(출구와 다를 수 있음). 타고 온 방향 자료가 없으면 반대 방향 자료의 칸을 그대로 씀.</p>
+        <p class="ver">버전 2026.12.16-5 · 자 먼저, 같으면 자·계 한 줄</p>
       </div></div>
     </aside>
   </div>
@@ -968,7 +968,10 @@ function quickExit(la){
   // 방향 = 열차가 가는 쪽 다음 역. 타고 온 쪽(직전 역)이 아닌 쪽, 종착역이면 그 역 이름 그대로인 항목
   let d=dirs.length===1?dirs[0]:(dirs.filter(x=>x!==pn)[0]);if(!d)return null;
   const by={s:[],e:[],v:[]};for(const v of rows)if(v[0]===d&&!by[v[1]].includes(v[2]))by[v[1]].push(v[2]);
-  if(!by.s.length&&!by.e.length&&!by.v.length)return null;
+  if(!by.s.length&&!by.e.length){ // 계단·에스컬레이터 정보가 없으면(엘리베이터만 등) 환승 통로 칸을 참고로, 엘리베이터는 함께 (예: 4호선 이촌)
+    const ref=quickExitRef(la,S,prev);if(ref)return{...ref,elev:by.v};
+    if(!by.v.length)return null;
+  }
   return{at:S.c.name,dir:d,stair:by.s,esc:by.e,elev:by.v};
 }
 // KPI
@@ -1131,11 +1134,13 @@ function routeTimeLabels(w,h,k,boxes){
   const r=route.res;if(!r||!r.timed)return'';
   const S=(x,y)=>[w/2+(x-view.x)*k,h/2+(y-view.y)*k];
   const qt=l=>l&&l.qx?`빠른 환승 ${l.qx.txt}`:''; // 갈아타기 전 구간의 승차역(출발·환승역) 시각 아래에
-  // 빠른 하차(지도): 계단 '계' 줄, 그 아래 에스컬레이터 '자'(자동계단) 줄 — 엘리베이터는 경로 화면에만 (2026-12-15)
-  const qe=q=>!q?[]:q.ref?[`환 ${q.xfer.slice(0,4).map(x=>x.t).join('·')}`]:[q.stair.length?`계 ${q.stair.join('·')}`:'',q.esc.length?`자 ${q.esc.join('·')}`:''].filter(Boolean); // 환 = 빠른 하차 정보가 없어 환승 통로 칸(참고)
-  const items=[{c:r.from,t:`${r.from.name} 출발 ${hhmm(r.depart)}`,xp:r.legs[0].exp,at:`${r.from.name} 출발 `,aw:hhmm(r.depart),sub:[qt(r.legs[0])].filter(Boolean)}]; // 급행: 출발 시각 아래
-  r.legs.forEach((l,i)=>{if(i>0){const c=l.ns[0].c,pre=`${c.name} 환승 ${hhmm(r.legs[i-1].arr)}`;items.push({c,t:`${pre}→${hhmm(l.dep)}`,xp:l.exp,at:`${pre}→`,aw:hhmm(l.dep),sub:[...(r.legs[i-1].qe&&r.legs[i-1].qe.ref?[]:qe(r.legs[i-1].qe)),qt(l)].filter(Boolean)})}}); // 환승역: 빠른 하차(내리는 열차) 다음 빠른 환승
-  items.push({c:r.to,t:`${r.to.name} 도착 ${hhmm(r.arrive)}`,sub:qe(r.qe)});
+  // 빠른 하차(지도): 에스컬레이터 '자'(자동계단) 줄, 그 아래 계단 '계' 줄, 칸이 같으면 '자·계' 한 줄 — 엘리베이터는 경로 화면에만 (2026-12-16)
+  const qe=q=>!q?[]:q.ref?[`환 ${q.xfer.slice(0,4).map(x=>x.t).join('·')}`]:q.stair.length&&q.stair.join()===q.esc.join()?[`자·계 ${q.esc.join('·')}`]:[q.esc.length?`자 ${q.esc.join('·')}`:'',q.stair.length?`계 ${q.stair.join('·')}`:''].filter(Boolean); // 에스컬레이터(자) 줄 먼저, 계단(계) 다음. 칸이 똑같으면 한 줄 // 환 = 빠른 하차 정보가 없어 환승 통로 칸(참고)
+  // 어느 칸에 탈지는 그 열차를 타는 역(출발·환승역) 아래에 (2026-12-16 통일): 다음 환승이 있으면 빠른 환승, 마지막 구간이면 도착역 빠른 하차(계·자, 없으면 환)
+  const board=(l,i)=>(i<r.legs.length-1?[qt(l)]:qe(l.qe)).filter(Boolean);
+  const items=[{c:r.from,t:`${r.from.name} 출발 ${hhmm(r.depart)}`,xp:r.legs[0].exp,at:`${r.from.name} 출발 `,aw:hhmm(r.depart),sub:board(r.legs[0],0)}]; // 급행: 출발 시각 아래
+  r.legs.forEach((l,i)=>{if(i>0){const c=l.ns[0].c,pre=`${c.name} 환승 ${hhmm(r.legs[i-1].arr)}`;items.push({c,t:`${pre}→${hhmm(l.dep)}`,xp:l.exp,at:`${pre}→`,aw:hhmm(l.dep),sub:board(l,i)})}}); // 환승역: 갈아탈 열차에서 탈 칸
+  items.push({c:r.to,t:`${r.to.name} 도착 ${hhmm(r.arrive)}`,sub:[]}); // 도착역: 칸 정보는 그 열차를 탄 역에 (경로 화면 하차 줄에는 있음)
   // 피할 것: 경로에 이름이 표시되는 역(경유 등)의 이름 상자, 먼저 놓은 시각 상자. 출발·환승·도착역은 이름 대신 이 글자를 씀
   const occ=[],f=13+FO(),by=4+FO()/2,d=f+3,xf=10+FSZ,xh=xf+2,qh=13+2*FSZ+3; // 글자 크기·한 줄 높이·'급행' 글자
   const TL=timeLblC();
@@ -1444,7 +1449,7 @@ function showRoute(fit=true){
     out.innerHTML=`<p class="hint">${route.ex.size?'제외한 노선 때문에 ':''}이어지는 경로를 찾지 못했습니다.${fix.length?' 아래 노선을 다시 포함하면 갈 수 있습니다.':''}</p>${fix.length?`<div class="rfix">${fix.map(inl).join('')}</div>`:''}`;
     applyLines();schedule();return;
   }
-  r.legs.forEach((l,i)=>{l.qx=quickXfer(l,r.legs[i+1])}); // 빠른 환승: 갈아타기 전 구간마다(그 구간 승차역에 표시)
+  r.legs.forEach((l,i)=>{l.qx=quickXfer(l,r.legs[i+1])}); // 빠른 환승: 갈아타기 전 구간마다(그 구간 승차역에 표시). 마지막 구간 승차역에는 도착역 빠른 하차 (어느 칸에 탈지는 타는 역에)
   r.legs.forEach(l=>{l.qe=quickExit(l)});r.qe=r.legs.at(-1).qe; // 빠른 하차: 구간마다 내리는 역(환승역·도착역). 서울교통공사 역은 계단·에스컬레이터, 그 밖은 환승 통로 칸(참고)
   route.res=r;route.H=new Set();
   r.legs.forEach(l=>l.ns.forEach(n=>route.cs.add(n.c)));
@@ -1459,15 +1464,15 @@ function showRoute(fit=true){
     `<div class="rsum"><b>약 ${mm(r.arrive-r.depart)}</b><span>환승 ${r.tf}회 · ${r.stops}개 역${r.via?` · ${esc(r.via.name)} 경유`:''}</span></div>`+
     (tsel.mode!=='arr'&&r.firstWait>2*3600?`<p class="hint" style="color:#b45309">운행이 끝난 시간이라 첫차 기준으로 계산했습니다.</p>`:'')+`<ol class="rsteps">`;
   // 빠른 하차 글(경로 화면): 계단·에스컬레이터·엘리베이터 모두
-  function qeTxt(q){if(q&&q.ref)return`(참고) 환승 통로 쪽 ${q.xfer.map(x=>`<b>${esc(x.t)}</b>(${x.to.map(l=>esc(lname(l))).join('·')})`).join(' · ')} <small>· 이 역은 출구 정보가 없어 환승 통로와 가까운 칸${q.other?' (반대 방향 열차 기준 자료)':''}</small>`;return q?[['계단',q.stair],['에스컬레이터',q.esc],['엘리베이터',q.elev]].filter(x=>x[1].length).map(x=>`${x[0]} <b>${x[1].map(esc).join('·')}</b>`).join(' · '):''}
+  function qeTxt(q){if(q&&q.ref)return`(참고) 환승 통로 쪽 ${q.xfer.map(x=>`<b>${esc(x.t)}</b>(${x.to.map(l=>esc(lname(l))).join('·')})`).join(' · ')} ${q.elev&&q.elev.length?` · 엘리베이터 <b>${q.elev.map(esc).join('·')}</b>`:''} <small>· 이 역은 계단 출구 정보가 없어 환승 통로와 가까운 칸${q.other?' (반대 방향 열차 기준 자료)':''}</small>`;return q?[['계단',q.stair],['에스컬레이터',q.esc],['엘리베이터',q.elev]].filter(x=>x[1].length).map(x=>`${x[0]} <b>${x[1].map(esc).join('·')}</b>`).join(' · '):''}
   r.legs.forEach((l,i)=>{
     const stp=new Set(l.stops||l.ns);
     const mid=l.ns.slice(1,-1).map(n=>n.c===r.via?`<b>${esc(n.name)}(경유)</b>`:l.exp&&!stp.has(n)?`<s class="pass" title="통과">${esc(n.name)}</s>`:esc(n.name)).join(' · ');
     const tm=`<span class="tm">${hhmm(l.dep)}</span>`;
-    const head=l.tfBefore?`${tm}<span class="st">${esc(l.ns[0].name)}</span> 환승 ${badge(l.tfBefore.from,i>0&&r.legs[i-1].exp)} → ${badge(l.line,l.exp)}${l.est?E:''}${i>0&&r.legs[i-1].qe&&!r.legs[i-1].qe.ref?`<br><span class="qx qe">빠른 하차 ${qeTxt(r.legs[i-1].qe)}</span>`:''}<br><span class="m">걷기 약 ${mm(l.tfBefore.walk)} · 기다리기 약 ${mm(Math.max(0,l.wait))} · ${esc(l.dir)}</span>`
+    const head=l.tfBefore?`${tm}<span class="st">${esc(l.ns[0].name)}</span> 환승 ${badge(l.tfBefore.from,i>0&&r.legs[i-1].exp)} → ${badge(l.line,l.exp)}${l.est?E:''}<br><span class="m">걷기 약 ${mm(l.tfBefore.walk)} · 기다리기 약 ${mm(Math.max(0,l.wait))} · ${esc(l.dir)}</span>`
                          :`${tm}<span class="st">${esc(l.ns[0].name)}</span> 승차 ${badge(l.line,l.exp)}${l.est?E:''} <span class="m">${esc(l.dir)}</span>`;
     h+=`<li${l.tfBefore?' class="tf"':''} style="--c:${COLOR[l.line]||'#888'}">${head}<br>`+
-       `<span class="m">${l.exp?`급행 · ${l.stops.length-1}개 역 정차(${l.ns.length-1}개 역 구간)`:`${l.ns.length-1}개 역`} · 약 ${mm(l.s)} · ${hhmm(l.arr)} 도착</span>${l.qx?`<br><span class="qx">빠른 환승 <b>${esc(l.qx.txt)}</b> (${esc(l.qx.at)}에서 ${esc(lname(l.qx.to))} 환승)</span>`:''} <button class="rxb" data-exl="${esc(l.line)}" aria-label="${esc(lname(l.line))} 빼고 다시 찾기">이 노선 빼고 다시 찾기</button>${mid?`<details><summary>지나는 역 보기</summary><span class="m">${mid}</span></details>`:''}</li>`;
+       `<span class="m">${l.exp?`급행 · ${l.stops.length-1}개 역 정차(${l.ns.length-1}개 역 구간)`:`${l.ns.length-1}개 역`} · 약 ${mm(l.s)} · ${hhmm(l.arr)} 도착</span>${l.qx?`<br><span class="qx">빠른 환승 <b>${esc(l.qx.txt)}</b> (${esc(l.qx.at)}에서 ${esc(lname(l.qx.to))} 환승)</span>`:''}${i===r.legs.length-1&&l.qe?`<br><span class="qx qe">빠른 하차 ${qeTxt(l.qe)} <small>(${esc(l.qe.at)}에서 내릴 때)</small></span>`:''} <button class="rxb" data-exl="${esc(l.line)}" aria-label="${esc(lname(l.line))} 빼고 다시 찾기">이 노선 빼고 다시 찾기</button>${mid?`<details><summary>지나는 역 보기</summary><span class="m">${mid}</span></details>`:''}</li>`;
   });
   const last=r.legs.at(-1).ns.at(-1);
   const qe=qeTxt(r.qe);
