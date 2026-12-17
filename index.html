@@ -497,7 +497,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>실시간 열차 위치: <a href="https://data.seoul.go.kr/dataList/OA-12601/A/1/datasetView.do">서울특별시 지하철 실시간 열차 위치정보</a>(서울 열린데이터광장). 인증키는 중계 서버에만 두고 앱에는 넣지 않음. 열차번호는 위 시각표 원본의 열차번호로 연결.</p>
         <p>빠른 환승: <a href="https://www.data.go.kr/data/15151816/fileData.do">국토교통부 철도역 빠른 환승 정보</a>(2026.11.13, 공공데이터포털). "빠른 환승 6-4"는 6번째 칸 4번 문에서 내리면 갈아타는 길이 가장 가깝다는 뜻입니다.</p>
         <p>빠른 하차: <a href="https://www.data.go.kr/data/15143840/openapi.do">서울교통공사 빠른하차정보</a>(2024.12.31 기준, 공공데이터포털, 1~8호선 서울교통공사 역). 지도에서는 마지막 열차를 타는 역(출발역 또는 마지막 환승역) 아래에 도착역의 "자 3-4"(에스컬레이터·자동계단), 그 아래 줄 "계 7-4"(계단)와 가장 가까운 칸-문을 보여 줍니다. 두 칸이 똑같으면 "자·계 1-1·10-4" 한 줄로 씁니다. 경로 화면에는 엘리베이터까지 모두 보여 줍니다. 서울교통공사 역이 아닌 곳(코레일 노선·9호선 등)이나 계단·에스컬레이터 정보가 없는 역(예: 4호선 이촌)은, 그 역의 빠른 환승 칸(환승 통로와 가까운 칸)을 "환 3-1"처럼 참고로 보여 줌(출구와 다를 수 있음). 타고 온 방향 자료가 없으면 반대 방향 자료의 칸을 그대로 씀.</p>
-        <p class="ver">버전 2026.12.17-2 · 따라가기2 이전 신호는 제자리·테두리</p>
+        <p class="ver">버전 2026.12.17-4 · 따라가기2 끊김은 시각표로 추정</p>
       </div></div>
     </aside>
   </div>
@@ -2174,7 +2174,8 @@ const LIVE_EVERY=30000,LIVE_WIN=600,LIVE_MAX_MIN=120,LIVE_LAG=25;
 const LIVE_API={'1':'1호선','2':'2호선','3':'3호선','4':'4호선','5':'5호선','6':'6호선','7':'7호선','8':'8호선','9':'9호선',
   '경의·중앙선':'경의중앙선','인천국제공항선':'공항철도','수도권 경량도시철도 우이신설선':'우이신설선',
   '수인분당선':'수인분당선','신분당선':'신분당선','경춘선':'경춘선','서해선':'서해선','경강선':'경강선','GTX-A':'GTX-A'};
-const live={anim:new Map(),on:false,timer:0,t0:0,sample:false,err:'',data:new Map(),hops:new Map(),drawn:[],legs:[],cur:0,key:'',tabs:new Map(),day:'DAY'};
+const LIVE_KORAIL=new Set(['경의·중앙선','수인분당선','경춘선','서해선','경강선']); // 샘플에서 '출발'을 만들지 않는 노선(코레일)
+const live={seen:new Map(),anim:new Map(),on:false,timer:0,t0:0,sample:false,err:'',data:new Map(),hops:new Map(),drawn:[],legs:[],cur:0,key:'',tabs:new Map(),day:'DAY'};
 const liveByName=new Map(); // 노선|정규화 역이름 → 노드
 nodes.forEach(n=>{const k=n.line+'|'+qn(n.name);if(!liveByName.has(k))liveByName.set(k,n)});
 const liveNode=(L,s)=>liveByName.get(L+'|'+qn(s))||null;
@@ -2201,7 +2202,7 @@ function liveTab(L,day){
   if(!live.tabs.has(k)){live.tabs.set(k,'loading');
     fetch(`tt/no/${k}.json`).then(r=>r.ok?r.json():null).then(j=>{
       if(j)j.q=j.S.map(qn);
-      live.tabs.set(k,j);if(live.on){if(live.sample)liveFetch();else{liveDecide();liveBar();schedule()}}
+      live.tabs.set(k,j);if(live.on){if(live.sample)liveFetch();else{const re=()=>{for(const[L,d]of live.data)live.data.set(L,liveGhosts(L,{...d,trains:d.trains.filter(t=>!t.ghost)}))};liveDecide();re();liveDecide();liveBar();schedule()}} // 번호표가 늦게 오면: 경로 열차 번호를 정한 뒤 추정 열차를 다시 만듦
     }).catch(()=>live.tabs.set(k,null))}
   const t=live.tabs.get(k);return t&&t!=='loading'?t:null;
 }
@@ -2223,7 +2224,7 @@ function livePlanNo(tab,lg,t,after){
 // '출발'을 받으면 받은 순간 역에서 출발해 다음 정차역 쪽으로 시각표 소요시간대로 움직임. '진입' 없이 200m 앞(진입 자리)을 지나면 역 중심까지 가되 내 열차도 테두리만(추정).
 // 급행은 서지 않는 역을 건너뛰어 다음 정차역까지(열차번호표의 그 열차 정차역·시각). '진입'을 받으면 200m 앞에서 역(도착점)까지 들어가 '도착'·'출발'을 받을 때까지 그 자리에서 기다림. 
 // 같은 열차가 같은 구간에서 뒤로 가 보이지 않게 진행 거리는 줄이지 않음.
-const LIVE_NEAR=200,LIVE_IN=10; // 진입 구간 200m, 진입 속도 10m/s(약 20초)
+const LIVE_NEAR=200,LIVE_IN=10,LIVE_DWELL=30; // 진입 구간 200m, 진입 속도 10m/s(약 20초), 도착 뒤 추정 출발까지 30초
 const liveEnterD=Ltot=>Ltot>0?Math.min(Ltot*.95,Math.max(Ltot*.5,Ltot-LIVE_NEAR)):0; // 다음 정차역 200m 앞(짧은 구간은 가운데)
 function liveRow(L,no){const tab=liveTab(L,live.day);if(!tab)return null;if(!tab.by)tab.by=new Map(tab.T.map(r=>[r[0],r]));const r=tab.by.get(no);return r?{tab,r}:null}
 function liveSeg(L,t){ // 열차가 있는 구간: path(역 노드들) · 움직이는 중? · 기본 거리 몫
@@ -2251,7 +2252,7 @@ function liveSeg(L,t){ // 열차가 있는 구간: path(역 노드들) · 움직
   if(t.sts==='2'&&fwd)return{path:fwd,run:runF,go:true,st,next:fwd.at(-1)};   // 출발: 이 역 → 다음 정차역
   if(t.sts==='3'&&back)return{path:back,run:runB,go:true,st,next:st};         // 전역 출발: 앞 정차역 → 이 역
   if(t.sts==='0'&&back)return{path:back,enter:true,st,next:st};               // 진입: 200m 앞에서 역까지 들어감
-  return fwd?{path:fwd,st,next:fwd.at(-1)}:back?{path:back,at1:true,st,next:null}:{path:[st],st,next:null}; // 도착: 역
+  return fwd?{path:fwd,run:runF,arrive:true,st,next:fwd.at(-1)}:back?{path:back,at1:true,st,next:null}:{path:[st],st,next:null}; // 도착: 역에서 대기, '출발'·'진입' 없이 30초 지나면 추정 출발
 }
 function livePlace(L,t){
   const g=liveSeg(L,t);if(!g)return null;
@@ -2265,6 +2266,13 @@ function livePlace(L,t){
   }else if(g.enter){ // 진입: 처음 받은 순간 진입 자리(또는 이미 더 간 자리)에서 역 도착점까지 10m/s
     if(same&&o.te){t0=o.te;s=Math.min(Lt,o.sE+(now-t0)/1000*LIVE_IN)}
     else{t0=now;s=Math.max(En,same?o.s:0)}
+  }else if(g.arrive){ // 도착: 처음 받은 순간부터 30초는 역에서 대기(채움), 그 뒤 '출발'·'진입'이 없으면 추정 출발(테두리) — 코레일 구간은 '출발'을 보내지 않음 (2026-12-17)
+    if(same&&o.ta)t0=o.ta;
+    else{t0=Math.min(now,liveTime(t.t)||now); // 정보 시각 = 실제로 도착한 시각(2026-12-17 확인) → 받은 순간보다 약 25초 정확
+      const x=liveRow(L,t.no),dx=x&&liveStops(x.tab,x.r).get(qn(t.st));
+      if(dx!=null){const sched=now+(dx-liveSvc(now))*1000-LIVE_DWELL*1000;if(sched-t0>120000)t0=sched}} // 출발역 대기처럼 시각표 출발이 한참 뒤면 그 시각까지 대기
+    const run=now-t0-LIVE_DWELL*1000;
+    if(run>0){s=Math.min(Lt,run/1000/g.run*Lt);est=true}
   }else if(g.at1)s=Lt;
   // 종착역까지 남은 정도(정거장 수 + 지금 구간의 남은 몫)로 신호가 지금 그린 자리보다 뒤쪽인지 판단 (구간이 달라도)
   const dest=liveNode(L,t.dest),Hd=dest?liveH(L,dest):null,hEnd=Hd?Hd.get(P.at(-1).i):null;
@@ -2277,8 +2285,8 @@ function livePlace(L,t){
   }
   if(same&&o.s>s)s=o.s; // 같은 구간에서 뒤로 가지 않음(조금 뒤인 정도)
   const sE=g.enter?(same&&o.te?o.sE:s):0;
-  live.anim.set(t.no,{key,s,sE,P:P.map(n=>n.i),rem,dest:t.dest,t0:g.go?t0:(same?o.t0:0),te:g.enter?t0:(same?o.te:0),run:(!!g.go||!!g.enter)&&s<Lt,behind:false});
-  return livePoint(P,s,{L,t,st:g.st,next:g.next,est});
+  live.anim.set(t.no,{key,s,sE,P:P.map(n=>n.i),rem,dest:t.dest,t0:g.go?t0:(same?o.t0:0),te:g.enter?t0:(same?o.te:0),ta:g.arrive?t0:(same?o.ta:0),estDep:!!g.arrive&&est,run:(!!g.go||!!g.enter||!!g.arrive)&&s<Lt,behind:false});
+  return livePoint(P,s,{L,t,st:g.st,next:g.next,est:est||!!t.ghost});
 }
 // 경로(꺾인 선) P 위 s 거리의 점과 그 구간 방향
 function livePoint(P,s,o){
@@ -2307,7 +2315,7 @@ function liveNeighbors(L,mine,lg){
   const pm=pos(mine);if(pm==null)return[];
   let ah=null,be=null;
   for(const t of(live.data.get(L)||{trains:[]}).trains){
-    if(t.no===mine.no||(!live.sample&&t.dir!==mine.dir))continue;const p=pos(t);if(p==null)continue;
+    if(t.no===mine.no||(!live.sample&&!mine.ghost&&t.dir!==mine.dir))continue;const p=pos(t);if(p==null)continue;
     {const q=livePlace(L,t);if(!q)continue;const ha=H.get(q.a.i),hb=H.get(q.b.i); // 지금 달리는 구간 A→B
      if(ha==null||hb==null||hb>ha)continue; // 내 열차 종착역에서 멀어지는 쪽 = 반대 방향
      if(hb===ha&&q.next&&H.get(q.next.i)!=null&&H.get(q.next.i)>H.get(q.st.i))continue} // 역에 서 있으면 다음 역으로 판단
@@ -2444,24 +2452,53 @@ function liveAt(sx,sy){
 }
 
 // ── 샘플 데이터: 열차번호표 시각대로 움직이는 열차 (실제 응답과 같은 모양, 25초 늦은 정보) ──
+// 시각표로 본 열차 상태: 운행일 초 now에 이 열차(r)가 어느 역에서 무슨 상태인지 + 그 상태가 시작된 초(ev). 실제 패턴(2026-12-17 확인):
+// 코레일 구간은 '출발' 없이 도착(다음 역 진입 전까지 유지)·진입만, 서울교통공사식은 출발도. 진입은 도착 25초 전, 도착은 출발 30초 전. 전역출발 없음
+function liveSched(L,tab,r,now){
+  const n=(r.length-3)/2;if(n<2)return null;
+  let i=0;while(i<n-1&&r[4+2*(i+1)]<=now)i++;
+  const sA=tab.S[r[3+2*i]],tA=r[4+2*i],sB=i<n-1?tab.S[r[3+2*(i+1)]]:sA,tB=i<n-1?r[4+2*(i+1)]:tA;
+  if(now<tA||i===n-1)return{st:sA,sts:'1',ev:tA-LIVE_DWELL};
+  const arrB=tB-LIVE_DWELL;
+  if(now>=arrB)return{st:sB,sts:'1',ev:arrB};
+  if(now>=arrB-25)return{st:sB,sts:'0',ev:arrB-25};
+  return LIVE_KORAIL.has(L)?{st:sA,sts:'1',ev:tA-LIVE_DWELL}:{st:sA,sts:'2',ev:tA};
+}
+const liveTs=ms=>{const d=new Date(ms);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')} ${hms(ms)}`};
 function liveSample(L){
   const tab=liveTab(L,live.day);if(!tab)return null;
-  const nowMs=Date.now()-LIVE_LAG*1000,now=liveSvc(nowMs),d0=new Date(nowMs);
-  const ts=`${d0.getFullYear()}-${String(d0.getMonth()+1).padStart(2,'0')}-${String(d0.getDate()).padStart(2,'0')} ${hms(nowMs)}`;
+  const nowMs=Date.now(),now=liveSvc(nowMs-LIVE_LAG*1000);
   const ref=nodes.find(n=>n.line===L&&liveNb(n).length===1)||nodes.find(n=>n.line===L),HR=ref?liveH(L,ref):new Map(),trains=[]; // 상하행 기준 = 노선 끝 역
   for(const r of tab.T){
-    const n=(r.length-3)/2;if(n<2)continue;
+    if((r.length-3)/2<2)continue;
     if(now<r[4]-180||now>r[r.length-1]+40)continue; // 출발역에서는 첫 출발 3분 전부터 서 있음
-    let i=0;while(i<n-1&&r[4+2*(i+1)]<=now)i++;
-    const sA=tab.S[r[3+2*i]],tA=r[4+2*i],sB=i<n-1?tab.S[r[3+2*(i+1)]]:sA,tB=i<n-1?r[4+2*(i+1)]:tA;
-    let st=sA,sts='1';
-    if(now<tA)sts=i===0||now>=tA-30?'1':'0';
-    else if(i<n-1){const dt=now-tA;if(dt<20)sts='2';else{st=sB;sts=dt/Math.max(30,tB-tA)<.75?'3':'0'}}
+    const q=liveSched(L,tab,r,now);if(!q)continue;
     const a=liveNode(L,tab.S[r[3]]),b=liveNode(L,tab.S[r[5]]);
     const dir=a&&b&&HR.get(a.i)!=null&&HR.get(b.i)!=null?(HR.get(b.i)<HR.get(a.i)?'0':'1'):'0';
-    trains.push({no:r[0],st,stId:'',dir,sts,exp:String(r[1]),last:'0',dest:tab.S[r[2]],t:ts});
+    trains.push({no:r[0],st:q.st,stId:'',dir,sts:q.sts,exp:String(r[1]),last:'0',dest:tab.S[r[2]],t:liveTs(nowMs-(now-q.ev)*1000)}); // 정보 시각 = 그 상태가 시작된 시각
   }
   return{line:LIVE_API[L],at:Date.now(),trains,sample:true};
+}
+// 끊김(2026-12-17 확인: 경의선 열차가 대곡 근처에서 목록에서 몇 분 사라짐): 따라가는 열차(내 열차·경로 열차)가 목록에 없으면
+// 마지막으로 받은 신호와 시각표의 차이(지연)를 그대로 두고 시각표대로 움직이는 '추정 열차'를 넣음(테두리). 15분 넘게 안 보이면 버림
+function liveGhosts(L,j){
+  const want=new Set();for(const lg of live.legs)if(lg.L===L){if(lg.mine)want.add(lg.mine);if(lg.plan)want.add(lg.plan.no)}
+  const have=new Set(j.trains.map(t=>t.no)),nowMs=Date.now();
+  for(const t of j.trains)live.seen.set(L+'|'+t.no,{t,at:nowMs});
+  for(const no of want){
+    if(have.has(no))continue;const sn=live.seen.get(L+'|'+no);
+    if(!sn){ // 한 번도 못 본 열차: 시각표상 운행 중이면 시각표 위치 그대로(지연 0)
+      const x=liveRow(L,no),now=liveSvc(nowMs);if(!x||now<x.r[4]-60||now>x.r[x.r.length-1])continue;
+      const q=liveSched(L,x.tab,x.r,now);if(!q)continue;
+      j.trains=j.trains.concat([{no,st:q.st,sts:q.sts,dir:'',exp:String(x.r[1]),last:'0',dest:x.tab.S[x.r[2]],t:liveTs(nowMs-(now-q.ev)*1000),ghost:true,lastT:null}]);continue}
+    if(nowMs-sn.at>15*60000)continue;
+    const x=liveRow(L,no);let g={...sn.t,ghost:true,lastT:sn.t};
+    if(x){const m=liveStops(x.tab,x.r),dx=m.get(qn(sn.t.st)),ev=liveTime(sn.t.t);
+      if(dx!=null&&ev){const k=sn.t.sts==='1'?dx-LIVE_DWELL:sn.t.sts==='0'?dx-LIVE_DWELL-25:dx,delay=Math.max(-120,Math.min(600,liveSvc(ev)-k)); // 지연 추정은 2분 빠름 ~ 10분 늦음 안에서만(엉뚱한 값으로 멀리 건너뛰지 않게)
+        const q=liveSched(L,x.tab,x.r,liveSvc(nowMs)-delay);if(q)g={...g,st:q.st,sts:q.sts,t:liveTs(nowMs-(liveSvc(nowMs)-delay-q.ev)*1000)}}}
+    j.trains=j.trains.concat([g]);
+  }
+  return j;
 }
 
 async function liveFetch(again){
@@ -2474,14 +2511,14 @@ async function liveFetch(again){
   const nx=live.legs[live.cur+1];if(nx&&nx.ok&&(nx.show||(lc&&!lc.ok)))want.add(nx.L);
   live.err='';live.sample=!liveReal();
   await Promise.all([...want].map(async L=>{
-    if(live.sample){const d=liveSample(L);if(d)live.data.set(L,d);return}
+    if(live.sample){const d=liveSample(L);if(d)live.data.set(L,liveGhosts(L,d));return}
     try{
       const r=await fetch(`${LIVE_URL}?line=${encodeURIComponent(LIVE_API[L])}`,{cache:'no-store'});
       liveCount(1);
       const j=await r.json();
       if(!r.ok||j.error){live.err=j.error||`서버 오류 ${r.status}`;return}
       if(j.code&&j.code!=='INFO-200')live.err=j.msg||j.code;
-      live.data.set(L,j);
+      live.data.set(L,liveGhosts(L,j));
     }catch(e){live.err='실시간 서버에 연결하지 못했습니다'}
   }));
   if(!live.on)return;
@@ -2502,7 +2539,7 @@ function liveBar(){
     if(!t){rows.push(`${badge} ${live.data.has(lg.L)?'맞는 열차를 찾는 중…':'열차 정보 받는 중…'}`);continue}
     let x=`${badge} <b>${esc(t.no)}</b> ${esc(t.dest)}행 · ${LIVE_STATE[lg.state]||''}`;
     if(lg.state==='xfer'){if(lg.xplan)x+=` · ${esc(lg.board.name)} ${hhmm(lg.xplan.tb)} 출발`;if(lg.late)x+=' <b class="lerr">(경로보다 늦은 열차)</b>'}
-    else{const d=Math.round((lg.delay||0)/60);if(lg.plan&&lg.plan.no===t.no&&Math.abs(d)>=1)x+=` · ${d>0?`${d}분 늦음`:`${-d}분 빠름`}`;x+=` · ${esc(t.st)} ${LIVE_STS[t.sts]||''}`}
+    else{const d=Math.round((lg.delay||0)/60);if(lg.plan&&lg.plan.no===t.no&&Math.abs(d)>=1)x+=` · ${d>0?`${d}분 늦음`:`${-d}분 빠름`}`;{const an=live.anim.get(t.no);x+=t.ghost?` · <b class="lsm">실시간 정보 끊김 · 시각표로 추정</b> <small>(${t.lastT?`마지막: ${esc(t.lastT.st)} ${LIVE_STS[t.lastT.sts]||''} ${esc(String(t.lastT.t).slice(11))}`:'아직 받은 적 없음'})</small>`:` · ${esc(t.st)} ${an&&an.estDep?'출발(추정)':LIVE_STS[t.sts]||''}`}}
     rows.push(x);
   }
   const no=[...new Set(live.legs.filter(l=>!l.ok).map(l=>lname(l.L)))];
@@ -2520,7 +2557,7 @@ function liveStart(){
   if(Math.abs(dd)>LIVE_WIN){msg(`따라가기2는 경로 출발 시각이 지금 ±10분 안일 때만 켜집니다. 이 경로는 ${hhmm(r.depart)} 출발(${dd>0?`${Math.round(dd/60)}분 뒤`:`${Math.round(-dd/60)}분 전`})입니다. '지금 출발'로 다시 찾아 주세요.`);return}
   liveSetup(r);
   if(!live.legs.some(l=>l.ok)){msg(`경로의 노선(${r.legs.map(l=>lname(l.line)).join('·')})에는 실시간 열차 정보가 없습니다.`);return}
-  live.hops.clear();live.anim.clear();
+  live.hops.clear();live.anim.clear();live.seen.clear();
   live.on=true;live.key=liveKey();live.data=new Map();live.t0=Date.now();live.err='';live.sample=!liveReal();
   live.legs.forEach(lg=>{if(lg.ok)liveTab(lg.L,live.day)});
   const fol=!follow.on;if(fol)startFollow(); // 내가 어느 역에 있는지는 따라가기(기기 위치)로 앎
