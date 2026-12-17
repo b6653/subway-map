@@ -395,6 +395,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <button class="rdi" data-act="me" role="menuitem" aria-label="내 위치"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>내 위치</span></button>
         <button class="rdi" data-act="fol" role="menuitem" aria-label="따라가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 20l-7-3.5L5 20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>따라가기</span></button>
         <button class="rdi" data-act="fol2" role="menuitem" aria-label="따라가기2 (실시간 열차 위치)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="8" width="10" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 19.5 8 22m6.5-2.5L16 22M7 14h10M9 4.5a5 5 0 0 1 6 0M10.6 6.3a2.4 2.4 0 0 1 2.8 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>따라가기2</span></button>
+        <button class="rdi" data-act="fol3" role="menuitem" aria-label="따라가기3 (여러 근거로 열차 위치 추정)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 20l-7-3.5L5 20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M3 12h3m12 0h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></svg><span>따라가기3</span></button>
         <button class="rdi" data-act="rclr" role="menuitem" aria-label="경로 지우기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 18H13M9 12h4M9 6h3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M15 9l6 6M21 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>경로 지우기</span></button>
         <button class="rdi" data-act="fs" role="menuitem" aria-haspopup="true" aria-expanded="false" aria-controls="fsPick" aria-label="글자 크기"><b class="fsg" aria-hidden="true"><small>가</small>가</b><span>글자 크기</span></button>
         <div class="fspick" id="fsPick" role="radiogroup" aria-label="지도 글자 크기" hidden><button data-fs="0" role="radio" style="font-size:13px">보통</button><button data-fs="1" role="radio" style="font-size:15px">크게</button><button data-fs="2" role="radio" style="font-size:17px">아주 크게</button></div>
@@ -497,7 +498,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>실시간 열차 위치: <a href="https://data.seoul.go.kr/dataList/OA-12601/A/1/datasetView.do">서울특별시 지하철 실시간 열차 위치정보</a>(서울 열린데이터광장). 인증키는 중계 서버에만 두고 앱에는 넣지 않음. 열차번호는 위 시각표 원본의 열차번호로 연결.</p>
         <p>빠른 환승: <a href="https://www.data.go.kr/data/15151816/fileData.do">국토교통부 철도역 빠른 환승 정보</a>(2026.11.13, 공공데이터포털). "빠른 환승 6-4"는 6번째 칸 4번 문에서 내리면 갈아타는 길이 가장 가깝다는 뜻입니다.</p>
         <p>빠른 하차: <a href="https://www.data.go.kr/data/15143840/openapi.do">서울교통공사 빠른하차정보</a>(2024.12.31 기준, 공공데이터포털, 1~8호선 서울교통공사 역). 지도에서는 마지막 열차를 타는 역(출발역 또는 마지막 환승역) 아래에 도착역의 "자 3-4"(에스컬레이터·자동계단), 그 아래 줄 "계 7-4"(계단)와 가장 가까운 칸-문을 보여 줍니다. 두 칸이 똑같으면 "자·계 1-1·10-4" 한 줄로 씁니다. 경로 화면에는 엘리베이터까지 모두 보여 줍니다. 서울교통공사 역이 아닌 곳(코레일 노선·9호선 등)이나 계단·에스컬레이터 정보가 없는 역(예: 4호선 이촌)은, 그 역의 빠른 환승 칸(환승 통로와 가까운 칸)을 "환 3-1"처럼 참고로 보여 줌(출구와 다를 수 있음). 타고 온 방향 자료가 없으면 반대 방향 자료의 칸을 그대로 씀.</p>
-        <p class="ver">버전 2026.12.17-4 · 따라가기2 끊김은 시각표로 추정</p>
+        <p class="ver">버전 2026.12.17-5 · 따라가기3(여러 근거로 열차 위치 추정)</p>
       </div></div>
     </aside>
   </div>
@@ -2175,7 +2176,7 @@ const LIVE_API={'1':'1호선','2':'2호선','3':'3호선','4':'4호선','5':'5�
   '경의·중앙선':'경의중앙선','인천국제공항선':'공항철도','수도권 경량도시철도 우이신설선':'우이신설선',
   '수인분당선':'수인분당선','신분당선':'신분당선','경춘선':'경춘선','서해선':'서해선','경강선':'경강선','GTX-A':'GTX-A'};
 const LIVE_KORAIL=new Set(['경의·중앙선','수인분당선','경춘선','서해선','경강선']); // 샘플에서 '출발'을 만들지 않는 노선(코레일)
-const live={seen:new Map(),anim:new Map(),on:false,timer:0,t0:0,sample:false,err:'',data:new Map(),hops:new Map(),drawn:[],legs:[],cur:0,key:'',tabs:new Map(),day:'DAY'};
+const live={mode:2,p3:new Map(),ev3:new Map(),recv3:new Map(),s3:new Map(),i3:new Map(),seen:new Map(),anim:new Map(),on:false,timer:0,t0:0,sample:false,err:'',data:new Map(),hops:new Map(),drawn:[],legs:[],cur:0,key:'',tabs:new Map(),day:'DAY'};
 const liveByName=new Map(); // 노선|정규화 역이름 → 노드
 nodes.forEach(n=>{const k=n.line+'|'+qn(n.name);if(!liveByName.has(k))liveByName.set(k,n)});
 const liveNode=(L,s)=>liveByName.get(L+'|'+qn(s))||null;
@@ -2416,12 +2417,13 @@ function liveXfer(lg,p){
 function liveRender(k){
   const g=$('gLive');if(!g)return;
   if(!live.on){if(g.firstChild)g.innerHTML='';live.drawn=[];return}
-  const f=v=>v.toFixed(1);let s='',lab='';const out=[];
+  const f=v=>v.toFixed(1);let s='',lab='',band='';const out=[];
   for(const lg of live.legs){
     if(!lg.show)continue;const mine=liveFind(lg.L,lg.mine);
     const list=mine?[[mine,true],...liveNeighbors(lg.L,mine,lg).map(t=>[t,false])]:[];
     for(const[t,me]of list){
-      const p=livePlace(lg.L,t);if(!p)continue;p.me=me;p.lg=lg;out.push(p);
+      const p=live.mode===3?e3Place(lg.L,t):livePlace(lg.L,t);if(!p)continue;p.me=me;p.lg=lg;out.push(p);
+      if(p.band){const pts=e3Band(p.W.P,p.band[0],p.band[1]);if(pts.length>1)band+=`<path d="M${pts.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')}" fill="none" stroke="${COLOR[lg.L]||'#888'}" stroke-opacity="${me?.4:.22}" stroke-width="${me?16:11}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`} // 따라가기3 오차 범위
       // 따라가기 버튼과 같은 화살표 아이콘을 진행 방향으로 돌려 그림. 탑승 열차는 노선 색으로 채우고, 앞·뒤 열차는 선만. 크기는 모두 같음(26px)
       const col=COLOR[lg.L]||'#888',sc=26/24/k,R=11/k,ang=p.ux||p.uy?Math.atan2(p.uy,p.ux)*180/Math.PI+90:0;
       const A='M12 3 19 20l-7-3.5L5 20Z';
@@ -2436,7 +2438,7 @@ function liveRender(k){
       }
     }
   }
-  g.innerHTML=s+lab;live.drawn=out;
+  g.innerHTML=band+s+lab;live.drawn=out;
 }
 // 지도에서 열차를 누르면 그 열차 정보
 function liveAt(sx,sy){
@@ -2511,14 +2513,14 @@ async function liveFetch(again){
   const nx=live.legs[live.cur+1];if(nx&&nx.ok&&(nx.show||(lc&&!lc.ok)))want.add(nx.L);
   live.err='';live.sample=!liveReal();
   await Promise.all([...want].map(async L=>{
-    if(live.sample){const d=liveSample(L);if(d)live.data.set(L,liveGhosts(L,d));return}
+    if(live.sample){const d=liveSample(L);if(d){e3Rec(L,d);live.data.set(L,liveGhosts(L,d))}return}
     try{
       const r=await fetch(`${LIVE_URL}?line=${encodeURIComponent(LIVE_API[L])}`,{cache:'no-store'});
       liveCount(1);
       const j=await r.json();
       if(!r.ok||j.error){live.err=j.error||`서버 오류 ${r.status}`;return}
       if(j.code&&j.code!=='INFO-200')live.err=j.msg||j.code;
-      live.data.set(L,liveGhosts(L,j));
+      e3Rec(L,j);live.data.set(L,liveGhosts(L,j));
     }catch(e){live.err='실시간 서버에 연결하지 못했습니다'}
   }));
   if(!live.on)return;
@@ -2539,7 +2541,7 @@ function liveBar(){
     if(!t){rows.push(`${badge} ${live.data.has(lg.L)?'맞는 열차를 찾는 중…':'열차 정보 받는 중…'}`);continue}
     let x=`${badge} <b>${esc(t.no)}</b> ${esc(t.dest)}행 · ${LIVE_STATE[lg.state]||''}`;
     if(lg.state==='xfer'){if(lg.xplan)x+=` · ${esc(lg.board.name)} ${hhmm(lg.xplan.tb)} 출발`;if(lg.late)x+=' <b class="lerr">(경로보다 늦은 열차)</b>'}
-    else{const d=Math.round((lg.delay||0)/60);if(lg.plan&&lg.plan.no===t.no&&Math.abs(d)>=1)x+=` · ${d>0?`${d}분 늦음`:`${-d}분 빠름`}`;{const an=live.anim.get(t.no);x+=t.ghost?` · <b class="lsm">실시간 정보 끊김 · 시각표로 추정</b> <small>(${t.lastT?`마지막: ${esc(t.lastT.st)} ${LIVE_STS[t.lastT.sts]||''} ${esc(String(t.lastT.t).slice(11))}`:'아직 받은 적 없음'})</small>`:` · ${esc(t.st)} ${an&&an.estDep?'출발(추정)':LIVE_STS[t.sts]||''}`}}
+    else{const d=Math.round((lg.delay||0)/60);if(lg.plan&&lg.plan.no===t.no&&Math.abs(d)>=1)x+=` · ${d>0?`${d}분 늦음`:`${-d}분 빠름`}`;{const an=live.anim.get(t.no);let i3=live.mode===3&&live.i3.get(t.no);if(live.mode===3&&!i3&&!t.ghost){e3Place(lg.L,t);i3=live.i3.get(t.no)}x+=i3&&!t.ghost?e3Txt(i3):t.ghost?` · <b class="lsm">실시간 정보 끊김 · 시각표로 추정</b> <small>(${t.lastT?`마지막: ${esc(t.lastT.st)} ${LIVE_STS[t.lastT.sts]||''} ${esc(String(t.lastT.t).slice(11))}`:'아직 받은 적 없음'})</small>`:` · ${esc(t.st)} ${an&&an.estDep?'출발(추정)':LIVE_STS[t.sts]||''}`}}
     rows.push(x);
   }
   const no=[...new Set(live.legs.filter(l=>!l.ok).map(l=>lname(l.L)))];
@@ -2552,33 +2554,150 @@ function liveBar(){
 const liveKey=()=>{const r=route.res;return r&&r.timed?r.depart+'|'+r.arrive+'|'+r.legs.map(l=>l.line+l.ns[0].i+'-'+l.dep).join(','):''};
 function liveStart(){
   const r=route.res;
-  if(!r||!r.timed||!r.legs||!r.legs.length){msg('따라가기2는 경로가 있을 때만 켜집니다. 먼저 경로를 찾아 주세요.');return}
+  if(!r||!r.timed||!r.legs||!r.legs.length){msg(`따라가기${live.mode}는 경로가 있을 때만 켜집니다. 먼저 경로를 찾아 주세요.`);return}
   const dd=r.depart-nowSvc();
-  if(Math.abs(dd)>LIVE_WIN){msg(`따라가기2는 경로 출발 시각이 지금 ±10분 안일 때만 켜집니다. 이 경로는 ${hhmm(r.depart)} 출발(${dd>0?`${Math.round(dd/60)}분 뒤`:`${Math.round(-dd/60)}분 전`})입니다. '지금 출발'로 다시 찾아 주세요.`);return}
+  if(Math.abs(dd)>LIVE_WIN){msg(`따라가기${live.mode}는 경로 출발 시각이 지금 ±10분 안일 때만 켜집니다. 이 경로는 ${hhmm(r.depart)} 출발(${dd>0?`${Math.round(dd/60)}분 뒤`:`${Math.round(-dd/60)}분 전`})입니다. '지금 출발'로 다시 찾아 주세요.`);return}
   liveSetup(r);
   if(!live.legs.some(l=>l.ok)){msg(`경로의 노선(${r.legs.map(l=>lname(l.line)).join('·')})에는 실시간 열차 정보가 없습니다.`);return}
-  live.hops.clear();live.anim.clear();live.seen.clear();
+  live.hops.clear();live.anim.clear();live.seen.clear();live.ev3.clear();live.recv3.clear();live.s3.clear();live.i3.clear();live.p3.clear();
   live.on=true;live.key=liveKey();live.data=new Map();live.t0=Date.now();live.err='';live.sample=!liveReal();
   live.legs.forEach(lg=>{if(lg.ok)liveTab(lg.L,live.day)});
   const fol=!follow.on;if(fol)startFollow(); // 내가 어느 역에 있는지는 따라가기(기기 위치)로 앎
   liveBar();clearInterval(live.timer);live.timer=setInterval(liveFetch,LIVE_EVERY);liveFetch();
-  msg(`따라가기2: 경로의 열차를 실시간으로 따라갑니다(30초마다).${fol?' 따라가기도 함께 켰습니다.':''}${live.sample?' 여기서는 시각표로 만든 샘플 데이터입니다.':''}`);
+  msg(`따라가기${live.mode}: 경로의 열차를 실시간으로 따라갑니다(30초마다)${live.mode===3?', 위치는 여러 근거를 합쳐 추정하고 오차 범위를 띠로 보여 줍니다':''}.${fol?' 따라가기도 함께 켰습니다.':''}${live.sample?' 여기서는 시각표로 만든 샘플 데이터입니다.':''}`);
 }
 function liveStop(why){
   live.on=false;live.anim.clear();box.style.removeProperty('--lbh');clearInterval(live.timer);live.timer=0;live.data=new Map();live.legs.forEach(l=>l.show=false);liveBar();schedule();
   if(why)msg(why);
 }
-function liveToggle(){live.on?liveStop('따라가기2를 껐습니다. (따라가기는 그대로 켜져 있습니다)'):liveStart()}
+function liveToggle(){if(live.on&&live.mode===2){liveStop('따라가기2를 껐습니다. (따라가기는 그대로 켜져 있습니다)');return}if(live.on){live.mode=2;msg('따라가기2로 바꿨습니다.');liveBar();schedule();return}live.mode=2;liveStart()}
 document.addEventListener('visibilitychange',()=>{if(live.on&&!document.hidden)liveFetch()});
 $('lBar').querySelector('.lx').addEventListener('click',()=>liveStop('따라가기2를 껐습니다. (따라가기는 그대로 켜져 있습니다)'));
 setInterval(()=>{if(live.on)liveBar()},5000); // '몇 초 전' 갱신
 setInterval(()=>{if(live.on&&!document.hidden&&[...live.anim.values()].some(o=>o.run))schedule()},1000); // 역 사이를 달리는 열차는 1초마다 다시 그림
+
+// ══ 따라가기3: 열차 위치 추정 (2026-12-17, 「열차 위치 추정 데모」 방식을 실제 데이터에 맞춤) ══
+// · 열차마다 자기 운행 경로(열차번호표의 정차역 순서) 위의 거리 하나로 위치를 나타냄.
+// · 구간마다 '출발 시각'을 여러 근거의 오차 가중평균으로 정함: 시각표+지연, 앞 역 도착+정차 30초, 받은 신호(도착·출발·다음 역 진입·도착).
+//   신호의 정보 시각 = 상태가 바뀐 시각(2026-12-17 확인). "다음 역 진입을 아직 못 받음"은 위치의 상한으로 씀.
+// · 출발 시각부터 가속 0.83·감속 0.97 m/s² 사다리꼴로 달림. 운행시간은 이 열차가 지난 구간에서 실제 걸린 비율로 보정.
+// · 표시: 뒤로 가지 않고 부드럽게 따라감, '진입'을 받기 전에는 다음 역 150m 앞에서 기다림, 추정의 오차 범위를 띠로 그림.
+// · 열차번호표가 없는 열차는 따라가기2 방식(livePlace)으로.
+const E3={A:.83,DC:.97,DW:30,CAP:150,NEAR:200,VMAX:30};
+function e3prof(D,T,a=E3.A,d=E3.DC){
+  const k=(1/a+1/d)/2,disc=T*T-4*k*D,vc=disc>0?(T-Math.sqrt(disc))/(2*k):T/(2*k);
+  const ta=vc/a,td=vc/d,tc=Math.max(0,T-ta-td),sa=vc*ta/2,sd=vc*td/2;
+  return{D,T,
+    pos:t=>t<=0?0:t<ta?a*t*t/2:t<ta+tc?sa+vc*(t-ta):t<T?Math.max(sa+vc*tc,D-d*((T-t)**2)/2):D,
+    inv:s=>s<=0?0:s<sa?Math.sqrt(2*s/a):s<D-sd?ta+(s-sa)/vc:s<D?T-Math.sqrt(2*(D-s)/d):T};
+}
+const e3Base=()=>{const n=Date.now();return n-liveSvc(n)*1000}; // 운행일 0시(ms)
+// 열차의 운행 경로: 정차역 순서·시각표 출발초·경로 노드·정차역까지 거리
+function e3Path(L,no){
+  const k=L+'|'+no+'|'+live.day;if(live.p3.has(k))return live.p3.get(k);
+  const x=liveRow(L,no);let W=null;
+  if(x){const seq=[];for(let i=3;i<x.r.length;i+=2){const n=liveNode(L,x.tab.S[x.r[i]]);if(n)seq.push({n,s:x.r[i+1]})}
+    if(seq.length>=2){const P=[seq[0].n],g=[0],len=[];let G=0;
+      for(let i=1;i<seq.length;i++){const p=livePath(L,seq[i-1].n,seq[i].n)||[seq[i-1].n,seq[i].n];let d=0;
+        for(let j=1;j<p.length;j++){d+=Math.hypot(p[j].px-p[j-1].px,p[j].py-p[j-1].py);P.push(p[j])}
+        len.push(d);G+=d;g.push(G)}
+      W={seq,P,g,len,tot:G}}}
+  if(x)live.p3.set(k,W);return W; // 번호표가 아직 안 왔으면 저장하지 않음(다음에 다시)
+}
+// 받은 신호 기록(열차별, 바뀔 때만)
+function e3Rec(L,j){const now=Date.now();live.recv3.set(L,now);
+  for(const t of j.trains){if(t.ghost)continue;const k=L+'|'+t.no,a=live.ev3.get(k)||[],tm=liveTime(t.t)||now,last=a.at(-1);
+    if(!last||last.st!==t.st||last.sts!==t.sts||last.t!==tm){a.push({st:t.st,sts:t.sts,t:tm,recv:now});if(a.length>60)a.shift();live.ev3.set(k,a)}}}
+function e3Est(L,no,cur){
+  const W=e3Path(L,no);if(!W)return null;
+  const base=e3Base(),now=(Date.now()-base)/1000,n=W.seq.length,q=W.seq.map(o=>qn(o.n.name));
+  // 신호 → 정차역 번호(같은 역이 두 번이면 시각이 가까운 쪽)
+  const ev=(live.ev3.get(L+'|'+no)||[]).map(e=>{const ts=(e.t-base)/1000;let k=-1,bd=1/0;q.forEach((nm,i)=>{if(nm===qn(e.st)&&Math.abs(W.seq[i].s-ts)<bd){bd=Math.abs(W.seq[i].s-ts);k=i}});return{k,sts:e.sts,t:ts}}).filter(e=>e.k>=0);
+  const maxK=ev.reduce((m,e)=>Math.max(m,e.k+(e.sts==='2'?.5:0)),-1);
+  const present=cur&&!cur.ghost,recv=live.recv3.get(L),lastRecv=recv?(recv-base)/1000:null;
+  const out=[],learned=[];let delay=0,pe=null,ratio=1;
+  for(let k=0;k<n-1;k++){
+    const D=W.len[k],Ts=Math.max(30,W.seq[k+1].s-W.seq[k].s-E3.DW),T=Ts*ratio,pr=e3prof(D,T),G=[];let lo=-1e9,hi=1e9,api=0;
+    G.push([W.seq[k].s+delay,25]);                                    // 시각표 + 지금까지의 지연
+    if(pe){G.push([pe.t+E3.DW,pe.sg+10]);lo=Math.max(lo,pe.t+10)}    // 앞 역 도착 + 정차(도착 전에는 떠날 수 없음)
+    for(const e of ev){
+      if(e.k===k&&e.sts==='1'){G.push([k===0?Math.max(e.t+E3.DW,W.seq[0].s):e.t+E3.DW,8]);lo=Math.max(lo,e.t+5);api=1} // 이 역 도착
+      if(e.k===k&&e.sts==='0'){G.push([e.t+20+E3.DW,10]);lo=Math.max(lo,e.t+20);api=1} // 이 역 진입: 약 20초 뒤 도착, 정차 뒤 출발
+      if(e.k===k&&e.sts==='2'){G.push([e.t,3]);api=1}                 // 이 역 출발
+      if(e.k===k+1&&e.sts==='0'){G.push([e.t-pr.inv(Math.max(0,D-E3.NEAR)),6]);hi=Math.min(hi,e.t);api=1} // 다음 역 진입
+      if(e.k===k+1&&e.sts==='1'){G.push([e.t-T,10]);hi=Math.min(hi,e.t);api=1}  // 다음 역 도착
+      if(e.k>k+1)hi=Math.min(hi,e.t);
+    }
+    // 아직 다음 역 진입을 못 받음 → 마지막으로 받은 정보 시각(받은 시각 − 약 25초)까지는 다음 역 200m 앞에 못 왔음
+    if(present&&lastRecv!=null&&maxK<k+1)lo=Math.max(lo,lastRecv-LIVE_LAG-pr.inv(Math.max(0,D-E3.NEAR)));
+    let sw=0,sc=0;for(const[c,s]of G){const w=1/(s*s);sw+=w;sc+=w*c}
+    let t=sc/sw,sg=1/Math.sqrt(sw);
+    if(lo>hi){t=(lo+hi)/2;sg=Math.max(3,(lo-hi)/2)}else{t=Math.min(Math.max(t,lo),hi);if(hi-lo<1e6)sg=Math.min(sg,(hi-lo)/3.46+1)}
+    out.push({t,sg,pr,T,D,src:api?'실시간 신호':'시각표 + 지연'});
+    delay=t-W.seq[k].s;let arr=t+T,asg=sg;
+    for(const e of ev){if(e.k===k+1&&e.sts==='0'&&arr<e.t+20){arr=e.t+20;asg=8}if(e.k===k+1&&e.sts==='1'){arr=e.t;asg=4}} // 다음 역 진입·도착을 받았으면 도착 시각을 그에 맞춤
+    pe={t:arr,sg:asg};
+    const ea=ev.find(e=>e.k===k+1&&e.sts==='1');
+    if(ea){const rr=(ea.t-t)/Ts;if(rr>.7&&rr<1.6){learned.push(rr);ratio=Math.min(1.5,Math.max(.8,learned.reduce((a,b)=>a+b)/learned.length))}}
+  }
+  let i=-1;for(let k=0;k<n-1;k++)if(out[k].t<=now)i=k;
+  if(i<0){const o=out[0];return{W,out,i:0,g:0,gMin:0,gMax:o.pr.pos(now-o.t+o.sg),cap:0,stop:0,wait:o.t-now,src:o.src,entered:false}}
+  const o=out[i],tau=now-o.t,R={W,out,i,src:o.src};
+  R.entered=maxK>=i+1;
+  // 진입·도착 신호를 아직 못 받은 첫 역의 150m 앞까지만(목록에 있는 동안). 끊긴 동안은 시각표 추정을 막지 않음
+  const nk=Math.floor(maxK)+1;
+  R.cap=!present?W.tot:nk<n?Math.max(W.g[Math.max(0,nk-1)],W.g[nk]-E3.CAP):W.tot;
+  R.gMin=W.g[i]+o.pr.pos(tau-o.sg);R.gMax=W.g[i]+o.pr.pos(tau+o.sg);
+  if(i+1<n-1){const m=out[i+1];R.gMax=Math.max(R.gMax,W.g[i+1]+m.pr.pos(now-m.t+m.sg))}
+  if(tau>=o.T){R.g=W.g[i+1];R.stop=i+1;R.wait=i+1<n-1?out[i+1].t-now:null}
+  else{R.g=W.g[i]+o.pr.pos(tau);R.stop=null;R.eta=o.T-tau}
+  return R;
+}
+// 화면 위치: 추정 위치(다음 역 150m 앞 제한)를 뒤로 가지 않게 부드럽게 따라감. 추정이 그린 자리보다 뒤면 테두리
+function e3Place(L,t){
+  const E=e3Est(L,t.no,t);if(!E)return livePlace(L,t);
+  const nowMs=Date.now(),o=live.s3.get(t.no),target=Math.min(E.g,E.cap);let g=target,behind=false;
+  if(o){const dt=Math.max(0,(nowMs-o.at)/1000);g=o.g;
+    if(target>g)g+=Math.min(target-g,Math.max((target-g)*(1-Math.exp(-dt/1.2)),0),E3.VMAX*Math.max(dt,.05));
+    else if(target<g-20)behind=true}
+  live.s3.set(t.no,{g,at:nowMs});
+  const W=E.W;let k=0;while(k<W.g.length-2&&g>=W.g[k+1]-.5)k++;
+  const stopAt=W.g.findIndex(x=>Math.abs(x-g)<1);
+  live.i3.set(t.no,{E,g,k,stopAt});
+  return livePoint(W.P,g,{L,t,st:W.seq[stopAt>=0?stopAt:k].n,next:W.seq[Math.min(k+1,W.seq.length-1)].n,est:behind||!!t.ghost,band:[Math.max(0,E.gMin),Math.min(W.tot,E.gMax)],W});
+}
+// 경로 위 g0~g1 구간을 선으로(오차 범위 띠)
+function e3Band(P,g0,g1){
+  const pts=[];let acc=0;
+  for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],d=Math.hypot(b.px-a.px,b.py-a.py);
+    const s0=Math.max(g0,acc),s1=Math.min(g1,acc+d);
+    if(s1>=s0&&d>0){const f0=(s0-acc)/d,f1=(s1-acc)/d;
+      if(!pts.length)pts.push([a.px+(b.px-a.px)*f0,a.py+(b.py-a.py)*f0]);pts.push([a.px+(b.px-a.px)*f1,a.py+(b.py-a.py)*f1])}
+    acc+=d;if(acc>g1)break}
+  return pts;
+}
+
+// 따라가기3 상태 줄: 구간 안 위치·다음 역까지·오차 범위·근거
+function e3Txt(I){
+  const{E,g,k,stopAt}=I,W=E.W,r=Math.round((E.gMax-E.gMin)/2/10)*10,fm=m=>m>=1000?(m/1000).toFixed(1)+'km':Math.round(m/10)*10+'m';
+  let x;
+  if(stopAt>=0){const w=E.wait;x=` · ${esc(W.seq[stopAt].n.name)} 정차${stopAt<W.seq.length-1&&w!=null?(w>1?` · 약 ${Math.round(w)}초 뒤 출발`:' · 곧 출발'):''}`}
+  else{const nx=W.seq[k+1].n.name,left=W.g[k+1]-g;x=` · ${esc(W.seq[k].n.name)}에서 ${fm(g-W.g[k])} · ${esc(nx)}까지 ${fm(left)}${E.eta!=null&&!E.entered?` · 약 ${Math.max(0,Math.round(E.eta))}초`:E.entered?' · 진입':''}`}
+  return x+` <small>(±${r}m · ${esc(E.src)})</small>`;
+}
+function live3Toggle(){
+  if(live.on&&live.mode===3){liveStop('따라가기3를 껐습니다. (따라가기는 그대로 켜져 있습니다)');return}
+  live.s3.clear();live.i3.clear();
+  if(live.on){live.mode=3;msg('따라가기3로 바꿨습니다: 여러 근거를 합쳐 열차 위치를 추정하고 오차 범위를 띠로 보여 줍니다.');liveBar();schedule();return}
+  live.mode=3;liveStart();
+}
+setInterval(()=>{if(live.on&&live.mode===3&&!document.hidden)schedule()},1000); // 따라가기3: 매초 다시 그림(사다리꼴 이동)
 // ── 둥근 메뉴: ☰ 버튼으로만 열고(지도 가운데), X·☰ 버튼·메뉴 밖을 누르면 닫힘 ──
 const LP_MS=800,RAD_R=84;let lpTimer=0,lpStart=null,lpFired=false,radC=null,lastPtrType='';
 function openRadial(cx,cy,kbd){
   const rad=$('radial');rad.querySelector('[data-act="rclr"]').hidden=!(route.pt.rFrom||route.pt.rVia||route.pt.rTo); // 경로가 있을 때만
   const items=[...rad.querySelectorAll('.rdi:not([hidden])')],n=items.length;
-  const w=W(),h=H(),R=n>6?138:n>5?124:n>4?110:96,pad=34; // 버튼 위에 이름을 두므로 이웃 버튼과 이름이 안 겹치게 반지름을 넉넉히(4개 96·5개 110·6개 124·7개 138)
+  const w=W(),h=H(),R=n>7?152:n>6?138:n>5?124:n>4?110:96,pad=34; // 버튼 위에 이름을 두므로 이웃 버튼과 이름이 안 겹치게 반지름을 넉넉히(4개 96·5개 110·6개 124·7개 138·8개 152)
   cx=Math.min(Math.max(cx,R+pad),w-R-pad);
   // 위쪽 시간 막대(경로 결과)와 겹치지 않게: 맨 위 버튼(반지름 R 위, 버튼 반 27px + 이름 여유)이 막대 아래로 오도록 가운데를 내림
   {const rb=$('rBar');if(rb&&!rb.hidden){const mb=box.getBoundingClientRect();let bot=0;rb.querySelectorAll('button,.rchip').forEach(b=>{const r=b.getBoundingClientRect();if(r.width)bot=Math.max(bot,r.bottom-mb.top)});
@@ -2589,7 +2708,8 @@ function openRadial(cx,cy,kbd){
   rad.style.left=cx+'px';rad.style.top=cy+'px';radC={x:cx,y:cy};
   items.forEach((b,i)=>{const a=Math.PI*(1-i/(n-1)),dx=Math.cos(a)*R,dy=(up?-1:1)*Math.sin(a)*R;b.style.setProperty('--dx',dx.toFixed(1)+'px');b.style.setProperty('--dy',dy.toFixed(1)+'px')});
   rad.querySelector('[data-act="fol"]').classList.toggle('on',$('vFollow').getAttribute('aria-pressed')==='true');
-  rad.querySelector('[data-act="fol2"]').classList.toggle('on',live.on);
+  rad.querySelector('[data-act="fol2"]').classList.toggle('on',live.on&&live.mode===2);
+  rad.querySelector('[data-act="fol3"]').classList.toggle('on',live.on&&live.mode===3);
   rad.hidden=false;rad.classList.remove('show');void rad.offsetWidth;rad.classList.add('show');
   $('tog').setAttribute('aria-expanded','true');
   if(kbd)setTimeout(()=>items[0].focus({preventScroll:true}),30);
@@ -2604,6 +2724,7 @@ $('radial').addEventListener('click',e=>{
   // (확대·축소는 2026-12-14 메뉴에서 뺌 — 두 손가락·휠로) 곳 기준
   closeRadial();
   if(act==='rclr'){clearRoute();return}
+  if(act==='fol3'){live3Toggle();return} // 따라가기3: 여러 근거를 합친 위치 추정 (11_live.js 끝)
   if(act==='fol2'){liveToggle();return} // 따라가기2: 실시간 열차 위치 (11_live.js)
   ({me:'vMe',fol:'vFollow',route:'vRoute'})[act]&&$(({me:'vMe',fol:'vFollow',route:'vRoute'})[act]).click();
 });
