@@ -69,8 +69,8 @@ button,input{font:inherit}
 .rbar{position:absolute;top:10px;left:46px;right:var(--rbr,84px);z-index:6;display:flex;flex-wrap:wrap;row-gap:6px;justify-content:center;align-items:center;gap:6px;pointer-events:none}
 .rbar[hidden]{display:none}
 .rbar>*{pointer-events:auto}
-.rchip{display:flex;align-items:center;min-width:0;min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--acc);background:var(--panel);color:var(--ink);font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;box-shadow:0 2px 8px rgba(0,0,0,.14);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rnav{flex:none;display:flex;align-items:center;gap:3px;min-height:40px;min-width:40px;justify-content:center;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer}
+.rchip{display:flex;align-items:center;min-width:0;min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid var(--acc);background:color-mix(in srgb,var(--panel) 50%,transparent);color:var(--ink);font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;box-shadow:0 2px 8px rgba(0,0,0,.14);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rnav{flex:none;display:flex;align-items:center;gap:3px;min-height:40px;min-width:40px;justify-content:center;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 50%,transparent);color:var(--ink);font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer}
 .rnav em{font-style:normal}
 .rtfm{order:9;flex:0 0 100%;display:flex;justify-content:center;align-items:center;gap:4px;pointer-events:none}
 .rtfm[hidden]{display:none}
@@ -82,7 +82,7 @@ button,input{font:inherit}
 .rtf button{min-height:34px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:13px;cursor:pointer}
 .rtf button em{font-style:normal;font-size:11.5px;color:var(--mute)}
 .rtf button[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:#fff;font-weight:700}.rtf button[aria-pressed=true] em{color:#dde6ff}
-.rmode{flex:none;position:relative;display:flex;align-items:center;min-height:40px;padding:0;border-radius:999px;border:1.5px solid var(--acc);background:var(--acc);color:#fff;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.14);cursor:pointer;white-space:nowrap}
+.rmode{flex:none;position:relative;display:flex;align-items:center;min-height:40px;padding:0;border-radius:999px;border:1.5px solid var(--acc);background:color-mix(in srgb,var(--acc) 50%,transparent);color:#fff;font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.14);cursor:pointer;white-space:nowrap}
 .rmode>button{display:flex;align-items:center;gap:6px;border:0;background:transparent;color:inherit;font:inherit;font-weight:700;min-height:40px;padding:0 12px 0 14px;border-radius:999px;cursor:pointer}
 .rmode>button em{font-style:normal}.rmode>button span{font-size:11px;transition:transform .15s}
 .rmode>button[aria-expanded=true] span{transform:rotate(180deg)}
@@ -167,7 +167,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
 @media (prefers-reduced-motion:reduce){.rdi{transition:none}.lpring.go{animation:none;opacity:.6}}
 .ctrls[data-open=true] .ic-open,.ctrls[data-open=false] .ic-close{display:none}
 .cbtn.tog.live::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#E8336D;box-shadow:0 0 0 2px var(--panel)}
-.mapbox.cclosed .fbar{width:min(250px,calc(100% - 80px))}
+.mapbox.cclosed .fbar{max-width:min(290px,calc(100% - 80px))}
 .cbtn.me{background:color-mix(in srgb,var(--acc) 50%,transparent);border-color:var(--acc);color:light-dark(#0b2a7a,#fff);font-weight:700}
 .cbtn.rt{--rtc:light-dark(var(--acc),#7aa2ff);border:2px solid var(--rtc);color:var(--rtc);font-weight:400;background:color-mix(in srgb,var(--panel) 50%,transparent)} /* 글자·테두리 = '내 위치' 바탕색, 바탕은 반투명 */
 .toast{position:absolute;left:12px;right:68px;bottom:calc(62px + var(--lbh,0px));background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none}
@@ -175,19 +175,23 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
 .nearTag:not([hidden])~.toast{bottom:98px} /* 아래 '주변 지도' 안내가 떠 있으면 그 위로 */
 .cbtn.fol{background:color-mix(in srgb,var(--panel) 50%,transparent)}
 .cbtn.fol[aria-pressed=true]{background:color-mix(in srgb,#E8336D 50%,transparent);border-color:#E8336D;color:#fff;font-weight:700}
-.fbar{position:absolute;left:12px;top:38px;width:min(250px,calc(100% - 132px));background:color-mix(in srgb,var(--panel) 50%,transparent);border:1px solid var(--line);border-radius:12px;padding:8px 10px;box-shadow:0 4px 14px rgba(0,0,0,.15);font-size:13px;cursor:default;overflow:auto;overscroll-behavior:contain}
-.fbar label{display:block;color:var(--mute);margin-bottom:4px}
-/* 따라가기 수신 기록: 받은 값과 판단을 한 줄씩(최근 것이 위) */
-.fbar .flog{margin-top:6px;border-top:1px solid var(--line);padding-top:4px}
-.fbar .flog summary{cursor:pointer;color:var(--mute);font-size:12px;min-height:28px;display:flex;align-items:center}
-.fbar .flog ol{background:color-mix(in srgb,var(--panel) 85%,transparent);border-radius:8px;list-style:none;margin:2px 0 0;padding:0;font-size:12px;line-height:1.4}
+.fbar{position:absolute;left:12px;top:38px;width:auto;max-width:min(290px,calc(100% - 132px));background:color-mix(in srgb,var(--panel) 50%,transparent);border:1px solid var(--line);border-radius:12px;padding:5px 7px;box-shadow:0 3px 10px rgba(0,0,0,.12);font-size:13px;cursor:default;overflow:auto;overscroll-behavior:contain}
+/* 따라가기 창: 갱신 주기 + 기록 버튼 한 줄, 상태 두 줄(지금 상태 / 근거). 자세한 값과 수신 기록은 '기록'을 눌렀을 때만 */
+.fbar .frow{display:flex;gap:5px;align-items:center}
+.fbar .fdb{flex:none;min-height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 70%,transparent);color:var(--mute);font-size:12.5px;cursor:pointer}
+.fbar .fdb[aria-expanded=true]{color:var(--acc);border-color:var(--acc);font-weight:700}
+.fbar .fdb:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.fbar .fwhy{color:var(--mute);font-size:12px}
+.fbar .fdet{margin-top:5px;border-top:1px solid var(--line);padding-top:4px;font-size:12px;line-height:1.4;color:var(--mute)}
+.fbar .fdet[hidden]{display:none}
+.fbar .flog{background:color-mix(in srgb,var(--panel) 85%,transparent);border-radius:8px;list-style:none;margin:4px 0 0;padding:0;font-size:12px;line-height:1.4;color:var(--ink)}
 .fbar .flog li{padding:3px 0;border-bottom:1px dashed var(--line)}
 .fbar .flog .fl-no{color:#dc2626;font-weight:700}
 .fbar .flog .fl-ok{color:#16a34a;font-weight:700}
 .fbar .flog .fl-est{color:#d97706;font-weight:700}
-.fbar select{width:100%;min-height:44px;font-size:16px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:0 8px}
+.fbar select{flex:1;min-width:0;min-height:34px;font-size:16px;border-radius:9px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 70%,transparent);color:var(--ink);padding:0 6px}
 .fbar select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-#fStat{margin-top:6px;font-variant-numeric:tabular-nums;line-height:1.35}
+#fStat{margin-top:4px;font-variant-numeric:tabular-nums;line-height:1.35}
 #fStat b{color:#E8336D}
 #fStat.err{color:#c2410c}
 @keyframes livepulse{0%,100%{opacity:1}50%{opacity:.3}}
@@ -259,6 +263,19 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
 .lbar .lsm{color:#d97706}.lbar .lerr{color:#dc2626}
 .lbar .lx{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer}
 .lbar .lx:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+
+/* 위쪽 메뉴 버튼도 반투명 50% */
+.ctrls>.cbtn.tog{background:color-mix(in srgb,var(--panel) 50%,transparent)}
+/* 손으로 지도를 옮기면 나타나는 '내 위치로'(누르면 다시 내 위치를 따라감) */
+.mback{position:absolute;right:12px;bottom:calc(52px + var(--lbh,0px));z-index:6;background:color-mix(in srgb,var(--acc) 70%,transparent);border-color:var(--acc);color:#fff;font-weight:700}
+.mback[hidden]{display:none}
+/* 따라가기2·3 상태 줄: 두 줄(열차 / 최근 받은 값), 누르면 받은 값 기록 */
+.lbar{background:color-mix(in srgb,var(--panel) 75%,transparent)}
+.lbar .llog{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--mute);font:inherit;font-size:12px;padding:2px 0;cursor:pointer;min-height:26px}
+.lbar .llog:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.lbar ol{list-style:none;margin:2px 0 0;padding:0;font-size:12px;line-height:1.4;max-height:40vh;overflow:auto;color:var(--ink)}
+.lbar ol li{padding:2px 0;border-top:1px dashed var(--line)}
+.lbar .lfast{color:#dc2626;font-weight:700}.lbar .lslow{color:#2563eb;font-weight:700}
 </style>
 <style>
 .side{display:flex;flex-direction:column;gap:12px}
@@ -413,17 +430,20 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
       <div class="lbar" id="lBar" hidden role="status" aria-live="polite"><span class="lt"></span><button class="lx" type="button" aria-label="따라가기2 끄기">✕</button></div>
       <div class="stmenu" id="stMenu" role="menu" aria-label="이 역을 출발·도착·경유로" hidden></div>
       <div class="fbar" id="fbar" hidden>
-        <label for="fInt">갱신 주기</label>
-        <select id="fInt">
-          <option value="0">움직일 때마다</option>
-          <option value="5">5초</option>
-          <option value="10">10초</option>
-          <option value="20">20초</option>
-          <option value="30">30초</option>
+        <div class="frow">
+        <select id="fInt" aria-label="갱신 주기">
+          <option value="0">갱신: 움직일 때</option>
+          <option value="5">갱신: 5초</option>
+          <option value="10">갱신: 10초</option>
+          <option value="20">갱신: 20초</option>
+          <option value="30">갱신: 30초</option>
         </select>
+        <button class="fdb" id="fDetB" type="button" aria-expanded="false" aria-controls="fDet">기록</button>
+        </div>
         <div id="fStat" aria-live="polite">위치 찾는 중…</div>
-        <details class="flog" id="fLogD" open><summary>수신 기록 (받은 값 → 판단)</summary><ol id="fLog"></ol></details>
+        <div class="fdet" id="fDet" hidden><div id="fMore"></div><ol id="fLog" class="flog"></ol></div>
       </div>
+      <button class="cbtn w mback" id="mBack" type="button" hidden>내 위치로</button>
     </div>
     <aside class="side">
       <div class="pg" id="pgInfo" data-pg="2"><div class="card search">
@@ -498,7 +518,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>실시간 열차 위치: <a href="https://data.seoul.go.kr/dataList/OA-12601/A/1/datasetView.do">서울특별시 지하철 실시간 열차 위치정보</a>(서울 열린데이터광장). 인증키는 중계 서버에만 두고 앱에는 넣지 않음. 열차번호는 위 시각표 원본의 열차번호로 연결.</p>
         <p>빠른 환승: <a href="https://www.data.go.kr/data/15151816/fileData.do">국토교통부 철도역 빠른 환승 정보</a>(2026.11.13, 공공데이터포털). "빠른 환승 6-4"는 6번째 칸 4번 문에서 내리면 갈아타는 길이 가장 가깝다는 뜻입니다.</p>
         <p>빠른 하차: <a href="https://www.data.go.kr/data/15143840/openapi.do">서울교통공사 빠른하차정보</a>(2024.12.31 기준, 공공데이터포털, 1~8호선 서울교통공사 역). 지도에서는 마지막 열차를 타는 역(출발역 또는 마지막 환승역) 아래에 도착역의 "자 3-4"(에스컬레이터·자동계단), 그 아래 줄 "계 7-4"(계단)와 가장 가까운 칸-문을 보여 줍니다. 두 칸이 똑같으면 "자·계 1-1·10-4" 한 줄로 씁니다. 경로 화면에는 엘리베이터까지 모두 보여 줍니다. 서울교통공사 역이 아닌 곳(코레일 노선·9호선 등)이나 계단·에스컬레이터 정보가 없는 역(예: 4호선 이촌)은, 그 역의 빠른 환승 칸(환승 통로와 가까운 칸)을 "환 3-1"처럼 참고로 보여 줌(출구와 다를 수 있음). 타고 온 방향 자료가 없으면 반대 방향 자료의 칸을 그대로 씀.</p>
-        <p class="ver">버전 2026.12.18-2 · 지금 출발을 누르면 맞춘 시각을 지움</p>
+        <p class="ver">버전 2026.12.18-3 · 따라가기 창 정리, 받은 상태 값 표시, 따라가기3 맞춤 확인</p>
       </div></div>
     </aside>
   </div>
@@ -1283,10 +1303,10 @@ box.addEventListener('pointermove',e=>{
   ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch&&ptrs.size===2){
     const[a,b]=[...ptrs.values()],r=box.getBoundingClientRect(),d=Math.hypot(a.x-b.x,a.y-b.y);
-    zoomAt(pinch.k*d/pinch.d/view.k,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);moved=true;
+    zoomAt(pinch.k*d/pinch.d/view.k,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);moved=true;typeof mapUserMoved==='function'&&mapUserMoved();
   }else if(drag){
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-    if(Math.abs(dx)+Math.abs(dy)>4){moved=true;box.classList.add('drag')}
+    if(Math.abs(dx)+Math.abs(dy)>4){moved=true;box.classList.add('drag');typeof mapUserMoved==='function'&&mapUserMoved();}
     view.x=drag.vx-dx/view.k;view.y=drag.vy-dy/view.k;schedule();
   }
 });
@@ -1303,7 +1323,7 @@ box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
 box.addEventListener('wheel',e=>{e.preventDefault();const r=box.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 box.addEventListener('keydown',e=>{
   const step=80/view.k,m={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];
-  if(m){view.x+=m[0];view.y+=m[1];schedule();e.preventDefault()}
+  if(m){view.x+=m[0];view.y+=m[1];schedule();e.preventDefault();typeof mapUserMoved==='function'&&mapUserMoved();}
   if(e.key==='+'||e.key==='=')zoomAt(1.4,W()/2,H()/2);
   if(e.key==='-')zoomAt(1/1.4,W()/2,H()/2);
 });
@@ -1783,12 +1803,13 @@ function setMe(lat,lon,acc,label,mode='fit'){
   if(fol){if(sel&&selBlink){selBlink=false;schedule()}} // 따라가기 중에는 가까운 역을 고르거나 깜빡이지 않음
   else if(mode!=='follow'||near!==lastNear)select(near,false,true);
   lastNear=near;
-  if(mode==='follow'){ // 내 위치가 화면 가장자리로 가면 다시 가운데로
+  if(mode==='follow'&&!follow.free){ // 내 위치가 화면 가장자리로 가면 다시 가운데로(손으로 지도를 옮긴 뒤에는 '내 위치로'를 누를 때까지 안 함)
     const sx=W()/2+(x-view.x)*view.k,sy=H()/2+(y-view.y)*view.k;
     if(sx<W()*.2||sx>W()*.8||sy<H()*.2||sy>H()*.8){view.x=x;view.y=y}
     schedule();
   }
-  if(mode==='fit'){const pad=fol?Math.max(acc&&acc<4000?acc:0,1500):Math.max(ranked[0].d*1.4,acc&&acc<4000?acc:0,1500);view.x=fol?x:(x+near.x)/2;view.y=fol?y:(y+near.y)/2;view.k=Math.min(W(),H())/(2*pad+200);schedule()}
+  if(mode==='follow'&&follow.free)schedule();
+  if(mode==='fit'&&!(fol&&follow.free)){const pad=fol?Math.max(acc&&acc<4000?acc:0,1500):Math.max(ranked[0].d*1.4,acc&&acc<4000?acc:0,1500);view.x=fol?x:(x+near.x)/2;view.y=fol?y:(y+near.y)/2;view.k=Math.min(W(),H())/(2*pad+200);schedule()}
 }
 $('mList').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){select(clusters[+b.dataset.go]);goPage(0)}});
 $('rChip').addEventListener('click',()=>goPage(1));
@@ -2035,7 +2056,7 @@ function runFollow(){
 }
 function startFollow(){
   if(!navigator.geolocation){msg('이 브라우저는 위치 기능을 지원하지 않습니다.');return}
-  follow.on=true;follow.first=true;follow.last=0;follow.err=null;follow.fails=0;follow.low=false;follow.count=0;follow.nextAt=0;
+  follow.on=true;follow.free=false;$('mBack').hidden=true;follow.first=true;follow.last=0;follow.err=null;follow.fails=0;follow.low=false;follow.count=0;follow.nextAt=0;
   follow.fix=null;follow.moveAt=0;follow.goodAt=0;follow.noGeo=false;follow.est=null;follow.estAt=0;follow.usingEst=false;follow.shown=null;follow.holding=false;follow.rawKey='';follow.rawRep=0;follow.lastSrc='';follow.meCol='';FLOG.length=0;{const ol=$('fLog');if(ol)ol.innerHTML=''}
   $('toast').hidden=true;
   $('vFollow').setAttribute('aria-pressed','true');$('fbar').hidden=false;
@@ -2067,7 +2088,7 @@ try{const ro=new ResizeObserver(placeFbar);ro.observe($('rBar'));ro.observe(box)
 new MutationObserver(placeFbar).observe($('rBar'),{attributes:true,attributeFilter:['hidden','class']});
 function stopFollow(){
   {const b=$('gMe').querySelector('.blink');if(b)b.classList.remove('blink')} // 따라가기를 끄면 내 위치 깜빡임도 멈춤
-  follow.on=false;follow.est=null;follow.usingEst=false;clearFollowSources();clearInterval(follow.tick);clearRide();
+  follow.on=false;follow.free=false;$('mBack').hidden=true;follow.est=null;follow.usingEst=false;clearFollowSources();clearInterval(follow.tick);clearRide();
   $('vFollow').setAttribute('aria-pressed','false');$('fbar').hidden=true;
 }
 function onFix(p){
@@ -2117,8 +2138,15 @@ function onFixErr(e){
 }
 // 따라가기 창 상태 점 색(초록 정확한 위치·주황 시각표 추정·회색 오래된 위치)을 지도의 내 위치 점에도
 function updStat(){updStat0();const i=$('fStat').querySelector('i'),c=$('gMe').querySelector('.mecore');if(i){follow.meCol=getComputedStyle(i).backgroundColor;if(c)c.setAttribute('stroke',follow.meCol)}}
+// 따라가기 창 '기록'(접힘): 자세한 값 한 줄 + 수신 기록
+function fMore(h){const m=$('fMore');if(m)m.innerHTML=h}
+$('fDetB').addEventListener('click',()=>{const d=$('fDet'),b=$('fDetB'),o=d.hidden;d.hidden=!o;b.setAttribute('aria-expanded',String(o));placeFbar()});
+// 손으로 지도를 옮기면 내 위치로 자동 이동을 멈추고 '내 위치로' 버튼을 보임. 누르면 다시 따라감
+function mapUserMoved(){if(!follow.on||follow.free)return;follow.free=true;$('mBack').hidden=false}
+function mapFollowAgain(){follow.free=false;$('mBack').hidden=true;if(me){view.x=me.x;view.y=me.y;schedule()}}
+$('mBack').addEventListener('click',mapFollowAgain);
 function updStat0(){
-  const el=$('fStat');
+  const el=$('fStat');fMore('');
   const why=e=>!e?'':e.code===3?'응답 시간 초과':e.code===2?'기기가 위치를 확인 못 함':'오류';
   const e=follow.usingEst&&follow.est;
   if(e){
@@ -2133,7 +2161,8 @@ function updStat0(){
       :`<b>${nm(e.prev)}</b> → <b>${nm(e.next)}</b> (${t>=e.arrA-30?'곧 도착':`${mn(e.arrA-t)}분 뒤 도착 예정`}${late})`;
     const lc=TRK.log.length?TRK.log.at(-1):null;
     el.className='';
-    el.innerHTML=`<i style="background:#f59e0b"></i>${where}<br>시각표로 추정한 위치 · ${follow.noGeo?'기기 위치를 받을 수 없어 경로 시각표로만 따라감':'정확한 위치가 없어 시각표로 추정'}${dl&&Math.abs(dl)<60?` · 지연 ${sgn(dl)}`:''}${lc?` · ${esc(lc.name)} 위치로 확인 ${hm(lc.seen||lc.t)}`:follow.last?` · 마지막 실제 위치 ${Math.round((Date.now()-follow.fix.t)/1000)}초 전`:''}${follow.holding?' · 늦어진 만큼 점이 잠시 멈춤':''}`;
+    el.innerHTML=`<i style="background:#f59e0b"></i>${where}<br><span class="fwhy">시간표로 추정${follow.noGeo?' (기기 위치 없음)':''}</span>`;
+    fMore(`${follow.noGeo?'기기 위치를 받을 수 없어 경로 시각표로만 따라감':'정확한 위치가 없어 시각표로 추정'}${dl?` · 지연 ${sgn(dl)}`:''}${lc?` · ${esc(lc.name)} 위치로 확인 ${hm(lc.seen||lc.t)}`:follow.last?` · 마지막 실제 위치 ${Math.round((Date.now()-follow.fix.t)/1000)}초 전`:''}${follow.holding?' · 늦어진 만큼 점이 잠시 멈춤':''}`);
     return;
   }
   if(follow.noGeo){el.className='err';el.innerHTML='기기 위치를 받을 수 없어 경로 시각표로 따라가는 중입니다. 지금은 경로 시간대(출발 15분 전 ~ 도착 2분 뒤)가 아니라 위치를 추정할 수 없습니다. 경로에서 "지금 출발"로 다시 찾거나 이전·다음 열차를 고르세요.';return}
@@ -2145,7 +2174,8 @@ function updStat0(){
   const left=Math.max(0,Math.ceil((follow.nextAt-Date.now())/1000));
   el.className=follow.err?'err':'';
   const rn=follow.holding&&follow.realNear,fa=follow.fix?Math.round((Date.now()-follow.fix.t)/1000):0,fresh=follow.fix&&fa<=20&&follow.fix.acc<=150;
-  el.innerHTML=`<i${fresh?'':' style="background:#9ca3af"'}></i>${fresh?'정확한 위치 · ':`마지막 위치(${fa}초 전 측정) · `}${rn?`<b>${esc(rn.c.name)}</b> ${dist(rn.d)}(실제 위치)`:t?`<b>${esc(t.c.name)}</b> ${dist(t.d)}`:''}${ride.lines.size?` · <span class="rideTag">주행 중: ${[...ride.lines].map(l=>esc(lname(l))).join('·')}</span>`:''}<br>${hms} 받음 (${follow.count}회)${n>0?` · 다음 갱신 ${left}초 후`:' · 움직이면 갱신'}${follow.acc?` · 오차 ${dist(follow.acc)}`:''}${follow.low?' · 저정밀':''}${follow.err?` · 최근 시도 실패(${why(follow.err)})`:''}${follow.holding?' · 늦어진 만큼 점이 잠시 멈춤':''}${tip}`;
+  el.innerHTML=`<i${fresh?'':' style="background:#9ca3af"'}></i>${rn?`<b>${esc(rn.c.name)}</b> ${dist(rn.d)}(실제 위치)`:t?`<b>${esc(t.c.name)}</b> ${dist(t.d)}`:''}${ride.lines.size?` · <span class="rideTag">주행 중: ${[...ride.lines].map(l=>esc(lname(l))).join('·')}</span>`:''}<br><span class="fwhy">${fresh?'위치값 수신':`마지막 위치값 (${fa}초 전)`}${follow.err?' · 최근 실패':''}</span>${tip}`;
+  fMore(`${fresh?'정확한 위치':`마지막 위치(${fa}초 전 측정)`} · ${hms} 받음 (${follow.count}회)${n>0?` · 다음 갱신 ${left}초 후`:' · 움직이면 갱신'}${follow.acc?` · 오차 ${dist(follow.acc)}`:''}${follow.low?' · 저정밀':''}${follow.err?` · 최근 시도 실패(${why(follow.err)})`:''}${follow.holding?' · 늦어진 만큼 점이 잠시 멈춤':''}`);
 }
 $('vFollow').addEventListener('click',()=>follow.on?stopFollow():startFollow());
 fInt.addEventListener('change',()=>{try{localStorage.setItem('followInterval',fInt.value)}catch(e){}if(follow.on)runFollow()});
@@ -2178,7 +2208,7 @@ const LIVE_API={'1':'1호선','2':'2호선','3':'3호선','4':'4호선','5':'5�
   '경의·중앙선':'경의중앙선','인천국제공항선':'공항철도','수도권 경량도시철도 우이신설선':'우이신설선',
   '수인분당선':'수인분당선','신분당선':'신분당선','경춘선':'경춘선','서해선':'서해선','경강선':'경강선','GTX-A':'GTX-A'};
 const LIVE_KORAIL=new Set(['경의·중앙선','수인분당선','경춘선','서해선','경강선']); // 샘플에서 '출발'을 만들지 않는 노선(코레일)
-const live={mode:2,p3:new Map(),ev3:new Map(),recv3:new Map(),s3:new Map(),i3:new Map(),seen:new Map(),anim:new Map(),on:false,timer:0,t0:0,sample:false,err:'',data:new Map(),hops:new Map(),drawn:[],legs:[],cur:0,key:'',tabs:new Map(),day:'DAY'};
+const live={mode:2,log:[],logOpen:false,pr3:new Map(),mq:new Map(),p3:new Map(),ev3:new Map(),recv3:new Map(),s3:new Map(),i3:new Map(),seen:new Map(),anim:new Map(),on:false,timer:0,t0:0,sample:false,err:'',data:new Map(),hops:new Map(),drawn:[],legs:[],cur:0,key:'',tabs:new Map(),day:'DAY'};
 const liveByName=new Map(); // 노선|정규화 역이름 → 노드
 nodes.forEach(n=>{const k=n.line+'|'+qn(n.name);if(!liveByName.has(k))liveByName.set(k,n)});
 const liveNode=(L,s)=>liveByName.get(L+'|'+qn(s))||null;
@@ -2425,7 +2455,7 @@ function liveRender(k){
     const list=mine?[[mine,true],...liveNeighbors(lg.L,mine,lg).map(t=>[t,false])]:[];
     for(const[t,me]of list){
       const p=live.mode===3?e3Place(lg.L,t):livePlace(lg.L,t);if(!p)continue;p.me=me;p.lg=lg;out.push(p);
-      if(p.band){const pts=e3Band(p.W.P,p.band[0],p.band[1]);if(pts.length>1)band+=`<path d="M${pts.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')}" fill="none" stroke="${COLOR[lg.L]||'#888'}" stroke-opacity="${me?.4:.22}" stroke-width="${me?16:11}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`} // 따라가기3 오차 범위
+      if(p.band){const pts=e3Band(p.W.P,p.band[0],p.band[1]);if(pts.length===1)pts.push([pts[0][0]+.01,pts[0][1]]);if(pts.length>1)band+=`<path d="M${pts.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join('L')}" fill="none" stroke="${COLOR[lg.L]||'#888'}" stroke-opacity="${me?.35:.2}" stroke-width="${me?30:20}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`} // 따라가기3 오차 범위
       // 따라가기 버튼과 같은 화살표 아이콘을 진행 방향으로 돌려 그림. 탑승 열차는 노선 색으로 채우고, 앞·뒤 열차는 선만. 크기는 모두 같음(26px)
       const col=COLOR[lg.L]||'#888',sc=26/24/k,R=11/k,ang=p.ux||p.uy?Math.atan2(p.uy,p.ux)*180/Math.PI+90:0;
       const A='M12 3 19 20l-7-3.5L5 20Z';
@@ -2436,6 +2466,8 @@ function liveRender(k){
       if(t.exp==='1')s+=`<g pointer-events="none"><circle cx="${f(p.x+R*.8)}" cy="${f(p.y+R*.8)}" r="${f(6.5/k)}" fill="#dc2626" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/><text x="${f(p.x+R*.8)}" y="${f(p.y+R*.8+3.2/k)}" font-size="${f(8.5/k)}" font-weight="700" fill="#fff" text-anchor="middle">급</text></g>`;
       if(me){ // 내 열차(탈 열차): 열차번호 이름표
         const w=(t.no.length*7.6+12)/k,h=18/k,ox=p.x,oy=p.y-R-16/k;
+        const sv=t.ghost?'추정':`${esc(t.sts)}${esc(LIVE_STS[t.sts]||'')} ${t.t?esc(hms(liveTime(t.t))):''}`,sy=p.y+R+15/k; // 열차 밑: 받은 상태 값(0진입 1도착 2출발 3전역출발)과 정보 시각
+        lab+=`<text class="lsv" x="${f(ox)}" y="${f(sy)}" font-size="${f(11.5/k)}" font-weight="700" fill="${col}" stroke="#fff" stroke-width="${f(3.5/k)}" paint-order="stroke" text-anchor="middle" pointer-events="none">${sv}</text>`;
         lab+=`<g class="lno" pointer-events="none"><rect x="${f(ox-w/2)}" y="${f(oy-h/2)}" width="${f(w)}" height="${f(h)}" rx="${f(5/k)}" fill="${col}" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/><text x="${f(ox)}" y="${f(oy+4.4/k)}" font-size="${f(12.5/k)}" font-weight="700" fill="#fff" text-anchor="middle">${esc(t.no)}</text></g>`;
       }
     }
@@ -2528,8 +2560,20 @@ async function liveFetch(again){
   if(!live.on)return;
   const before=live.legs.map(l=>l.show);
   liveDecide();
+  liveLogAdd(want);
   if(!again&&live.legs.some((l,i)=>l.show&&!before[i]&&!want.has(l.L)))return liveFetch(true); // 환승 노선이 새로 보이게 됨 → 바로 받음
   liveBar();schedule();
+}
+// 아래 상태 줄의 받은 값 기록: 부를 때마다 탑승 열차의 상태 값 한 줄(최근 것이 위, 30줄까지) + 따라가기3 맞춤 확인
+function liveLogAdd(want){
+  const now=Date.now(),add=h=>{live.log.unshift({at:now,h});if(live.log.length>30)live.log.length=30};
+  if(live.err){add(`<b class="lerr">${esc(live.err)}</b>`);return}
+  for(const lg of live.legs){
+    if(!lg.show||!want.has(lg.L))continue;const t=liveFind(lg.L,lg.mine);
+    if(!t||t.ghost){add(`${lg.mine?esc(lg.mine)+' ':''}탑승 열차 정보 없음 · 시각표 추정`);continue}
+    for(const m of live.mq.get(t.no)||[])add(m);live.mq.delete(t.no);
+    add(`${esc(t.st)} <b>${esc(t.sts)}${esc(LIVE_STS[t.sts]||'')}</b> (정보 ${t.t?hms(liveTime(t.t)):'?'})`);
+  }
 }
 const LIVE_STATE={plan:'탈 열차',next:'탈 열차 (경로 열차 못 찾음)',missed:'경로 열차를 놓쳐 다음 열차',guess:'탑승 추정',aboard:'탑승',xfer:'환승해서 탈 열차'};
 function liveBar(){
@@ -2548,8 +2592,10 @@ function liveBar(){
   }
   const no=[...new Set(live.legs.filter(l=>!l.ok).map(l=>lname(l.L)))];
   const age=tmax?Math.max(0,Math.round((Date.now()-tmax)/1000)):null;
+  const L0=live.log[0],info=`${live.sample?' · <b class="lsm">샘플</b>':` · 오늘 ${liveCount(0)}회`}${no.length?` · 실시간 없음: ${esc(no.join('·'))}`:''}`;
   b.querySelector('.lt').innerHTML=(rows.length?rows.join('<br>'):'열차 정보 받는 중…')+
-    `<br><small>${tmax?`정보 ${hms(tmax)} (${age}초 전)`:''}${live.sample?' · <b class="lsm">샘플 데이터</b>':live.err?` · <b class="lerr">${esc(live.err)}</b>`:` · 오늘 ${liveCount(0)}회`}${no.length?` · 실시간 없음: ${esc(no.join('·'))}`:''}</small>`;
+    `<button class="llog" type="button" aria-expanded="${live.logOpen}">${live.logOpen?'▾':'▸'} ${L0?`${hms(L0.at)} 받음 · ${L0.h}`:tmax?`정보 ${hms(tmax)} (${age}초 전)`:'받는 중…'}<small>${info}</small></button>`+
+    (live.logOpen?`<ol>${live.log.slice(1,10).map(x=>`<li>${hms(x.at)} ${x.h}</li>`).join('')}</ol>`:'');
   box.style.setProperty('--lbh',(b.offsetHeight+8)+'px'); // 알림 상자를 상태 줄 위로
   if(typeof placeFbar==='function')placeFbar(); // 아래쪽 상태 줄 높이만큼 따라가기 창을 줄임
 }
@@ -2561,7 +2607,7 @@ function liveStart(){
   if(Math.abs(dd)>LIVE_WIN){msg(`따라가기${live.mode}는 경로 출발 시각이 지금 ±10분 안일 때만 켜집니다. 이 경로는 ${hhmm(r.depart)} 출발(${dd>0?`${Math.round(dd/60)}분 뒤`:`${Math.round(-dd/60)}분 전`})입니다. '지금 출발'로 다시 찾아 주세요.`);return}
   liveSetup(r);
   if(!live.legs.some(l=>l.ok)){msg(`경로의 노선(${r.legs.map(l=>lname(l.line)).join('·')})에는 실시간 열차 정보가 없습니다.`);return}
-  live.hops.clear();live.anim.clear();live.seen.clear();live.ev3.clear();live.recv3.clear();live.s3.clear();live.i3.clear();live.p3.clear();
+  live.hops.clear();live.anim.clear();live.seen.clear();live.ev3.clear();live.recv3.clear();live.s3.clear();live.i3.clear();live.p3.clear();live.pr3.clear();live.mq.clear();live.log=[];
   live.on=true;live.key=liveKey();live.data=new Map();live.t0=Date.now();live.err='';live.sample=!liveReal();
   live.legs.forEach(lg=>{if(lg.ok)liveTab(lg.L,live.day)});
   const fol=!follow.on;if(fol)startFollow(); // 내가 어느 역에 있는지는 따라가기(기기 위치)로 앎
@@ -2574,7 +2620,8 @@ function liveStop(why){
 }
 function liveToggle(){if(live.on&&live.mode===2){liveStop('따라가기2를 껐습니다. (따라가기는 그대로 켜져 있습니다)');return}if(live.on){live.mode=2;msg('따라가기2로 바꿨습니다.');liveBar();schedule();return}live.mode=2;liveStart()}
 document.addEventListener('visibilitychange',()=>{if(live.on&&!document.hidden)liveFetch()});
-$('lBar').querySelector('.lx').addEventListener('click',()=>liveStop('따라가기2를 껐습니다. (따라가기는 그대로 켜져 있습니다)'));
+$('lBar').querySelector('.lx').addEventListener('click',()=>liveStop(`따라가기${live.mode}를 껐습니다. (따라가기는 그대로 켜져 있습니다)`));
+$('lBar').addEventListener('click',e=>{if(e.target.closest('.llog')){live.logOpen=!live.logOpen;liveBar()}}); // 받은 값 기록 펼치기·접기
 setInterval(()=>{if(live.on)liveBar()},5000); // '몇 초 전' 갱신
 setInterval(()=>{if(live.on&&!document.hidden&&[...live.anim.values()].some(o=>o.run))schedule()},1000); // 역 사이를 달리는 열차는 1초마다 다시 그림
 
@@ -2609,7 +2656,11 @@ function e3Path(L,no){
 // 받은 신호 기록(열차별, 바뀔 때만)
 function e3Rec(L,j){const now=Date.now();live.recv3.set(L,now);
   for(const t of j.trains){if(t.ghost)continue;const k=L+'|'+t.no,a=live.ev3.get(k)||[],tm=liveTime(t.t)||now,last=a.at(-1);
-    if(!last||last.st!==t.st||last.sts!==t.sts||last.t!==tm){a.push({st:t.st,sts:t.sts,t:tm,recv:now});if(a.length>60)a.shift();live.ev3.set(k,a)}}}
+    if(!last||last.st!==t.st||last.sts!==t.sts||last.t!==tm){a.push({st:t.st,sts:t.sts,t:tm,recv:now});if(a.length>60)a.shift();live.ev3.set(k,a);
+      // 따라가기3 맞춤 확인: 신호 전에 추정한 도착(진입) 시각 − 실제 정보 시각
+      const pr=(t.sts==='0'||t.sts==='1')&&live.pr3.get(t.no+'|'+qn(t.st));
+      if(pr){const d=Math.round(((t.sts==='1'?pr.arr:pr.ent)-tm)/1000);live.pr3.delete(t.no+'|'+qn(t.st));
+        const m=live.mq.get(t.no)||[];m.push(`<b>${esc(t.st)} ${t.sts==='1'?'도착':'진입'}</b>: 추정 ${hms(t.sts==='1'?pr.arr:pr.ent)} · 정보 ${hms(tm)} → ${Math.abs(d)<=5?'맞음':d<0?`<b class="lfast">추정이 ${-d}초 앞섬</b>`:`<b class="lslow">추정이 ${d}초 늦음</b>`}`);live.mq.set(t.no,m)}}}}
 function e3Est(L,no,cur){
   const W=e3Path(L,no);if(!W)return null;
   const base=e3Base(),now=(Date.now()-base)/1000,n=W.seq.length,q=W.seq.map(o=>qn(o.n.name));
@@ -2644,7 +2695,7 @@ function e3Est(L,no,cur){
   }
   let i=-1;for(let k=0;k<n-1;k++)if(out[k].t<=now)i=k;
   if(i<0){const o=out[0];return{W,out,i:0,g:0,gMin:0,gMax:o.pr.pos(now-o.t+o.sg),cap:0,stop:0,wait:o.t-now,src:o.src,entered:false}}
-  const o=out[i],tau=now-o.t,R={W,out,i,src:o.src};
+  const o=out[i],tau=now-o.t,R={W,out,i,src:o.src,maxK,base};
   R.entered=maxK>=i+1;
   // 진입·도착 신호를 아직 못 받은 첫 역의 150m 앞까지만(목록에 있는 동안). 끊긴 동안은 시각표 추정을 막지 않음
   const nk=Math.floor(maxK)+1;
@@ -2658,6 +2709,8 @@ function e3Est(L,no,cur){
 // 화면 위치: 추정 위치(다음 역 150m 앞 제한)를 뒤로 가지 않게 부드럽게 따라감. 추정이 그린 자리보다 뒤면 테두리
 function e3Place(L,t){
   const E=e3Est(L,t.no,t);if(!E)return livePlace(L,t);
+  if(!t.ghost&&E.base!=null)for(let k=E.i+1;k<=Math.min(E.i+2,E.W.seq.length-1);k++)if(E.maxK<k){const o=E.out[k-1]; // 신호를 받기 전 추정 도착·진입 시각(맞춤 확인용)
+    live.pr3.set(t.no+'|'+qn(E.W.seq[k].n.name),{arr:E.base+(o.t+o.T)*1000,ent:E.base+(o.t+o.pr.inv(Math.max(0,o.D-E3.NEAR)))*1000})}
   const nowMs=Date.now(),o=live.s3.get(t.no),target=Math.min(E.g,E.cap);let g=target,behind=false;
   if(o){const dt=Math.max(0,(nowMs-o.at)/1000);g=o.g;
     if(target>g)g+=Math.min(target-g,Math.max((target-g)*(1-Math.exp(-dt/1.2)),0),E3.VMAX*Math.max(dt,.05));
@@ -2681,11 +2734,11 @@ function e3Band(P,g0,g1){
 
 // 따라가기3 상태 줄: 구간 안 위치·다음 역까지·오차 범위·근거
 function e3Txt(I){
-  const{E,g,k,stopAt}=I,W=E.W,r=Math.round((E.gMax-E.gMin)/2/10)*10,fm=m=>m>=1000?(m/1000).toFixed(1)+'km':Math.round(m/10)*10+'m';
+  const{E,g,k,stopAt}=I,W=E.W;
   let x;
   if(stopAt>=0){const w=E.wait;x=` · ${esc(W.seq[stopAt].n.name)} 정차${stopAt<W.seq.length-1&&w!=null?(w>1?` · 약 ${Math.round(w)}초 뒤 출발`:' · 곧 출발'):''}`}
-  else{const nx=W.seq[k+1].n.name,left=W.g[k+1]-g;x=` · ${esc(W.seq[k].n.name)}에서 ${fm(g-W.g[k])} · ${esc(nx)}까지 ${fm(left)}${E.eta!=null&&!E.entered?` · 약 ${Math.max(0,Math.round(E.eta))}초`:E.entered?' · 진입':''}`}
-  return x+` <small>(±${r}m · ${esc(E.src)})</small>`;
+  else x=` · ${esc(W.seq[k].n.name)} → ${esc(W.seq[k+1].n.name)}${E.entered?' 진입':''}`;
+  return x+` <small>(${esc(E.src)})</small>`;
 }
 function live3Toggle(){
   if(live.on&&live.mode===3){liveStop('따라가기3를 껐습니다. (따라가기는 그대로 켜져 있습니다)');return}
