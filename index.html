@@ -498,7 +498,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>실시간 열차 위치: <a href="https://data.seoul.go.kr/dataList/OA-12601/A/1/datasetView.do">서울특별시 지하철 실시간 열차 위치정보</a>(서울 열린데이터광장). 인증키는 중계 서버에만 두고 앱에는 넣지 않음. 열차번호는 위 시각표 원본의 열차번호로 연결.</p>
         <p>빠른 환승: <a href="https://www.data.go.kr/data/15151816/fileData.do">국토교통부 철도역 빠른 환승 정보</a>(2026.11.13, 공공데이터포털). "빠른 환승 6-4"는 6번째 칸 4번 문에서 내리면 갈아타는 길이 가장 가깝다는 뜻입니다.</p>
         <p>빠른 하차: <a href="https://www.data.go.kr/data/15143840/openapi.do">서울교통공사 빠른하차정보</a>(2024.12.31 기준, 공공데이터포털, 1~8호선 서울교통공사 역). 지도에서는 마지막 열차를 타는 역(출발역 또는 마지막 환승역) 아래에 도착역의 "자 3-4"(에스컬레이터·자동계단), 그 아래 줄 "계 7-4"(계단)와 가장 가까운 칸-문을 보여 줍니다. 두 칸이 똑같으면 "자·계 1-1·10-4" 한 줄로 씁니다. 경로 화면에는 엘리베이터까지 모두 보여 줍니다. 서울교통공사 역이 아닌 곳(코레일 노선·9호선 등)이나 계단·에스컬레이터 정보가 없는 역(예: 4호선 이촌)은, 그 역의 빠른 환승 칸(환승 통로와 가까운 칸)을 "환 3-1"처럼 참고로 보여 줌(출구와 다를 수 있음). 타고 온 방향 자료가 없으면 반대 방향 자료의 칸을 그대로 씀.</p>
-        <p class="ver">버전 2026.12.17-5 · 따라가기3(여러 근거로 열차 위치 추정)</p>
+        <p class="ver">버전 2026.12.18-2 · 지금 출발을 누르면 맞춘 시각을 지움</p>
       </div></div>
     </aside>
   </div>
@@ -1546,13 +1546,15 @@ function queryTime(){
   return{d,sec,day,days,why:tsel.ov?'직접 선택':dt.why};
 }
 function paintDay(){const q=queryTime();$('rDayLbl').innerHTML=`<b>${DAYNAME[q.day]} 시각표</b> · ${esc(q.why)}${q.sec>=86400?' (자정 넘김: 전날 시각표)':''}`}
+// 전에 맞춘 시각이 이미 지났으면(새벽 3시 전 시각은 다음 날로 봄) 다시 지금 시각으로
+function dialPast(){const n=new Date(),h=n.getHours(),now=(h<3?h+24:h)*60+n.getMinutes(),dm=(tsel.h<3?tsel.h+24:tsel.h)*60+tsel.m;return dm<now}
 let tcTimer=0;
 function timeChanged(){route.browse=null;route.anchor=null;paintDay();clearTimeout(tcTimer);tcTimer=setTimeout(()=>{if(route.pt.rFrom&&route.pt.rTo)showRoute(false)},200)}
 $('rTm').onclick=e=>{const b=e.target.closest('[data-tm]');if(!b)return;
   if(b.dataset.tm===tsel.mode&&tsel.mode!=='now'){$('rDial').hidden=!$('rDial').hidden;b.setAttribute('aria-expanded',String(!$('rDial').hidden));return} // 같은 시각 버튼을 다시 누르면 다이얼 접기·펴기(시각은 그대로)
-  tsel.mode=b.dataset.tm;
+  tsel.mode=b.dataset.tm;if(tsel.mode==='now')tsel.touched=false; // 지금 출발을 누르면 다이얼로 맞춘 시각은 지움(다음에 출발·도착 시각을 누르면 그때 지금 시각으로)
   $('rTm').querySelectorAll('[data-tm]').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  $('rDial').hidden=tsel.mode==='now';if(tsel.mode!=='now'){if(!tsel.touched){tsel.touched=true;setDialNow()}else{W_HOUR.set(tsel.h);W_MIN.set(tsel.m)}}
+  $('rDial').hidden=tsel.mode==='now';if(tsel.mode!=='now'){if(!tsel.touched||dialPast()){tsel.touched=true;setDialNow()}else{W_HOUR.set(tsel.h);W_MIN.set(tsel.m)}}
   timeChanged()};
 $('rDayOv').onchange=e=>{tsel.ov=e.target.value;timeChanged()};
 paintDay();
