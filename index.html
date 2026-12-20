@@ -518,7 +518,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>실시간 열차 위치: <a href="https://data.seoul.go.kr/dataList/OA-12601/A/1/datasetView.do">서울특별시 지하철 실시간 열차 위치정보</a>(서울 열린데이터광장). 인증키는 중계 서버에만 두고 앱에는 넣지 않음. 열차번호는 위 시각표 원본의 열차번호로 연결.</p>
         <p>빠른 환승: <a href="https://www.data.go.kr/data/15151816/fileData.do">국토교통부 철도역 빠른 환승 정보</a>(2026.11.13, 공공데이터포털). "빠른 환승 6-4"는 6번째 칸 4번 문에서 내리면 갈아타는 길이 가장 가깝다는 뜻입니다.</p>
         <p>빠른 하차: <a href="https://www.data.go.kr/data/15143840/openapi.do">서울교통공사 빠른하차정보</a>(2024.12.31 기준, 공공데이터포털, 1~8호선 서울교통공사 역). 지도에서는 마지막 열차를 타는 역(출발역 또는 마지막 환승역) 아래에 도착역의 "자 3-4"(에스컬레이터·자동계단), 그 아래 줄 "계 7-4"(계단)와 가장 가까운 칸-문을 보여 줍니다. 두 칸이 똑같으면 "자·계 1-1·10-4" 한 줄로 씁니다. 경로 화면에는 엘리베이터까지 모두 보여 줍니다. 서울교통공사 역이 아닌 곳(코레일 노선·9호선 등)이나 계단·에스컬레이터 정보가 없는 역(예: 4호선 이촌)은, 그 역의 빠른 환승 칸(환승 통로와 가까운 칸)을 "환 3-1"처럼 참고로 보여 줌(출구와 다를 수 있음). 타고 온 방향 자료가 없으면 반대 방향 자료의 칸을 그대로 씀.</p>
-        <p class="ver">버전 2026.12.20-2 · 새로 고침 때 화면 줌 한 번만</p>
+        <p class="ver">버전 2026.12.20-3 · 새로 고침 때 화면 줌이 바뀌지 않음</p>
       </div></div>
     </aside>
   </div>
@@ -2851,6 +2851,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('radial').hidden)closeRad
 new MutationObserver(()=>$('tog').classList.toggle('live',$('vFollow').getAttribute('aria-pressed')==='true')).observe($('vFollow'),{attributes:true,attributeFilter:['aria-pressed']});
 
 // 마지막 경로 검색 되살리기 (저장된 역 번호의 이름이 다르면 이름으로 찾음)
+city(); // 기본 화면(도심). 저장된 경로가 있으면 아래에서 출발·도착역에 다시 맞춤
 (()=>{let o;try{o=JSON.parse(localStorage.getItem(LASTR)||'null')}catch(e){}if(!o||!o.f||!o.t)return;
   const pick=p=>p&&(clusters[p[0]]&&clusters[p[0]].name===p[1]?clusters[p[0]]:clusters.find(c=>c.name===p[1]))||null;
   const a=pick(o.f),v=pick(o.v),b=pick(o.t);if(!a||!b)return;
@@ -2860,10 +2861,10 @@ new MutationObserver(()=>$('tog').classList.toggle('live',$('vFollow').getAttrib
   paintDay();if(o.mode==='few'||o.mode==='fast')setMode(o.mode);
   route.pt.rFrom=a;route.pt.rVia=v;route.pt.rTo=b;$('rFrom').value=cLabel(a);$('rVia').value=v?cLabel(v):'';$('rTo').value=cLabel(b);
   showRoute(false);
+  if(!route.cs.size&&W()>0&&H()>0)rtHold(true,a,v,b); // 첫 화면부터 출발·도착역에 맞춤(기본 화면이 잠깐 보이지 않게)
   // 시각표를 기다리는 중이면 출발·도착역에 먼저 맞추고, 경로가 나오면 화면 밖으로 나갈 때만 다시 맞춤
   const fit=()=>{if(route.cs.size)fitTo([...route.cs],60);else rtHold(true,a,v,b)};if(document.readyState==='complete')setTimeout(fit,300);else addEventListener('load',()=>setTimeout(fit,300)); // 화면 크기가 정해진 뒤 경로에 맞춤
 })();
-city();
 }
 </script>
 </body>
