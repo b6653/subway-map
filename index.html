@@ -522,7 +522,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>실시간 열차 위치: <a href="https://data.seoul.go.kr/dataList/OA-12601/A/1/datasetView.do">서울특별시 지하철 실시간 열차 위치정보</a>(서울 열린데이터광장). 인증키는 중계 서버에만 두고 앱에는 넣지 않음. 열차번호는 위 시각표 원본의 열차번호로 연결.</p>
         <p>빠른 환승: <a href="https://www.data.go.kr/data/15151816/fileData.do">국토교통부 철도역 빠른 환승 정보</a>(2026.11.13, 공공데이터포털). "빠른 환승 6-4"는 6번째 칸 4번 문에서 내리면 갈아타는 길이 가장 가깝다는 뜻입니다.</p>
         <p>빠른 하차: <a href="https://www.data.go.kr/data/15143840/openapi.do">서울교통공사 빠른하차정보</a>(2024.12.31 기준, 공공데이터포털, 1~8호선 서울교통공사 역). 지도에서는 마지막 열차를 타는 역(출발역 또는 마지막 환승역) 아래에 도착역의 "자 3-4"(에스컬레이터·자동계단), 그 아래 줄 "계 7-4"(계단)와 가장 가까운 칸-문을 보여 줍니다. 두 칸이 똑같으면 "자·계 1-1·10-4" 한 줄로 씁니다. 경로 화면에는 엘리베이터까지 모두 보여 줍니다. 서울교통공사 역이 아닌 곳(코레일 노선·9호선 등)이나 계단·에스컬레이터 정보가 없는 역(예: 4호선 이촌)은, 그 역의 빠른 환승 칸(환승 통로와 가까운 칸)을 "환 3-1"처럼 참고로 보여 줌(출구와 다를 수 있음). 타고 온 방향 자료가 없으면 반대 방향 자료의 칸을 그대로 씀.</p>
-        <p class="ver">버전 2026.12.22-2 · 2호선 탈 열차 찾기(번호 달라도 방향·위치로)</p>
+        <p class="ver">버전 2026.12.22-3 · 2호선 순환선 열차 위치·방향(내선·외선) 처리</p>
       </div></div>
     </aside>
   </div>
@@ -2319,7 +2319,10 @@ function livePlanNo(tab,lg,t,after){
 // 같은 열차가 같은 구간에서 뒤로 가 보이지 않게 진행 거리는 줄이지 않음.
 const LIVE_NEAR=200,LIVE_IN=10,LIVE_DWELL=30; // 진입 구간 200m, 진입 속도 10m/s(약 20초), 도착 뒤 추정 출발까지 30초
 const liveEnterD=Ltot=>Ltot>0?Math.min(Ltot*.95,Math.max(Ltot*.5,Ltot-LIVE_NEAR)):0; // 다음 정차역 200m 앞(짧은 구간은 가운데)
-function liveRow(L,no){const tab=liveTab(L,live.day);if(!tab)return null;if(!tab.by)tab.by=new Map(tab.T.map(r=>[r[0],r]));const r=tab.by.get(no);return r?{tab,r}:null}
+function liveRow(L,no){const tab=liveTab(L,live.day);if(!tab)return null;if(!tab.by)tab.by=new Map(tab.T.map(r=>[r[0],r]));const r=tab.by.get(no);if(!r)return null;
+  // 2호선은 실시간 번호가 시각표의 다른 시간대 열차 번호와 겹침(2101 = 시각표 07:53 열차) → 지금 운행 중인 시간대(앞뒤 40분)가 아니면 쓰지 않음
+  if(L==='2'){const n=nowSvc();if(r[4]>n+2400||r[r.length-1]<n-2400)return null}
+  return{tab,r}}
 function liveSeg(L,t){ // 열차가 있는 구간: path(역 노드들) · 움직이는 중? · 기본 거리 몫
   const st=liveNode(L,t.st);if(!st)return null;
   let fwd=null,back=null,runF=0,runB=0;
@@ -2332,6 +2335,12 @@ function liveSeg(L,t){ // 열차가 있는 구간: path(역 노드들) · 움직
       if(seq[k+1]){fwd=livePath(L,st,seq[k+1].n);runF=Math.max(30,seq[k+1].s-seq[k].s-30)}
       if(k>0){back=livePath(L,seq[k-1].n,st);runB=Math.max(30,seq[k].s-seq[k-1].s-30)}
     }
+  }
+  const li=L==='2'?LOOP2N.indexOf(qn(t.st)):-1;
+  if(!fwd&&!back&&li>=0){ // 2호선 본선: 행선지 대신 내선('0', 순서대로)·외선 방향으로 이웃 역
+    const n=LOOP2N.length,nd=k=>liveNode(L,LOOP2N[(k+n)%n]),f=String(t.dir)==='0'?1:-1,nx=nd(li+f),pv=nd(li-f);
+    const sec=(a,b)=>edgeSec(a,b)||Math.hypot(b.px-a.px,b.py-a.py)/16.7;
+    if(nx){fwd=[st,nx];runF=sec(st,nx)}if(pv){back=[pv,st];runB=sec(pv,st)}
   }
   if(!fwd&&!back){ // 번호표에 없음: 종착역 쪽 방향으로 이웃 역(급행이면 번호표 정차역까지)
     const dest=liveNode(L,t.dest),H=dest&&dest!==st?liveH(L,dest):null;
