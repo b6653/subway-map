@@ -522,7 +522,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>실시간 열차 위치: <a href="https://data.seoul.go.kr/dataList/OA-12601/A/1/datasetView.do">서울특별시 지하철 실시간 열차 위치정보</a>(서울 열린데이터광장). 인증키는 중계 서버에만 두고 앱에는 넣지 않음. 열차번호는 위 시각표 원본의 열차번호로 연결.</p>
         <p>빠른 환승: <a href="https://www.data.go.kr/data/15151816/fileData.do">국토교통부 철도역 빠른 환승 정보</a>(2026.11.13, 공공데이터포털). "빠른 환승 6-4"는 6번째 칸 4번 문에서 내리면 갈아타는 길이 가장 가깝다는 뜻입니다.</p>
         <p>빠른 하차: <a href="https://www.data.go.kr/data/15143840/openapi.do">서울교통공사 빠른하차정보</a>(2024.12.31 기준, 공공데이터포털, 1~8호선 서울교통공사 역). 지도에서는 마지막 열차를 타는 역(출발역 또는 마지막 환승역) 아래에 도착역의 "자 3-4"(에스컬레이터·자동계단), 그 아래 줄 "계 7-4"(계단)와 가장 가까운 칸-문을 보여 줍니다. 두 칸이 똑같으면 "자·계 1-1·10-4" 한 줄로 씁니다. 경로 화면에는 엘리베이터까지 모두 보여 줍니다. 서울교통공사 역이 아닌 곳(코레일 노선·9호선 등)이나 계단·에스컬레이터 정보가 없는 역(예: 4호선 이촌)은, 그 역의 빠른 환승 칸(환승 통로와 가까운 칸)을 "환 3-1"처럼 참고로 보여 줌(출구와 다를 수 있음). 타고 온 방향 자료가 없으면 반대 방향 자료의 칸을 그대로 씀.</p>
-        <p class="ver">버전 2026.12.22-1 · 순환선 반대 방향 열차 수정, 따라가기3 뒤처짐 수정</p>
+        <p class="ver">버전 2026.12.22-2 · 2호선 탈 열차 찾기(번호 달라도 방향·위치로)</p>
       </div></div>
     </aside>
   </div>
@@ -2391,7 +2391,18 @@ function livePoint(P,s,o){
 }
 const LIVE_OFF={'0':.2,'1':0,'2':-.2,'3':.65}; // 역 기준으로 아직 남은 정거장 몫
 // 열차가 '탈 역 → 내릴 역' 쪽으로 가는지와 탈 역까지 남은 정거장(지났으면 음수). 맞지 않는 열차는 null
+// 2호선 본선 순환(내선 = 이 순서로 감, 실시간 dir '0'). 열차가 성수에서 번호를 바꿔 계속 돌기 때문에 행선지로는 방향을 알 수 없음 → dir과 순서로 판단(2026-12-22)
+const LOOP2N='시청 을지로입구 을지로3가 을지로4가 동대문역사문화공원 신당 상왕십리 왕십리 한양대 뚝섬 성수 건대입구 구의 강변 잠실나루 잠실 잠실새내 종합운동장 삼성 선릉 역삼 강남 교대 서초 방배 사당 낙성대 서울대입구 봉천 신림 신대방 구로디지털단지 대림 신도림 문래 영등포구청 당산 합정 홍대입구 신촌 이대 아현 충정로'.split(' ').map(qn);
+function liveLoopAppr(lg,t){
+  const n=LOOP2N.length,ib=LOOP2N.indexOf(qn(lg.board.name)),ia=LOOP2N.indexOf(qn(lg.alight.name)),ip=LOOP2N.indexOf(qn(t.st));
+  if(ib<0||ia<0||ip<0)return null;
+  // 경로 방향(내선/외선)과 같은 열차만. 탈 역 = 내릴 역(남은 정거장 계산)이면 열차의 방향을 그대로 씀
+  const fw=ib===ia?String(t.dir)==='0':(ia-ib+n)%n<=n/2,want=fw?'0':'1';if(String(t.dir)!==want)return null;
+  const a=fw?(ib-ip+n)%n:(ip-ib+n)%n,o=LIVE_OFF[t.sts]||0;
+  return a<=n/2?a+o:-(n-a)+o;
+}
 function liveAppr(lg,t){
+  if(lg.L==='2'&&!live.sample){const x=liveLoopAppr(lg,t);if(x!=null||LOOP2N.includes(qn(lg.board.name)))return x}
   const L=lg.L,p=liveNode(L,t.st),d=liveNode(L,t.dest);if(!p||!d)return null;
   const D=(x,y)=>liveH(L,y).get(x.i);
   const bd=D(lg.board,d),ba=D(lg.board,lg.alight),ad=D(lg.alight,d);
@@ -2481,7 +2492,8 @@ function liveMine(lg){
   }
   const ahead=cand.filter(x=>x.a>=-.25).sort((p,q)=>p.a-q.a);
   // 경로 열차가 아직 실시간 정보에 없음(출발역에서 막 운행을 시작하는 열차 등): 출발 예정 2분 뒤까지는 그 번호로 기다림
-  if(lg.plan&&!planT&&!liveFind(lg.L,lg.plan.no)&&nowSvc()<lg.plan.tb+120&&lg.state!=='guess'){lg.mine=lg.plan.no;lg.state='plan';return}
+  // 2호선은 실시간 번호가 시각표와 다른 경우가 있어(2101 신도림행 = 시각표 2180 자리) 오는 열차가 있으면 기다리지 않고 그 열차를 고름
+  if(lg.plan&&!planT&&!liveFind(lg.L,lg.plan.no)&&nowSvc()<lg.plan.tb+120&&lg.state!=='guess'&&!(lg.L==='2'&&ahead.length)){lg.mine=lg.plan.no;lg.state='plan';return}
   if(planT&&planT.a>=-.25){lg.mine=planT.t.no;lg.state='plan';lg.delay=liveDelay(lg,planT.t);return}
   if(planT){ // 경로 열차가 탈 역을 떠남: 아직 역에 있다는 위치가 있으면 놓친 것, 없으면 탄 것으로 봄(지하라 위치가 없어도)
     if(liveAtBoard(lg)){lg.state='missed';lg.mine=ahead[0]?ahead[0].t.no:null;return}
