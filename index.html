@@ -388,6 +388,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
 
 /* 경로 화면 빠른 환승 */
 .rsteps .qx{display:inline-block;margin-top:3px;font-size:13px;color:#2563eb}.rsteps .qx b{font-size:14px}
+.rtimes .rlater{display:block;color:var(--acc);font-weight:700;font-size:13px}
 </style>
 <section class="band" style="padding-top:4px">
   <div class="wrap stage">
@@ -522,7 +523,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>실시간 열차 위치: <a href="https://data.seoul.go.kr/dataList/OA-12601/A/1/datasetView.do">서울특별시 지하철 실시간 열차 위치정보</a>(서울 열린데이터광장). 인증키는 중계 서버에만 두고 앱에는 넣지 않음. 열차번호는 위 시각표 원본의 열차번호로 연결.</p>
         <p>빠른 환승: <a href="https://www.data.go.kr/data/15151816/fileData.do">국토교통부 철도역 빠른 환승 정보</a>(2026.11.13, 공공데이터포털). "빠른 환승 6-4"는 6번째 칸 4번 문에서 내리면 갈아타는 길이 가장 가깝다는 뜻입니다.</p>
         <p>빠른 하차: <a href="https://www.data.go.kr/data/15143840/openapi.do">서울교통공사 빠른하차정보</a>(2024.12.31 기준, 공공데이터포털, 1~8호선 서울교통공사 역). 지도에서는 마지막 열차를 타는 역(출발역 또는 마지막 환승역) 아래에 도착역의 "자 3-4"(에스컬레이터·자동계단), 그 아래 줄 "계 7-4"(계단)와 가장 가까운 칸-문을 보여 줍니다. 두 칸이 똑같으면 "자·계 1-1·10-4" 한 줄로 씁니다. 경로 화면에는 엘리베이터까지 모두 보여 줍니다. 서울교통공사 역이 아닌 곳(코레일 노선·9호선 등)이나 계단·에스컬레이터 정보가 없는 역(예: 4호선 이촌)은, 그 역의 빠른 환승 칸(환승 통로와 가까운 칸)을 "환 3-1"처럼 참고로 보여 줌(출구와 다를 수 있음). 타고 온 방향 자료가 없으면 반대 방향 자료의 칸을 그대로 씀.</p>
-        <p class="ver">버전 2026.12.22-3 · 2호선 순환선 열차 위치·방향(내선·외선) 처리</p>
+        <p class="ver">버전 2026.12.23-1 · 지금 출발은 가장 빠른 열차</p>
       </div></div>
     </aside>
   </div>
@@ -1461,6 +1462,8 @@ function showRoute(fit=true,force=false){
     setTimeout(()=>{throw e}); // 화면 오류 알림으로
   }
 }
+// 지금 출발: 가장 빠른 열차를 보여 주고, 더 늦게 타도 도착이 같으면 그 시각을 알려 줌(사용자 결정 2026-12-23). 출발 시각을 정했을 때는 지금처럼 가장 늦은 열차
+function nowFirst(r,a,v,b,days,few,K,ex){if(!r||!r.timed||!r.legs.length)return r;const l=latestDep(Object.assign({},r),a,v,b,days,few,K,ex);if(l&&l.depart>r.depart&&l.arrive===r.arrive)r.later=l.depart;return r}
 function showRoute0(fit){
   saveLast();
   const{rFrom:a,rVia:v,rTo:b}=route.pt,out=$('rOut');
@@ -1479,7 +1482,7 @@ function showRoute0(fit){
   // route.anchor: 이전/다음 열차로 고른 뒤 기준(최단 시간·최소 환승)이나 환승 단계를 바꾸면, 그 열차의 출발 시각부터 다시 찾음
   const akey=[a.i,v?v.i:'',b.i,tsel.mode,tsel.mode==='now'?'':q.sec,q.day].join('|');
   if(route.aKey!==akey){route.aKey=akey;route.anchor=null} // 역·시각을 바꾸면 원래 시각으로
-  const run=(fw,K=null)=>route.anchor!=null?timedRoute(a,v,b,route.anchor,q.days,fw,route.ex,K):tsel.mode==='arr'?timedRouteArrive(a,v,b,q.sec,q.days,fw,route.ex,K):latestDep(timedRoute(a,v,b,q.sec,q.days,fw,route.ex,K),a,v,b,q.days,fw,K,route.ex);
+  const run=(fw,K=null)=>route.anchor!=null?timedRoute(a,v,b,route.anchor,q.days,fw,route.ex,K):tsel.mode==='arr'?timedRouteArrive(a,v,b,q.sec,q.days,fw,route.ex,K):tsel.mode==='now'?nowFirst(timedRoute(a,v,b,q.sec,q.days,fw,route.ex,K),a,v,b,q.days,fw,K,route.ex):latestDep(timedRoute(a,v,b,q.sec,q.days,fw,route.ex,K),a,v,b,q.days,fw,K,route.ex);
   // 환승 줄이기 단계: 조건(역·기준·시각·제외)이 바뀌면 새로 계산
   const ckey=[a.i,v?v.i:'',b.i,route.mode,tsel.mode,tsel.mode==='now'?'':q.sec,q.day,[...route.ex].sort().join()].join('|'),tkey=ckey+'|'+(route.anchor??'')+'|'+TT.size;
   if(route.cKey!==ckey){route.cKey=ckey;route.tfMax=null} // 조건이 바뀌면 고른 단계 해제
@@ -1521,7 +1524,7 @@ function showRoute0(fit){
   drawRoute(r);applyLines();
   const badge=(l,x)=>`<span class="badge" style="background:${COLOR[l]||'#888'}">${esc(lname(l))}</span>${x?'<span class="xpb">급행</span>':''}`;
   const E=`<span class="est" title="이 노선은 시각표 데이터가 없어 배차 간격으로 추정">추정</span>`;
-  let h=`<button class="mbtn pri rmap" data-go-pg="0">지도에서 경로 보기</button>${route.browse!=null||route.anchor!=null?`<p class="rbrowse">${route.browse!=null?'다른 열차로 보는 중':`${hhmm(route.anchor)} 열차 기준으로 찾는 중`} · <button data-rnav="0">처음 결과로</button></p>`:''}<div class="rtimes"><b>${hhmm(r.depart)} 승차 → ${hhmm(r.arrive)} 도착</b><span>${route.browse!=null?'고른 열차 기준':route.anchor!=null?`${hhmm(route.anchor)} 출발 기준`:tsel.mode==='arr'?`${hhmm(q.sec)}까지 도착하려면`:`${hhmm(r.t0)} 출발 기준`} · ${DAYNAME[r.depart>=86400?q.days[1]:q.day]} 시각표</span></div>`+
+  let h=`<button class="mbtn pri rmap" data-go-pg="0">지도에서 경로 보기</button>${route.browse!=null||route.anchor!=null?`<p class="rbrowse">${route.browse!=null?'다른 열차로 보는 중':`${hhmm(route.anchor)} 열차 기준으로 찾는 중`} · <button data-rnav="0">처음 결과로</button></p>`:''}<div class="rtimes"><b>${hhmm(r.depart)} 승차 → ${hhmm(r.arrive)} 도착</b><span>${route.browse!=null?'고른 열차 기준':route.anchor!=null?`${hhmm(route.anchor)} 출발 기준`:tsel.mode==='arr'?`${hhmm(q.sec)}까지 도착하려면`:`${hhmm(r.t0)} 출발 기준`} · ${DAYNAME[r.depart>=86400?q.days[1]:q.day]} 시각표</span>${r.later&&route.browse==null&&route.anchor==null?`<span class="rlater">${hhmm(r.later)} 열차를 타도 도착 같음</span>`:''}</div>`+
     `<div class="rnavs"><button class="mbtn" data-rnav="-1"${route.prevT==null?' disabled':''}>◀ 이전 열차</button><button class="mbtn" data-rnav="1">다음 열차 ▶</button></div>`+
     (steps.length?`<div class="rtf" role="group" aria-label="환승 줄이기"><span class="rtfh">환승 줄이기</span>${steps.map(x=>`<button data-tfk="${x.K??''}" aria-pressed="${(route.tfMax??null)===x.K}">환승 ${x.tf}회 · ${tsel.mode==='arr'?hhmm(x.dep)+' 출발':hhmm(x.arr)+' 도착'}${x.K==null?' <em>최단</em>':''}</button>`).join('')}</div>`:'')+
     `<div class="rsum"><b>약 ${mm(r.arrive-r.depart)}</b><span>환승 ${r.tf}회 · ${r.stops}개 역${r.via?` · ${esc(r.via.name)} 경유`:''}</span></div>`+
