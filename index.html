@@ -539,7 +539,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>실시간 열차 위치: <a href="https://data.seoul.go.kr/dataList/OA-12601/A/1/datasetView.do">서울특별시 지하철 실시간 열차 위치정보</a>(서울 열린데이터광장). 인증키는 중계 서버에만 두고 앱에는 넣지 않음. 열차번호는 위 시각표 원본의 열차번호로 연결.</p>
         <p>빠른 환승: <a href="https://www.data.go.kr/data/15151816/fileData.do">국토교통부 철도역 빠른 환승 정보</a>(2026.11.13, 공공데이터포털). "빠른 환승 6-4"는 6번째 칸 4번 문에서 내리면 갈아타는 길이 가장 가깝다는 뜻입니다.</p>
         <p>빠른 하차: <a href="https://www.data.go.kr/data/15143840/openapi.do">서울교통공사 빠른하차정보</a>(2024.12.31 기준, 공공데이터포털, 1~8호선 서울교통공사 역). 지도에서는 마지막 열차를 타는 역(출발역 또는 마지막 환승역) 아래에 도착역의 "자 3-4"(에스컬레이터·자동계단), 그 아래 줄 "계 7-4"(계단)와 가장 가까운 칸-문을 보여 줍니다. 두 칸이 똑같으면 "자·계 1-1·10-4" 한 줄로 씁니다. 경로 화면에는 엘리베이터까지 모두 보여 줍니다. 서울교통공사 역이 아닌 곳(코레일 노선·9호선 등)이나 계단·에스컬레이터 정보가 없는 역(예: 4호선 이촌)은, 그 역의 빠른 환승 칸(환승 통로와 가까운 칸)을 "환 3-1"처럼 참고로 보여 줌(출구와 다를 수 있음). 타고 온 방향 자료가 없으면 반대 방향 자료의 칸을 그대로 씀.</p>
-        <p class="ver">버전 2026.12.24-6 · 따라가기4: 진입하는 열차를 역 앞에 그림(갈림길 역 포함)</p>
+        <p class="ver">버전 2026.12.24-7 · 따라가기4: 진입 뒤에 온 신호 집계, 맞춤 확인 기록 수정</p>
       </div></div>
       <div class="pg" id="pgSet" data-pg="5"><div class="card setc" id="setCard">
         <h2>설정</h2>
@@ -2909,9 +2909,9 @@ $('nLag').addEventListener('click',()=>{if(f4.on){cfgSet('lag',cfg.lag==='0'?'st
 // 표시: 받은 신호의 행동대로면 채움, 신호 없이 다음 행동으로 넘어간 추정이면 테두리
 // 신호 기다리기(③)는 목록에 있는 열차에만. 목록에서 사라진 열차는 신호가 올 수 없으므로 역 간 소요시간대로 테두리로 계속 가고, 다시 나타나면 신호를 따름. 열차를 잘못 골랐으면 지도에서 눌러 바꿈.
 // 거리 g는 '타는 역 = 0'인 한 줄 좌표(타기 전 −, 탄 뒤 +)라 앞뒤 열차도 같은 좌표로 비교함.
-const f4={on:false,legs:[],cur:0,key:'',t0:0,timer:0,sample:false,err:'',data:new Map(),recv:new Map(),prev:new Map(),ev:new Map(),shown:new Map(),pred:new Map(),drawn:[],log:[],logOpen:false,free:false,v:null,lag:{},dep:{}};
+const f4={on:false,legs:[],cur:0,key:'',t0:0,timer:0,sample:false,err:'',data:new Map(),recv:new Map(),prev:new Map(),ev:new Map(),shown:new Map(),pred:new Map(),drawn:[],log:[],logOpen:false,free:false,v:null,lag:{},dep:{},nxt:{}};
 const F4_JUMP=300,F4_VMAX=30,F4_LOST=40*60000,F4_MIN=10,F4_KEEP=100;
-try{const o=JSON.parse(localStorage.getItem('f4Lag')||'null');if(o&&o.lag&&o.dep){f4.lag=o.lag;f4.dep=o.dep}}catch(e){} // 잰 지연과 '출발'을 보내는 역(노선별, 이 기기에만)
+try{const o=JSON.parse(localStorage.getItem('f4Lag')||'null');if(o&&o.lag&&o.dep){f4.lag=o.lag;f4.dep=o.dep;f4.nxt=o.nxt||{}}}catch(e){} // 잰 지연과 '출발'을 보내는 역(노선별, 이 기기에만)
 const f4Med=a=>{const b=[...a].sort((x,y)=>x-y);return b[b.length>>1]};
 const f4Sec=(a,b)=>{const e=adj[a.i].find(e=>e.line===a.line&&(e.a===b.i||e.b===b.i));return e?e.s:120}; // 이웃 역 출발 → 출발(초, 정차 포함)
 const f4Dist=(a,b)=>Math.hypot(b.px-a.px,b.py-a.py);
@@ -2928,18 +2928,22 @@ function f4Rec(L,j){
   for(const t of j.trains){
     const k=L+'|'+t.no,o=f4.ev.get(k),te=Math.min(liveTime(t.t)||at,at);
     if(t.sts==='2')(f4.dep[L]=f4.dep[L]||{})[qn(t.st)]=1;
+    const was=o&&o.seen===pa;if(o)o.seen=at; // 바로 앞 응답에도 있던 열차인가
     if(o&&te<=o.te&&(te<o.te||(o.st===t.st&&o.sts===t.sts)))continue; // 같은 신호이거나 더 오래된 신호
     if(o&&gap&&t.t){ // 지난번과 다른 새 신호: 언제 나타났는지 모르므로 호출 간격(진입은 금방 지나가므로 진입 시간)의 절반을 뺌
       const g=(at-te)/1000-Math.min(gap,t.sts==='0'?cfg.app:60)/2,m=f4.lag[L]=f4.lag[L]||{},q=m[t.sts]=m[t.sts]||[];
       if(g>-5&&g<180){q.push(Math.round(g));if(q.length>F4_KEEP)q.shift()}}
-    f4.ev.set(k,{st:t.st,sts:t.sts,te,at,first:o?o.first:at,from:o?(o.st===t.st?o.from:o.st):''}); // from = 직전에 신호를 보낸 역(온 쪽)
+    // 빈도 재기: '진입' 다음에 받은 신호가 도착(a)·출발(d)·다음 역(n) 중 무엇인가. 이어서 받은 때만(화면 꺼짐·목록에서 사라짐은 뺌)
+    if(was&&o.sts==='0'&&gap&&gap<=cfg.every*1.5+5){const q=f4.nxt[L]=f4.nxt[L]||{a:0,d:0,n:0,at:{}},same=o.st===t.st;
+      if(!same){q.n++;q.at[qn(o.st)]=(q.at[qn(o.st)]||0)+1}else if(t.sts==='1')q.a++;else if(t.sts==='2')q.d++}
+    f4.ev.set(k,{st:t.st,sts:t.sts,te,at,seen:at,first:o?o.first:at,from:o?(o.st===t.st?o.from:o.st):''}); // from = 직전에 신호를 보낸 역(온 쪽)
     // 맞춤 확인(내 열차): 신호를 받기 전에 추정한 시각 − 실제 정보 시각
     const p=f4.pred.get(k);
     if(p&&p.st===qn(t.st)&&(t.sts==='0'||t.sts==='1')){const x=t.sts==='0'?p.ent:p.arr,d=Math.round((x-te)/1000);f4.pred.delete(k);
       f4Log(`<b>${esc(t.st)} ${LIVE_STS[t.sts]}</b>: 추정 ${hms(x)} · 정보 ${hms(te)} → ${Math.abs(d)<=5?'맞음':d<0?`<b class="lfast">추정이 ${-d}초 앞섬</b>`:`<b class="lslow">추정이 ${d}초 늦음</b>`}`)}
   }
   f4.recv.set(L,at);f4.data.set(L,j);
-  try{localStorage.setItem('f4Lag',JSON.stringify({lag:f4.lag,dep:f4.dep}))}catch(e){}
+  try{localStorage.setItem('f4Lag',JSON.stringify({lag:f4.lag,dep:f4.dep,nxt:f4.nxt}))}catch(e){}
 }
 function f4Log(h){f4.log.unshift({at:Date.now(),h});if(f4.log.length>30)f4.log.length=30}
 
@@ -3137,7 +3141,8 @@ function f4Tick(){
   if(f4.key!==liveKey()){f4Stop('경로가 바뀌어 따라가기4를 껐습니다. 새 경로로 다시 켜 주세요.');return}
   f4Decide();if(!f4.on)return;
   const lg=f4.legs[f4.cur],now=Date.now(),m=lg&&lg.ok&&f4Cands(lg,now).find(x=>x.t.no===lg.mine);
-  if(m&&m.M.nx&&m.M.present&&m.M.dep<Infinity)f4.pred.set(lg.L+'|'+m.t.no,{st:qn(m.M.nx.n.name),ent:m.M.ent,arr:m.M.end});
+  if(m&&m.M.e.sts==='0')f4.pred.delete(lg.L+'|'+m.t.no); // 도착 신호를 기다린 시간이 섞인 추정은 맞춤 확인에서 뺌
+  else if(m&&m.M.nx&&m.M.present&&m.M.dep<Infinity)f4.pred.set(lg.L+'|'+m.t.no,{st:qn(m.M.nx.n.name),ent:m.M.ent,arr:m.M.end});
   if(f4.v&&(Math.abs(view.x-f4.v.x)>1||Math.abs(view.y-f4.v.y)>1))f4.free=true; // 앱이 맞춘 자리에서 달라짐 = 사용자가 옮김 → 멈춤
   if(m&&!f4.free){const p=f4Point(m.M.A,f4Show(lg,m.t,m.M,now).g,{});view.x=p.x;view.y=p.y;clampView();f4.v={x:view.x,y:view.y}}
   $('f4Back').hidden=!(f4.free&&m);
@@ -3154,6 +3159,10 @@ function f4Text(lg,x,now){
   const eta=lg.state==='wait'&&M.st.g<0&&M.dep<Infinity?f4Eta(lg,M,lg.board,now)-cfg.dwell*1000-now:null;
   return`<b>${esc(t.no)}</b> ${esc(t.dest)}행 · ${lg.state==='ride'?(lg.auto?'탑승 추정':'탑승'):lg.i>f4.cur?'환승해서 탈 열차':'탈 열차'} · ${w}${eta!=null?` · ${esc(lg.board.name)} 약 ${f4Mins(eta)} 뒤`:''}`;
 }
+// 펼친 창: "진입 뒤: 도착 46 · 출발 3 · 다음 역 1 (정발산)"
+function f4NxtLine(L){const q=f4.nxt[L];if(!q||!(q.a+q.d+q.n))return'진입 뒤 신호: 아직 없음';
+  const w=Object.entries(q.at).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([s,c])=>esc(s)+(c>1?` ${c}`:'')).join(', ');
+  return`진입 뒤: 도착 ${q.a} · 출발 ${q.d} · 다음 역 ${q.n}${w?` (${w})`:''}`}
 function f4Bar(){
   const b=$('lBar'),now=Date.now(),rows=[];
   for(const lg of f4.legs){if(!lg.show)continue;const badge=`<span class="badge" style="background:${COLOR[lg.L]||'#888'}">${esc(lname(lg.L))}</span> `;
@@ -3165,7 +3174,7 @@ function f4Bar(){
   const lag=cfg.lag==='0'?'<b class="lfast">지연 0</b>':liveLagLine(s=>o[s]||[])+(cfg.lag==='all'?' (전체값 사용)':'');
   const info=`${f4.sample?' · <b class="lsm">샘플</b>':` · 오늘 ${liveCount(0)}회`} · ${lag}${n?` · <b class="lsm">설정 바꿈 ${n}</b>`:''}`;
   const h=(rows.join('<br>')||'열차 정보 받는 중…')+`<button class="llog" type="button" aria-expanded="${f4.logOpen}">${f4.logOpen?'▾':'▸'} ${L0?`${hms(L0.at)} 받음 · ${L0.h}`:'받는 중…'}<small>${info}</small></button>`+
-    (f4.logOpen?`<p class="llag">지연 표본: ${['0','1','2','3'].filter(s=>o[s]).map(s=>`${LIVE_STS[s]} ${o[s].length}개`).join(' · ')||'아직 없음'}</p><ol>${f4.log.slice(1,10).map(x=>`<li>${hms(x.at)} ${x.h}</li>`).join('')}</ol>`:'');
+    (f4.logOpen?`<p class="llag">지연 표본: ${['0','1','2','3'].filter(s=>o[s]).map(s=>`${LIVE_STS[s]} ${o[s].length}개`).join(' · ')||'아직 없음'}<br>${lg?f4NxtLine(lg.L):''}</p><ol>${f4.log.slice(1,10).map(x=>`<li>${hms(x.at)} ${x.h}</li>`).join('')}</ol>`:'');
   b.hidden=false;const lt=b.querySelector('.lt');if(f4.html!==h){f4.html=h;lt.innerHTML=h}
   box.style.setProperty('--lbh',(b.offsetHeight+8)+'px');
 }
