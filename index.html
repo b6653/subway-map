@@ -540,7 +540,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>실시간 열차 위치: <a href="https://data.seoul.go.kr/dataList/OA-12601/A/1/datasetView.do">서울특별시 지하철 실시간 열차 위치정보</a>(서울 열린데이터광장). 인증키는 중계 서버에만 두고 앱에는 넣지 않음. 열차번호는 위 시각표 원본의 열차번호로 연결.</p>
         <p>빠른 환승: <a href="https://www.data.go.kr/data/15151816/fileData.do">국토교통부 철도역 빠른 환승 정보</a>(2026.11.13, 공공데이터포털). "빠른 환승 6-4"는 6번째 칸 4번 문에서 내리면 갈아타는 길이 가장 가깝다는 뜻입니다.</p>
         <p>빠른 하차: <a href="https://www.data.go.kr/data/15143840/openapi.do">서울교통공사 빠른하차정보</a>(2024.12.31 기준, 공공데이터포털, 1~8호선 서울교통공사 역). 지도에서는 마지막 열차를 타는 역(출발역 또는 마지막 환승역) 아래에 도착역의 "자 3-4"(에스컬레이터·자동계단), 그 아래 줄 "계 7-4"(계단)와 가장 가까운 칸-문을 보여 줍니다. 두 칸이 똑같으면 "자·계 1-1·10-4" 한 줄로 씁니다. 경로 화면에는 엘리베이터까지 모두 보여 줍니다. 서울교통공사 역이 아닌 곳(코레일 노선·9호선 등)이나 계단·에스컬레이터 정보가 없는 역(예: 4호선 이촌)은, 그 역의 빠른 환승 칸(환승 통로와 가까운 칸)을 "환 3-1"처럼 참고로 보여 줌(출구와 다를 수 있음). 타고 온 방향 자료가 없으면 반대 방향 자료의 칸을 그대로 씀.</p>
-        <p class="ver">버전 2026.12.25-7 · 경로 찾기: 타고 있는 열차를 두고 뒤 열차로 옮겨 타던 계산 고침 · 따라가기4: 9호선 급행의 통과역 신호와 추월, 급행 시작역은 출발 신호를 기다림, 탈 열차가 없을 때도 세 대까지만</p>
+        <p class="ver">버전 2026.12.26-2 · 따라가기4: 열차 번호가 바뀌어도 탄 열차 그대로 이어 감(6호선 응암·2호선 성수), 신도림행은 신도림에서 끝남, 도중에 행선지가 바뀌면 알림, 운행이 끝난 열차는 뺌</p>
       </div></div>
       <div class="pg" id="pgSet" data-pg="5"><div class="card setc" id="setCard">
         <h2>설정</h2>
@@ -2944,11 +2944,13 @@ $('nLag').addEventListener('click',()=>{if(f4.on){if(cfg.lag==='0')cfgSet('lag',
 //  ④ 보정: 열차는 뒤로 가지 않음(계산한 자리가 따라올 때까지 제자리). 새 신호가 그려 둔 자리와 어긋날 때만 신호 자리로 옮김
 // 표시: 받은 신호의 행동대로면 채움, 신호 없이 다음 행동으로 넘어간 추정이면 테두리
 // 신호 기다리기(③)는 목록에 있는 열차에만. 목록에서 사라진 열차는 신호가 올 수 없으므로 역 간 소요시간대로 테두리로 계속 가고, 다시 나타나면 신호를 따름. 열차를 잘못 골랐으면 지도에서 눌러 바꿈.
-//  ⑤ 가는 길: 이음 역(성수·신도림·응암)행은 이어서 가고, 한 역을 두 번 지나는 길(6호선 응암 순환)이 있으므로 역은 이름이 아니라 가는 순서로 구분
+//  ⑤ 가는 길: 이음 역(성수·응암)행은 이어서 가고, 한 역을 두 번 지나는 길(6호선 응암 순환)이 있으므로 역은 이름이 아니라 가는 순서로 구분
 //  ⑥ 노선별 자료(F4_LINE, 지금은 9호선만): 급행이 서지 않는 역의 신호는 '통과'(멈추지 않고 다음 급행역까지), 언제 떠날지 알 수 없는 역(시작역의 급행, 급행을 먼저 보내는 역의 완행)은 '출발' 신호를 기다림
+//  ⑦ 따라가는 것은 번호가 아니라 내가 탄 열차. 이음 역에서 번호가 바뀌면 새 번호로 이어 감(f4Link: 옛 번호가 몇 분 더 남는 응암, 먼저 사라지고 30초~2분 뒤 새 번호가 나오는 성수).
+//     번호가 없는 동안(5분까지)은 목록에 있을 때와 같은 규칙으로 감(f4Gap: 다음 역을 넘지 않음). 탄 열차의 행선지가 도중에 내릴 역 앞으로 바뀌면 거기까지만 감(f4Short). 행선지에 도착한 지 10분 넘은 열차는 운행이 끝난 것으로 보고 뺌(f4Over)
 // 거리 g는 '타는 역 = 0'인 한 줄 좌표(타기 전 −, 탄 뒤 +)라 앞뒤 열차도 같은 좌표로 비교함.
-const f4={on:false,legs:[],cur:0,key:'',t0:0,timer:0,sample:false,err:'',data:new Map(),recv:new Map(),prev:new Map(),ev:new Map(),shown:new Map(),pred:new Map(),drawn:[],log:[],logOpen:false,free:false,v:null,lag:{},nxt:{},cont:{},ed:{},edm:{},unk:new Map(),lagWas:'state',rt:{},rtm:{},dup:{},ft:0};
-const F4_JUMP=300,F4_VMAX=30,F4_LOST=40*60000,F4_MIN=10,F4_KEEP=100,F4_RELAY=60000;
+const f4={on:false,legs:[],cur:0,key:'',t0:0,timer:0,sample:false,err:'',data:new Map(),recv:new Map(),prev:new Map(),ev:new Map(),shown:new Map(),pred:new Map(),drawn:[],log:[],logOpen:false,free:false,v:null,lag:{},nxt:{},cont:{},ed:{},edm:{},unk:new Map(),lagWas:'state',rt:{},rtm:{},dup:{},ft:0,link:new Map()};
+const F4_JUMP=300,F4_VMAX=30,F4_LOST=40*60000,F4_MIN=10,F4_KEEP=100,F4_RELAY=60000,F4_OVER=600000,F4_GAP=300000;
 try{const o=JSON.parse(localStorage.getItem('f4Lag')||'null');if(o&&o.lag){f4.lag=o.lag;f4.nxt=o.nxt||{};f4.ed=o.ed||{};f4.rt=o.rt||{};for(const L in f4.rt)for(const k in f4.rt[L])if(!k.endsWith('~'))delete f4.rt[L][k];else if(o.v!==6){const n=liveNode(L,k.split('>')[0]);if(n&&liveNb(n).length===1)delete f4.rt[L][k]}if(o.v!==6){delete f4.ed['9'];delete f4.rt['9']}}}catch(e){} // 노선별로 잰 값(이 기기에만). 역 사이는 도착 → 도착에서 잰 것('~')만 남김(12.25-3의 출발 → 도착은 버림). v = 6부터: 급행 통과가 섞인 9호선의 진입 → 도착·역 사이 값을 한 번 버리고 다시 잼
 const f4Med=a=>{const b=[...a].sort((x,y)=>x-y);return b[b.length>>1]};
 const f4Sec=(a,b)=>{const e=adj[a.i].find(e=>e.line===a.line&&(e.a===b.i||e.b===b.i));return e?e.s:120}; // 이웃 역 출발 → 출발(초, 정차 포함)
@@ -2966,16 +2968,16 @@ const f4PassAt=(L,t,st)=>{if(!f4Exp(t)||!(F4_LINE[L]||{}).pass)return false;cons
   let S=f4Stops.get(L);if(!S){S=new Set();for(const e of EXPE.values())if(e.line===L){S.add(e.a);S.add(e.b)}if(S.size)f4Stops.set(L,S)}return S.size>0&&!S.has(n.i)};
 
 // ── 이름 정리(받을 때 한 번): 행선지도 지금 역도 '성수종착'·'신도림지선'처럼 붙은 말을 떼어 역을 찾음. to = 끝나는 역 이름(끝나지 않거나 모르면 '') ──
-// loop = 순환 본선 열차(2호선): 방향(dir 0 내선·1 외선)으로 판단. 행선지가 이음 역(성수·신도림)이면 번호만 바꿔 계속 도는 것으로, 그 밖의 본선 역이면 그 역에서 끝나는 것으로 봄(막차 무렵)
+// loop = 순환 본선 열차(2호선): 방향(dir 0 내선·1 외선)으로 판단. 행선지가 이음 역(성수)이면 번호만 바꿔 계속 도는 것으로, 그 밖의 본선 역이면 그 역에서 끝나는 것으로 봄(막차 무렵)
 // 지선 열차(이름에 '지선'이 붙거나 행선지·지금 역이 본선 밖)는 지선 위에서만 다님
 // 역 이름이 아닌 행선지(회송 등)·역은 위치나 갈 곳을 몰라 후보가 되지 않음 → 이름을 모아 수신창에 보임
-const F4_SEAM={'2':['성수','신도림'],'6':['응암']}; // 이음 역: 행선지가 이 역이어도 이어서 갈 수 있음(갈 수 있는 쪽은 경로 엔진의 THRU). 지선 열차처럼 이어 갈 길이 없으면 거기서 끝
+const F4_SEAM={'2':['성수'],'6':['응암']}; // 신도림은 이음 역이 아님: 신도림행은 신도림에서 끝남(2026-12-26 영상 2223 확인, 시각표도 이어지는 열차 없음). 이음 역: 행선지가 이 역이어도 이어서 갈 수 있음(갈 수 있는 쪽은 경로 엔진의 THRU). 지선 열차처럼 이어 갈 길이 없으면 거기서 끝
 const F4_OLD={'뚝섬유원지':'자양'}; // 실시간 정보가 아직 쓰는 옛 역 이름 → 지금 이름
 const f4Seam=(L,n)=>!!n&&(F4_SEAM[L]||[]).includes(qn(n.name));
 const f4OnLoop=(L,s)=>L==='2'&&LOOP2N.includes(qn(s));
 const f4Name=(L,s)=>{const r=qn(s);if(liveNode(L,r))return r;const x=r.replace(/행$/,'').replace(/(종착|지선|순환)$/,'');return F4_OLD[x]||x};
 function f4Norm(L,t){
-  const raw=qn(t.dest),n=liveNode(L,f4Name(L,raw)),st=f4Name(L,t.st),x={...t,st:liveNode(L,t.st)?t.st:st,to:n?n.name:'',loop:false},unk=k=>f4.unk.set(L+'|'+k,(f4.unk.get(L+'|'+k)||0)+1);
+  const raw=qn(t.dest),n=liveNode(L,f4Name(L,raw)),st=f4Name(L,t.st),x={...t,st:liveNode(L,t.st)?t.st:st,to:n?n.name:'',dn:n?n.name:'',loop:false},unk=k=>f4.unk.set(L+'|'+k,(f4.unk.get(L+'|'+k)||0)+1);
   if(f4OnLoop(L,st)&&!raw.includes('지선')&&!qn(t.st).includes('지선')&&(raw.includes('순환')||n&&f4OnLoop(L,n.name))){x.loop=true;if(!n||f4Seam(L,n))x.to=''}
   x.show=(n?String(n.name).replace(/\(.*?\)/g,''):t.dest||'?')+'행'+(x.loop?(String(t.dir)==='0'?'(내선)':'(외선)'):'');
   if(!n&&!x.loop&&raw)unk(raw);if(!liveNode(L,x.st)&&qn(t.st))unk(qn(t.st));
@@ -3014,6 +3016,30 @@ function f4Skip(L,t,o,te,was){
   while(i<P.length-1){const h=f4Hop(lg,t,P,i,ts);if(!h)break;i+=h.path.length-1;ts+=h.fix??h.sec;if(i<P.length-1){const s=qn(P[i].name);q.sk[s]=(q.sk[s]||0)+1;if(!was)q.gone=(q.gone||0)+1}}
 }
 // 받은 목록 기록: 열차마다 마지막 신호 하나, 지연 표본, '출발'을 보내는 역
+// 이음 역에서 번호가 바뀐 열차 잇기(6호선 응암 6096 → 6107, 2호선 성수): 옛 번호는 몇 분 더 목록에 남으므로 사라지기를 기다리지 않음
+// 옛 = 행선지인 이음 역 S에서 마지막 신호를 보낸 열차, 새 = 다른 역에서 본 적이 없고 S나 그 앞쪽(4정거장 안)에서 나타난 번호. S 도착부터 그 자리까지 걸릴 시간과 맞아야 함(앞 열차는 배차 간격만큼 이름). 2호선 지선 열차는 이음 역에서 되돌아가므로 잇지 않음
+function f4Link(L,trains,at){
+  if(!F4_SEAM[L])return;const pre=L+'|',used=new Set(f4.link.values());
+  const old=[...f4.ev].filter(([k,e])=>k.startsWith(pre)&&!f4.link.has(k)&&at-e.seen<F4_OVER&&f4Seam(L,liveNode(L,e.st))&&qn(e.dn)===qn(e.st)).map(([k,e])=>{
+    const S=liveNode(L,e.st),arr=e.dp&&qn(e.dp.st)===qn(e.st)?e.dp.te:e.te,W=[S],T=[0];let pv=e.from?(livePath(L,liveNode(L,e.from),S)||[]).at(-2):null;
+    if(e.lp||!f4OnLoop(L,S.name))for(let i=0;i<4;i++){const c=W.at(-1),x=e.lp?LOOP2N.indexOf(qn(c.name)):-1,n=LOOP2N.length,w=e.lp?[liveNode(L,LOOP2N[(x+(String(e.dir)==='0'?1:n-1))%n])]:f4Ways(c,pv||f4From(c,null).find(m=>liveOneWay(L,c.i,m.i)&&f4Ways(c,m).length===1)||null);
+      if(w.length!==1||!w[0])break;T.push(T.at(-1)+edgeSec(c,w[0]));pv=c;W.push(w[0])}
+    return{k,e,arr,W,T}}).filter(o=>o.W.length>1);
+  for(const t of trains){const k=pre+t.no,n=f4.ev.get(k),c=n&&liveNode(L,n.st);if(!c||used.has(t.no)||f4.link.has(k))continue;let best=null;
+    for(const o of old){if(o.k===k||o.e.x!==n.x||f4.link.has(o.k)||o.e.lp!==n.lp||o.e.lp&&String(o.e.dir)!==String(n.dir)||n.from&&qn(n.from)!==qn(o.e.st))continue;
+      const i=o.W.indexOf(c);if(i<0||i===0&&!(n.first>o.e.first&&n.first>f4.cont[L]))continue; // S에 선 새 번호는 이어서 받던 중 새로 나타난 것만(반대쪽에서 온 열차와 구분)
+      const d=(n.te-o.arr)/1000-o.T[n.sts==='3'?Math.max(0,i-1):i];if(d>=-60&&d<=300&&(!best||d<best.d))best={o,d}}
+    if(!best)continue;const{o}=best,was=o.k.slice(pre.length);f4.link.set(o.k,t.no);used.add(t.no);
+    if(!n.from&&qn(n.st)!==qn(o.e.st))n.from=o.e.st;if(!n.dp||n.dp.te<(o.e.dp||{te:0}).te)n.dp=o.e.dp;
+    f4.legs.forEach((lg,q)=>{if(lg.L!==L||lg.mine!==was)return;f4Log(`${esc(was)} → ${esc(t.no)}: ${esc(o.e.st)}에서 열차 번호가 바뀐 것으로 봄`);const h=f4.shown.get(q+'|'+was);if(h)f4.shown.set(q+'|'+t.no,h);lg.mine=t.no;lg.mt=t;lg.miss=0});
+  }
+}
+// 이음 역에서 옛 번호가 사라지고 새 번호를 기다리는 중인가
+const f4Gap=(L,no,now)=>{const e=f4.ev.get(L+'|'+no);return!!e&&(e.sts==='1'||e.sts==='2')&&qn(e.dn)===qn(e.st)&&f4Seam(L,liveNode(L,e.st))&&(e.lp||!f4OnLoop(L,e.st))&&now-e.seen<F4_GAP};
+// 탄 열차가 내릴 역보다 앞에서 끝나면 그 역(행선지는 도중에 바뀔 수 있음: 2223 성수행 → 신도림행)
+const f4Short=(lg,t)=>{const n=t.to?liveNode(lg.L,t.to):null,i=n?lg.ns.indexOf(n):-1;return i>0&&i<lg.ns.length-1?n:null};
+// 운행이 끝난 열차: 행선지에 도착한 지 10분이 넘음(6호선 독바위에 남아 있던 전날 막차 6251)
+const f4Over=(L,t,now)=>{if(!t.to||qn(t.to)!==qn(t.st)||t.sts!=='1'&&t.sts!=='2')return false;const e=f4.ev.get(L+'|'+t.no);return!!e&&now-e.te>F4_OVER};
 function f4Rec(L,j){
   const now=Date.now(),at=Math.min(+j.at||now,now),pa=f4.recv.get(L),gap=pa!=null&&at>pa?(at-pa)/1000:0;
   if(!gap&&pa==null||gap>cfg.every*1.5+5)f4.cont[L]=at; // 이어서 받기 시작한 때(화면 꺼짐·통신 끊김 뒤에는 새로)
@@ -3038,14 +3064,15 @@ function f4Rec(L,j){
     if(o&&!ps&&o.sts==='0'&&t.sts==='1'&&o.st===t.st&&t.t){const d=Math.round((te-o.te)/1000);if(d>=3&&d<=240){const m=f4.ed[L]=f4.ed[L]||{},q=m[qn(t.st)]=m[qn(t.st)]||[];q.push(d);if(q.length>F4_EDN)q.shift();delete f4.edm[L]}}
     if(o&&o.st!==t.st&&o.at>=f4.cont[L]&&te-o.te<F4_LOST)f4Skip(L,t,o,te,was);
     if(t.sts==='1'&&t.t&&!ps&&o&&o.dp&&o.dp.at>=f4.cont[L]&&!f4Hold(L,t,o.dp.st))f4RunRec(L,t,o.dp,te);
+    if(o&&o.st!==t.st)f4.link.delete(k); // 옛 번호가 다른 역에서 다시 움직이면 다른 열차
     const dp=t.sts==='1'&&!ps?{st:t.st,te,at}:o&&o.dp,en=t.sts==='0'?{st:t.st,te,at}:o&&o.en; // 마지막 도착·마지막 진입(역·시각)
-    f4.ev.set(k,{st:t.st,sts:t.sts,te,at,seen:at,first:o?o.first:at,from:o?(o.st===t.st?o.from:o.st):'',dp:t.t?dp:null,en:t.t?en:null,pt:ps?(o&&o.pt&&o.st===t.st?o.pt:te+(t.sts==='0'?F4_PASS:t.sts==='2'?-F4_PASS:0)*1000):0}); // pt = 통과한 시각  // from = 직전에 신호를 보낸 역(온 쪽)
+    f4.ev.set(k,{st:t.st,sts:t.sts,te,at,seen:at,first:o?o.first:at,from:o?(o.st===t.st?o.from:o.st):'',dp:t.t?dp:null,en:t.t?en:null,dn:t.dn,lp:t.loop,dir:t.dir,x:f4Exp(t),pt:ps?(o&&o.pt&&o.st===t.st?o.pt:te+(t.sts==='0'?F4_PASS:t.sts==='2'?-F4_PASS:0)*1000):0}); // pt = 통과한 시각  // from = 직전에 신호를 보낸 역(온 쪽)
     // 맞춤 확인(내 열차): 신호를 받기 전에 추정한 시각 − 실제 정보 시각
     const p=f4.pred.get(k);
     if(p&&p.st===qn(t.st)&&(t.sts==='0'||t.sts==='1')){const x=t.sts==='0'?p.ent:p.arr,ref=cfg.lag==='0'?at:te,d=Math.round((x-ref)/1000);f4.pred.delete(k);
       f4Log(`${esc(t.no)} <b>${esc(t.st)} ${LIVE_STS[t.sts]}</b>: 추정 ${hms(x)} · ${cfg.lag==='0'?'받음':'정보'} ${hms(ref)} → ${Math.abs(d)<=5?'맞음':d<0?`<b class="lfast">추정이 ${-d}초 앞섬</b>`:`<b class="lslow">추정이 ${d}초 늦음</b>`}`)}
   }
-  f4.recv.set(L,at);f4.data.set(L,j);
+  f4.recv.set(L,at);f4.data.set(L,j);f4Link(L,j.trains,at);
   try{localStorage.setItem('f4Lag',JSON.stringify({v:6,lag:f4.lag,nxt:f4.nxt,ed:f4.ed,rt:f4.rt}))}catch(e){}
   lagTable();
 }
@@ -3115,7 +3142,7 @@ function f4Hop(lg,t,P,i,ts){
 const f4Run=(lg,c)=>(c.key?f4Rt(lg.L,c.key):null)??(c.fix!=null?c.fix:c.sec*lg.ratio-cfg.dwell); // 그 역에서 다음 정차역까지 달리는 시간(초): 잰 값, 없으면 시각표
 // 열차가 있는 역부터 내릴 역의 다음 정차역까지 서는 역들과 거리(더 잇는 것은 내릴 역에 선 열차도 방향이 있고 계속 나아가게): {S:[{n,g,sec|fix}], P:지나는 노드, g0}. 내릴 역 쪽으로 가는 열차가 아니면 null
 function f4Axis(lg,t,st,nx){
-  const ev=f4.ev.get(lg.L+'|'+t.no),x=f4Exp(t),key=[st,t.dest,t.loop,t.dir,ev?ev.from:'',x&&ev?t.no+'|'+ev.te:'',nx?nx.i:''].join('|');if(lg.ax.has(key))return lg.ax.get(key);
+  const ev=f4.ev.get(lg.L+'|'+t.no),x=f4Exp(t),key=[st,t.dest,t.loop,t.dir,ev?ev.from:'',x&&ev?t.no+'|'+ev.te:'',nx?nx.i:'',t.short?'s':''].join('|');if(lg.ax.has(key))return lg.ax.get(key);
   let A=null;const n=liveNode(lg.L,st),w=n&&f4Way(lg,t,n,ev&&ev.from?liveNode(lg.L,ev.from):null,nx);
   if(w)A={P:w.P,k:w.k,g0:w.k<=0?lg.g[-w.k]:-w.P.slice(0,w.k+1).reduce((s,m,i)=>i?s+f4Dist(w.P[i-1],m):0,0)};
   if(A){const P=A.P,end=P.length-1;let i=0,g=A.g0,ts=liveSvc(ev?ev.te:Date.now());A.S=[{n:P[0],g,sec:0,i:0}];
@@ -3146,13 +3173,13 @@ function f4Model(lg,t,now=Date.now()){
   const ae=f4App(lg.L,st),ap=ae.s*1000;if(sts==='0'&&!ae.own)amb=true; // 진입 → 도착이 역마다 크게 다르므로(20~76초) 그 역에서 잰 값이 있을 때만 '진입'으로 떠남, 없으면 '도착'을 기다림
   const S=A.S,DW=cfg.dwell*1000,present=!!t.here,X=s=>f4Has(lg.L,s)?f4.recv.get(lg.L)-f4Lag(lg.L,s)*1000:-Infinity;let i=0;
   if(!present)while(S[i+1]){ // 목록에 없음: 다음 정차역 도착 시각이 지났으면 그 역에 도착한 것으로 보고 이어 감(시·종착역에서는 언제 떠날지 몰라 그대로)
-    if(sts!=='2'&&f4End(S[i].n,S[i+1].n))break;
+    if(sts!=='2'&&(f4End(S[i].n,S[i+1].n)||t.short&&S[i].n===t.short))break;
     const u=(sts==='2'?te:sts==='0'?te+ap+DW:te+DW)+f4Go(lg,S[i],S[i+1].g-S[i].g).T*1000;if(u>now)break;i++;te=u;sts='1'}
   const c=S[i],n=S[i+1],D=n?n.g-c.g:0,arr=sts!=='0'?te:amb&&present?Math.max(te+ap,now):te+ap,M={A,e,sts,k:i,st:c,nx:n||null,present,arr,wait:amb&&present&&now>=te+ap};
   if(!n){M.dep=Infinity;M.g=c.g-(sts==='0'?f4Enter(lg,A,te,now):0);M.lo=M.hi=M.g;M.mode=now<arr?'in':'stop';M.est=!present;return M}
   const near=Math.max(D*.05,D-cfg.near),pr=f4Go(lg,c,D),T=pr.T,na=f4App(lg.L,n.n.name),ent=(na.m?Math.max(T*.1,T-na.s):pr.inv(near))*1000; // ent = 떠나서 다음 역 '진입' 신호가 나올 때까지(잰 값이 있으면 도착 그 시간 전, 없으면 진입 거리에서)
   const org=f4End(c.n,A.P[c.i+1])||f4Exp(t)&&f4Hold(lg.L,t,c.n.name),end=org||pass||f4Hold(lg.L,t,c.n.name),b=sts==='2'&&!end?f4Came(lg,t,e,c.n,tm)+DW:Infinity; // b = 이 역 도착에서 센 출발
-  let dep=sts==='2'?(end?te:Math.min(te,b)):end&&present?Infinity:arr+DW;                    // 시·종착역과 F4_LINE의 역은 언제 떠날지 알 수 없으므로 신호를 기다림
+  let dep=sts==='2'?(end?te:Math.min(te,b)):end&&present||t.short&&c.n===t.short?Infinity:arr+DW;                    // 시·종착역과 F4_LINE의 역은 언제 떠날지 알 수 없으므로 신호를 기다림
   if(present&&dep<Infinity)dep=Math.max(dep,X('0')-ent,X('1')-T*1000);                       // 규칙 ②: 다음 역 '진입'·'도착'이 없으면 (받은 시각 − 지연)에는 아직 그 자리에 안 닿음
   const at=x=>x<dep?c.g-(sts==='0'?f4Enter(lg,A,te,x):0):c.g+pr.pos((x-dep)/1000),lim=n.g; // 규칙 ③: 다음 역까지만
   M.est=!present||now>=dep&&(sts!=='2'||now>=dep+ent); // 받은 신호의 행동(진입·정차·출발해서 달림)을 넘어 신호 없이 움직이는 중 = 추정
@@ -3199,9 +3226,9 @@ function f4Setup(r){
 }
 // 구간에 맞는 열차들(내릴 역까지 가는 열차, 뒤 → 앞 순서). 내 열차가 목록에서 사라졌으면 40분까지 소요시간으로 이어 감
 function f4Cands(lg,now=Date.now()){
-  const L=(f4.data.get(lg.L)||{trains:[]}).trains.map(t=>({...t,here:true}));
-  if(lg.mine&&lg.mt&&!L.some(t=>t.no===lg.mine)){const e=f4.ev.get(lg.L+'|'+lg.mine);if(e&&now-e.te<F4_LOST)L.push({...lg.mt,st:e.st,sts:e.sts,here:false})}
-  return L.map(t=>({t,M:f4Model(lg,t,now)})).filter(x=>x.M).sort((a,b)=>a.M.g-b.M.g);
+  const L=(f4.data.get(lg.L)||{trains:[]}).trains.filter(t=>t.no===lg.mine||!f4.link.has(lg.L+'|'+t.no)&&!f4Over(lg.L,t,now)).map(t=>({...t,here:true}));
+  if(lg.mine&&lg.mt&&!L.some(t=>t.no===lg.mine)){const e=f4.ev.get(lg.L+'|'+lg.mine);if(e&&now-e.te<F4_LOST)L.push({...lg.mt,st:e.st,sts:e.sts,here:f4Gap(lg.L,lg.mine,now),gap:f4Gap(lg.L,lg.mine,now)})}
+  return L.map(t=>{let M=f4Model(lg,t,now),sh=null;if(!M&&t.no===lg.mine&&lg.state==='ride'&&(sh=f4Short(lg,t)))M=f4Model(lg,{...t,to:t.loop?'':lg.alight.name,short:sh},now);return{t,M,sh}}).filter(x=>x.M).sort((a,b)=>a.M.g-b.M.g);
 }
 // 맞는 정도(작을수록 좋음, ms). 첫 구간: 경로 출발 시각에 가장 가까운 열차(5분보다 일찍 떠나는 열차는 뺌). 환승: 갈아탈 수 있는 시각(need) 뒤 처음 오는 열차
 const f4Cost=(lg,eta)=>eta==null?Infinity:lg.i?(eta>=lg.need?eta-lg.need:Infinity):eta>=lg.dep-300000?Math.abs(eta-lg.dep):Infinity;
@@ -3265,7 +3292,7 @@ async function f4Fetch(again){
   f4Decide();if(!f4.on)return;
   if(f4.err)f4Log(`<b class="lerr">${esc(f4.err)}</b>`);
   else for(const lg of f4.legs){if(!lg.show||!had.has(lg.L)||!lg.mine)continue;const t=f4Live(lg),e=t&&f4.ev.get(lg.L+'|'+t.no),k=t&&[t.no,t.st,t.sts,t.t].join('|'),same=k===lg.sig,old=e&&t.t&&liveTime(t.t)<e.te,rep=e&&t.t&&e.st===t.st&&e.sts===t.sts&&liveTime(t.t)>e.te;lg.sig=k;
-    f4Log(t?`${esc(t.no)} ${same?'변화 없음 · ':old?'늦게 온 옛 신호 · ':rep?'같은 신호를 다시 보냄 · ':''}${esc(t.st)} <b>${esc(t.sts)}${esc(LIVE_STS[t.sts]||'')}</b> (정보 ${t.t?hms(liveTime(t.t)):'?'})`:`${esc(lg.mine)} 열차가 실시간 목록에 없음`)}
+    f4Log(t?`${esc(t.no)} ${same?'변화 없음 · ':old?'늦게 온 옛 신호 · ':rep?'같은 신호를 다시 보냄 · ':''}${esc(t.st)} <b>${esc(t.sts)}${esc(LIVE_STS[t.sts]||'')}</b> (정보 ${t.t?hms(liveTime(t.t)):'?'})`:`${esc(lg.mine)} 열차가 실시간 목록에 없음${f4Gap(lg.L,lg.mine,Date.now())?' · 새 번호 기다림':''}`)}
   if(!again&&f4.legs.some(l=>l.show&&l.ok&&!had.has(l.L)))return f4Fetch(true); // 환승 노선이 새로 보이면 바로 받음
   f4Tick();
 }
@@ -3320,13 +3347,17 @@ function f4Tick(){
 const f4Mins=ms=>{const s=Math.max(0,Math.round(ms/1000));return s<60?`${s}초`:`${Math.round(s/60)}분`};
 function f4Text(lg,x,now){
   const{t,M}=x,nm=s=>esc(s.n.name);let w='';
-  if(!M.present)w=`<b class="lsm">실시간 정보 끊김</b> · ${M.mode==='run'?`${nm(M.st)} → ${nm(M.nx)}`:nm(M.st)} 추정 <small>(마지막: ${esc(M.e.st)} ${LIVE_STS[M.e.sts]||''} ${hms(M.e.te)})</small>`;
+  if(!M.present&&x.sh&&M.st.n===x.sh)w=`${nm(M.st)} 도착`;
+  else if(!M.present)w=`<b class="lsm">실시간 정보 끊김</b> · ${M.mode==='run'?`${nm(M.st)} → ${nm(M.nx)}`:nm(M.st)} 추정 <small>(마지막: ${esc(M.e.st)} ${LIVE_STS[M.e.sts]||''} ${hms(M.e.te)})</small>`;
   else if(M.mode==='in')w=`${nm(M.st)} 진입`;
   else if(M.mode==='stop')w=M.wait?`${nm(M.st)} · 도착 신호 기다림`:`${nm(M.st)} 정차${!M.nx?'':M.dep===Infinity?' · 출발 신호 기다림':` · 약 ${f4Mins(M.dep-now)} 뒤 출발`}`;
   else if(M.mode==='hold')w=`${nm(M.nx)} 도착 추정 · 신호 기다림`;
   else w=`${nm(M.st)}${M.pass?' 통과':''} → ${nm(M.nx)}`;
+  if(t.gap)w+=` · <small>${esc(t.no)} 목록에 없음, 새 번호 기다림</small>`;
+  if(x.sh)w+=` · <b class="lsm">${esc(x.sh.name)}까지만 감</b>${M.st.n===x.sh?' · 내려서 다음 열차를 타고 지도에서 눌러 주세요':''}`; // 탄 열차가 내릴 역 전에 끝남
+  const was=lg.state==='ride'&&now-M.e.first<120000&&[...f4.link].find(([k,v])=>v===t.no&&k.startsWith(lg.L+'|')); // 번호가 바뀐 지 2분 안(개발용 표시)
   const eta=lg.state==='wait'&&M.st.g<0&&(M.dep<Infinity||M.nx&&!M.org)?f4Eta(lg,M,lg.board,now)-cfg.dwell*1000-now:null;
-  return`<b>${esc(t.no)}</b> ${esc(t.show)} · ${lg.state==='ride'?(lg.auto?'탑승 추정':'탑승'):lg.i>f4.cur?'환승해서 탈 열차':'탈 열차'} · ${w}${eta!=null?` · ${esc(lg.board.name)} 약 ${f4Mins(eta)} 뒤`:''}`;
+  return`<b>${was?esc(was[0].slice(lg.L.length+1))+' → ':''}${esc(t.no)}</b> ${esc(t.show)} · ${lg.state==='ride'?(lg.auto?'탑승 추정':'탑승'):lg.i>f4.cur?'환승해서 탈 열차':'탈 열차'} · ${w}${eta!=null?` · ${esc(lg.board.name)} 약 ${f4Mins(eta)} 뒤`:''}`;
 }
 // 펼친 창: "진입 뒤: 도착 46 · 출발 3 · 다음 역 1 (정발산)"
 function f4NxtLine(L){const q=f4.nxt[L];if(!q||!(q.a+q.d+q.n+(q.ok||0)))return'진입 뒤 신호: 아직 없음';
@@ -3372,7 +3403,7 @@ function f4Start(){
   const off=[follow.on&&!live.on&&'따라가기',live.on&&`따라가기${live.mode}`].filter(Boolean);
   if(live.on)liveStop();if(follow.on)stopFollow(); // 단독으로 실행
   live.hops.clear();live.day=(r.days&&r.days[0])||'DAY';
-  for(const k of['data','recv','ev','shown','pred','unk'])f4[k].clear();f4.dup={};
+  for(const k of['data','recv','ev','shown','pred','unk'])f4[k].clear();f4.link.clear();f4.dup={};
   Object.assign(f4,{on:true,key:liveKey(),t0:Date.now(),err:'',sample:!liveReal(),log:[],free:false,v:null,html:''});
   f4Setup(r);f4Clock();f4.tick=setInterval(()=>{if(!document.hidden)f4Tick()},1000);
   $('tog').classList.add('live');f4N();f4Bar();f4Fetch();
