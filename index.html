@@ -551,7 +551,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>빠른 환승: <a href="https://www.data.go.kr/data/15151816/fileData.do">국토교통부 철도역 빠른 환승 정보</a>(2026.11.13, 공공데이터포털). "빠른 환승 6-4"는 6번째 칸 4번 문에서 내리면 갈아타는 길이 가장 가깝다는 뜻입니다.</p>
         <p>빠른 하차: <a href="https://www.data.go.kr/data/15143840/openapi.do">서울교통공사 빠른하차정보</a>(2024.12.31 기준, 공공데이터포털, 1~8호선 서울교통공사 역). 지도에서는 마지막 열차를 타는 역(출발역 또는 마지막 환승역) 아래에 도착역의 "자 3-4"(에스컬레이터·자동계단), 그 아래 줄 "계 7-4"(계단)와 가장 가까운 칸-문을 보여 줍니다. 두 칸이 똑같으면 "자·계 1-1·10-4" 한 줄로 씁니다. 경로 화면에는 엘리베이터까지 모두 보여 줍니다. 서울교통공사 역이 아닌 곳(코레일 노선·9호선 등)이나 계단·에스컬레이터 정보가 없는 역(예: 4호선 이촌)은, 그 역의 빠른 환승 칸(환승 통로와 가까운 칸)을 "환 3-1"처럼 참고로 보여 줌(출구와 다를 수 있음). 타고 온 방향 자료가 없으면 반대 방향 자료의 칸을 그대로 씀.</p>
         <p>화장실: 국가철도공단 코레일 장애인화장실(2026.6.30 기준), 국가철도공단 인천교통공사 장애인화장실(2025.9.22 기준), <a href="https://www.data.go.kr/data/15120811/fileData.do">서울교통공사 9호선 2·3단계 역사공중화장실정보</a>(2026.1.31 기준, 언주~중앙보훈병원), 이상 공공데이터포털. 서울교통공사 화장실·서울메트로9호선 화장실(2026.5.31 파일), <a href="https://data.kric.go.kr">철도 데이터 포털</a>. 층과 위치는 원본에 적힌 대로이며, 종합운동장역 환승통로만 상세위치에 맞춰 지하 2층으로 고쳤습니다.</p>
-        <p class="ver">버전 2026.12.28-2 · 경로 찾기: 탄 열차가 실제로 가는 역까지만 안내(전에는 광명행과 부평 쪽 급행을 한 열차로 잘못 이음), 모든 역에 서는 열차는 급행에서 뺌, 행선지 표시</p>
+        <p class="ver">버전 2026.12.28-3 · 경로 찾기: 1호선 신도림·구로에서 완행과 급행을 갈아탈 때 승강장 건너가는 시간 90초를 넣음</p>
       </div></div>
       <div class="pg" id="pgSet" data-pg="5"><div class="card setc" id="setCard">
         <h2>설정</h2>
@@ -656,6 +656,8 @@ const THRUS=new Map(Object.entries(THRU).map(([k,v])=>[k,new Set(v.split(' '))])
 const goesOn=(a,c,b)=>{const S=THRUS.get(c.line+'|'+thruName(c));return!S||S.has(thruName(a)+'>'+thruName(b))}; // a에서 온 열차가 c를 지나 b로 이어서 가나
 const TF_SAME=90; // 같은 노선끼리 갈아타는 걷기: 자료(성수·신도림·강동)가 있으면 그 값(최소 1분), 없으면 90초(사용자 결정)
 const sameSec=c=>{const t=XFER[c.name+'|'+c.line+'|'+c.line];return t!=null?Math.max(60,t):TF_SAME};
+const XSEP=new Set(['1|신도림','1|구로']); // 완행과 급행 승강장이 떨어져 건너가야 하는 역(사용자 확인 2026-12-28). 나머지 역은 승강장이 이어져 있어 걷기 0
+const sepAt=(n,x,y)=>!x!==!y&&XSEP.has(n.line+'|'+thruName(n)); // x·y = 급행인가
 const deLast=d=>d.e.exp?d.e.path.at(-2):nodes[d.a],deNext=d=>d.e.exp?d.e.path[1]:nodes[d.b]; // 구간의 끝 역 바로 앞 역 / 첫 다음 역
 const tfCost=(a,b)=>xferSec(a,b)+(HEADWAY[b.line]||8)*30;
 function dijkstra(init,few,ex=NOEX){
@@ -926,7 +928,7 @@ function tdSearch(seeds,days,few,ex,K=null){
       const k2=K!=null&&rode[u]?k+1:k;if(k2>=L)continue; // 다시 타면 환승 1번 더
       const pu=rode[u]&&prev[u]>=0?prev[u]%S:-1,pd=pu>=N?DE[pu-N]:null,p0=pd||prev[u]>=0?-1:from0.get(u)??-1,pt=pd||(p0>=N?DE[p0-N]:null); // 방금 내린 열차
       for(const di of DE_OUT[b0]){const d=DE[di];if(ex.has(d.e.line))continue;
-        const xx=pt&&pt.e.exp&&d.e.exp&&pt.e.line===d.e.line; // 급행에서 다른 급행으로
+        const xx=pt&&pt.e.line===d.e.line&&(pt.e.exp&&d.e.exp||sepAt(n,pt.e.exp,d.e.exp)); // 급행에서 다른 급행으로, 승강장이 떨어진 역에서 완행↔급행
         const turn=pt&&pt.e.line===d.e.line&&!goesOn(deLast(pt),n,deNext(d)),tr=turn||xx?tu+sameSec(n):tu; // 갈림길·급행끼리 갈아타기: 걷는 시간 뒤 열차부터
         if(K!=null&&!turn&&pd&&pd.e.line===d.e.line&&!pd.e.exp===!d.e.exp&&!(xx&&(pd.nx<0||DE[pd.nx].b!==d.b)))continue; // 같은 노선·같은 종류 열차로 다시 타는 '빈 환승'은 세지 않음
         let dep,arr,es=0,x=NaN;
@@ -998,7 +1000,7 @@ function timedRoute1(a,v,b,t0,days,few,ex,K,bad){
       const prevT=R.prev[s]>=0?R.time[R.prev[s]]:t0;
       cur={line:d.e.line,ns:[nodes[d.a]],stops:[nodes[d.a]],exp:!!d.e.exp,dep:R.board[s],wait:R.board[s]-prevT,est:!!R.est[s],s:0,tfBefore:null,arr:0};
       if(legs.length&&pend){cur.tfBefore={at:pend.at,from:pend.from,to:cur.line,s:pend.walk+cur.wait,walk:pend.walk}}
-      else if(legs.length){const p=legs.at(-1),w=p.line===cur.line&&(p.exp&&cur.exp||!goesOn(p.ns.at(-2),nodes[d.a],deNext(d)))?Math.min(sameSec(nodes[d.a]),Math.max(0,cur.wait)):0; // 갈림길·급행끼리 갈아타기는 걷는 시간을 나눠 보임
+      else if(legs.length){const p=legs.at(-1),w=p.line===cur.line&&(p.exp&&cur.exp||sepAt(nodes[d.a],p.exp,cur.exp)||!goesOn(p.ns.at(-2),nodes[d.a],deNext(d)))?Math.min(sameSec(nodes[d.a]),Math.max(0,cur.wait)):0; // 갈림길·급행끼리 갈아타기는 걷는 시간을 나눠 보임
         cur.wait-=w;cur.tfBefore={at:nodes[d.a].c,from:p.line,to:cur.line,s:w+cur.wait,walk:w}} // 같은 승강장에서 다른 열차(완행↔급행)는 걷기 0
       pend=null;legs.push(cur);
     }
