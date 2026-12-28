@@ -261,8 +261,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
 .lbar .badge{font-size:11px}
 .lbar .lsm{color:#d97706}.lbar .lerr{color:#dc2626}
 .lbar .lx{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer}
-.lbar .lbell{flex:none;width:36px;height:36px;padding:7px;border-radius:10px;border:1px solid var(--acc);background:var(--panel);color:var(--acc);cursor:pointer}.lbar .lbell[hidden]{display:none}.lbar .lbell svg{width:20px;height:20px;display:block}
-.lbar .lbell[aria-pressed=true] .off{display:none}.lbar .lbell[aria-pressed=false]{color:var(--mute);border-color:var(--line)}.lbar .lbell:focus-visible,.lbar .lx:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lbar .lx:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 
 /* 위쪽 메뉴 버튼도 반투명 50% */
 .ctrls>.cbtn.tog{background:color-mix(in srgb,var(--panel) 50%,transparent)}
@@ -275,14 +274,10 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
 .lbar .llog{flex:1 0 100%;display:flex;align-items:center;gap:8px;min-height:44px;text-align:left;border:0;border-top:1px solid var(--line);background:transparent;color:var(--mute);font:inherit;font-size:12px;line-height:1.35;padding:2px 0;cursor:pointer}
 .lbar .llog b{flex:none;color:var(--acc);font-size:13px}.lbar .llog>span{min-width:0}
 .lbar .llog:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
-.lbar.open{display:grid;align-items:stretch;gap:4px 6px;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto auto minmax(0,1fr) auto;background:var(--panel);width:calc(100% - 24px);box-sizing:border-box;z-index:7}
+.lbar.open{display:grid;align-items:stretch;gap:4px 6px;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;background:var(--panel);width:calc(100% - 24px);box-sizing:border-box;z-index:7}
 .lbar[hidden]{display:none}
-.lbar.open .lt,.lbar.open .lx,.lbar.open .lbell{align-self:start}.lbar.open .lt{grid-area:1/1}.lbar.open .lbell{grid-area:1/2}.lbar.open .lx{grid-area:1/3}.lbar.open .ltm{grid-area:2/1/3/-1}.lbar.open .lscr{grid-area:3/1/4/-1;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--line);min-height:0}.lbar .lscr[hidden]{display:none}
-.lbar.open .llog{grid-area:4/1/5/-1}
-.lbar .ltm{flex:1 0 100%;min-height:44px;padding:4px 10px;border:1px solid var(--acc);border-radius:10px;background:var(--panel);color:var(--acc);font:inherit;font-size:14px;font-weight:700;line-height:1.3;cursor:pointer}.lbar .ltm small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
-.lbar .ltm[hidden]{display:none}.lbar .ltm:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
-.tmhelp{margin:4px 0 12px;font-size:14px;line-height:1.5}.tmhelp summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--acc)}.tmhelp ol{margin:0;padding-left:20px}.tmhelp[hidden]{display:none}
-.lbar.open~.mback{display:none}.toast{z-index:8}
+.lbar.open .lt,.lbar.open .lx{align-self:start}.lbar.open .lscr{grid-column:1/-1;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--line);min-height:0}.lbar .lscr[hidden]{display:none}
+.lbar.open .llog{grid-column:1/-1}.lbar.open~.mback{display:none}.toast{z-index:8}
 .lbar ol{list-style:none;margin:2px 0 0;padding:0;font-size:12px;line-height:1.4;color:var(--ink)}
 .lbar ol li{padding:2px 0;border-top:1px dashed var(--line)}
 .lbar .lfast{color:#dc2626;font-weight:700}.lbar .lslow{color:#2563eb;font-weight:700}
@@ -462,7 +457,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <div class="rtfm" id="rTfMap" role="group" aria-label="환승 줄이기" hidden></div>
       </div>
       <div class="toast" id="toast" role="status" hidden></div>
-      <div class="lbar" id="lBar" hidden><span class="lt" role="status" aria-live="polite"></span><button class="lbell" id="f4Bell" type="button" aria-pressed="true" aria-label="내릴 역 소리 알림" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15ZM10 21h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path class="off" d="M4 4l16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button><button class="lx" type="button" aria-label="따라가기 끄기">✕</button><button class="ltm" id="f4Tm" type="button" hidden></button><div class="lscr" id="lScr" role="region" aria-label="받은 값 기록" tabindex="0" hidden></div><button class="llog" type="button" aria-expanded="false" aria-controls="lScr"><b></b><span></span></button></div>
+      <div class="lbar" id="lBar" hidden><span class="lt" role="status" aria-live="polite"></span><button class="lx" type="button" aria-label="따라가기 끄기">✕</button><div class="lscr" id="lScr" role="region" aria-label="받은 값 기록" tabindex="0" hidden></div><button class="llog" type="button" aria-expanded="false" aria-controls="lScr"><b></b><span></span></button></div>
       <div class="stmenu" id="stMenu" role="menu" aria-label="이 역을 출발·도착·경유로" hidden></div>
       <div class="fbar" id="fbar" hidden>
         <div class="frow">
@@ -556,22 +551,13 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>빠른 환승: <a href="https://www.data.go.kr/data/15151816/fileData.do">국토교통부 철도역 빠른 환승 정보</a>(2026.11.13, 공공데이터포털). "빠른 환승 6-4"는 6번째 칸 4번 문에서 내리면 갈아타는 길이 가장 가깝다는 뜻입니다.</p>
         <p>빠른 하차: <a href="https://www.data.go.kr/data/15143840/openapi.do">서울교통공사 빠른하차정보</a>(2024.12.31 기준, 공공데이터포털, 1~8호선 서울교통공사 역). 지도에서는 마지막 열차를 타는 역(출발역 또는 마지막 환승역) 아래에 도착역의 "자 3-4"(에스컬레이터·자동계단), 그 아래 줄 "계 7-4"(계단)와 가장 가까운 칸-문을 보여 줍니다. 두 칸이 똑같으면 "자·계 1-1·10-4" 한 줄로 씁니다. 경로 화면에는 엘리베이터까지 모두 보여 줍니다. 서울교통공사 역이 아닌 곳(코레일 노선·9호선 등)이나 계단·에스컬레이터 정보가 없는 역(예: 4호선 이촌)은, 그 역의 빠른 환승 칸(환승 통로와 가까운 칸)을 "환 3-1"처럼 참고로 보여 줌(출구와 다를 수 있음). 타고 온 방향 자료가 없으면 반대 방향 자료의 칸을 그대로 씀.</p>
         <p>화장실: 국가철도공단 코레일 장애인화장실(2026.6.30 기준), 국가철도공단 인천교통공사 장애인화장실(2025.9.22 기준), <a href="https://www.data.go.kr/data/15120811/fileData.do">서울교통공사 9호선 2·3단계 역사공중화장실정보</a>(2026.1.31 기준, 언주~중앙보훈병원), 이상 공공데이터포털. 서울교통공사 화장실·서울메트로9호선 화장실(2026.5.31 파일), <a href="https://data.kric.go.kr">철도 데이터 포털</a>. 층과 위치는 원본에 적힌 대로이며, 종합운동장역 환승통로만 상세위치에 맞춰 지하 2층으로 고쳤습니다.</p>
-        <p class="ver">버전 2026.12.28-1 · 따라가기4: 아이폰 타이머 맞추기에 음성 고르기(설정, 단축어 지하철음성, 시험 기능)</p>
+        <p class="ver">버전 2026.12.27-1 · 실시간 정보창: 맨 아래 띠를 눌러 기록을 펼치고 접음, 경로 단추와 겹치지 않음</p>
       </div></div>
       <div class="pg" id="pgSet" data-pg="5"><div class="card setc" id="setCard">
         <h2>설정</h2>
         <h3>지도 글자 크기</h3>
         <div class="seg" id="fsPick" role="radiogroup" aria-label="지도 글자 크기"><button data-fs="0" role="radio" type="button">보통</button><button data-fs="1" role="radio" type="button">크게</button><button data-fs="2" role="radio" type="button">아주 크게</button></div>
         <h3>따라가기4</h3>
-        <div class="srow scol" id="tmRow" hidden><div class="stx"><b>타이머 맞추기 (아이폰)</b><small>음성은 단축어가 기다렸다가 "하차"라고 말하는 시험 기능입니다. 아이폰이 도중에 멈추면 말하지 않을 수 있어 타이머도 함께 울립니다.</small></div>
-        <div class="seg" id="tmPick" role="radiogroup" aria-label="타이머 맞추기 방식"><button type="button" role="radio" data-tm="0">타이머만</button><button type="button" role="radio" data-tm="1">타이머 + 음성</button></div></div>
-        <details class="tmhelp" id="tmHelp" hidden><summary>타이머 맞추기 준비(아이폰, 처음 한 번)</summary><ol>
-          <li>단축어 앱에서 +를 눌러 새 단축어를 만들고 이름을 <b>지하철알림</b>으로 합니다.</li>
-          <li>"숫자 가져오기" 동작을 넣고 입력을 <b>단축어 입력</b>으로 합니다.</li>
-          <li>그 아래에 "타이머 시작" 동작을 넣고 시간은 <b>숫자</b>, 단위는 <b>초</b>로 합니다.</li>
-          <li>열차를 탄 뒤 지도 아래 실시간 정보창의 "타이머 맞추기"를 누르고 "열기"를 누릅니다.</li></ol>
-          <p>갈아탈 역이나 도착역의 바로 앞 역을 떠날 때 시계 앱이 울립니다. 맞춘 뒤 열차가 늦거나 빨라져도 바뀌지 않으니 다시 맞춰 주세요. 앞서 맞춘 타이머는 시계 앱에서 지웁니다.</p>
-          <p><b>타이머 + 음성</b>을 쓰려면 <b>지하철음성</b> 단축어도 만듭니다. 지하철알림을 복제해 이름을 바꾸고, "타이머 시작" 아래에 "기다리기"(시간은 <b>숫자</b>, 단위는 <b>초</b>)와 "텍스트 말하기"(하차)를 차례로 넣습니다. 경로를 바꾸면 실행 중인 단축어도 직접 중단해야 합니다.</p></details>
         <p class="hint">바꾸면 바로 적용되고 이 기기에만 저장됩니다. 따라가기 1·2·3은 비교할 수 있게 이 값을 쓰지 않습니다.</p>
         <div id="setList"></div>
         <div class="srow scol"><div class="stx"><b>진입 시간</b><small>자동은 '진입'부터 '도착'까지 걸린 시간을 역마다 재어 씁니다. 직접은 위의 '진입 거리'와 '진입 → 도착' 값을 씁니다.</small></div>
@@ -2772,7 +2758,7 @@ const LIVE_STATE={plan:'탈 열차',next:'탈 열차 (경로 열차 못 찾음)'
 const lbWas={};
 function lBarSet(h,sum,open,det){
   const b=$('lBar'),q=c=>b.querySelector(c),L=q('.llog'),put=(k,e,v)=>{if(lbWas[k]!==v){lbWas[k]=v;e.innerHTML=v}};
-  b.hidden=false;$('f4Bell').hidden=!f4.on;f4TmShow();b.classList.toggle('open',open);put('h',q('.lt'),h);put('b',L.firstElementChild,open?'▼ 접기':'▲ 기록 보기');put('s',L.lastElementChild,sum);
+  b.hidden=false;b.classList.toggle('open',open);put('h',q('.lt'),h);put('b',L.firstElementChild,open?'▼ 접기':'▲ 기록 보기');put('s',L.lastElementChild,sum);
   L.setAttribute('aria-expanded',String(open));const s=q('.lscr');if(s.hidden===open){s.hidden=!open;s.scrollTop=0}put('d',s,open?det:'');
   if(open){const m=box.getBoundingClientRect(),y=['rBar','tog','fbar'].reduce((y,i)=>{const e=$(i);return e&&e.offsetHeight&&!(i==='fbar'&&!live.on)?Math.max(y,(i==='fbar'?e.getBoundingClientRect().top+60:e.getBoundingClientRect().bottom)-m.top):y},0);
     b.style.maxHeight=Math.max(150,m.height-64-y-8)+'px'}else b.style.maxHeight='';
@@ -3303,55 +3289,6 @@ function f4Pick(lg,C,now){
   if(m&&(!Q.length||Q[0].t.no===lg.mine||Q[0].c>cost(m)-60000))return;
   const n=Q[0]?Q[0].t.no:null;if(n!==lg.mine){lg.mine=n;lg.miss=0;lg.mt=Q[0]?Q[0].t:null;if(n)f4Log(`${esc(n)} ${esc(lg.mt.show)}을 탈 열차로 고름`)}
 }
-// ── 내릴 역 소리 알림(12.27-2): 갈아탈 역·도착역의 바로 앞 정차역을 떠날 때 구간마다 한 번 ──
-// 떠남 = 화면의 열차가 떠나는 때(M.dep: 신호 또는 추정). 신호를 못 받아 이미 내릴 역에 와 있으면 그때라도 알림. 급행은 바로 앞 정차역, 내릴 역 전에 끝나는 열차(f4Short)는 끝나는 역 기준
-// 소리는 앱이 만들어 냄(파일 없음). 휴대폰은 화면을 누른 뒤에만 소리를 허락하므로 켤 때·종을 누를 때·화면을 누를 때 준비함
-const f4Snd={on:true,cx:null,n:0};try{f4Snd.on=localStorage.getItem('f4Bell')!=='0'}catch(e){}
-function f4SndReady(){if(!f4.on||!f4Snd.on)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=f4Snd.cx=f4Snd.cx||new C();if(c.state!=='running')c.resume().catch(()=>{})}catch(e){}}
-function f4Ring(last){ // 갈아타기: 높은 음 → 낮은 음, 도착: 차츰 높아지는 세 음. 두 번씩
-  f4SndReady();const c=f4Snd.cx;if(!c)return false;f4Snd.n++;
-  const N=last?[523,659,784]:[784,587],play=()=>{for(let k=0;k<2;k++)N.forEach((f,i)=>{const t=c.currentTime+.05+k*(N.length*.28+.35)+i*.28,o=c.createOscillator(),g=c.createGain();
-    o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.6,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.55)})};
-  if(c.state==='running')play();else c.resume().then(play).catch(()=>{});try{navigator.vibrate&&navigator.vibrate([250,120,250])}catch(e){}
-  return c.state==='running';
-}
-function f4Alarm(lg,m,nx,now){
-  if(lg.rang||lg.state!=='ride')return;const M=m.M,ga=lg.g.at(-1),E=m.sh||lg.alight,at=s=>!!s&&(m.sh?s.n===m.sh:Math.abs(s.g-ga)<1),here=at(M.st);
-  if(!here&&!(at(M.nx)&&now>=M.dep))return;lg.rang=true;
-  const nm=E.name.replace(/\(.*?\)/g,''),w=m.sh?'이 열차는 여기까지만 갑니다. 내리세요':nx?`${josa(lname(nx.L),'으로','로')} 갈아타세요`:'내리세요',s=here&&M.mode!=='in'?`${nm} 도착. ${w}.`:`다음 역은 ${nm}입니다. ${w}.`;
-  let snd='소리 끔';if(f4Snd.on){msg(s);snd=f4Ring(!nx&&!m.sh)?'소리 냄':'소리가 막혀 있어 화면을 눌러야 남'}
-  f4Log(`<b>알림</b>: ${esc(s)} (${snd})`);
-}
-function f4Bell(){const b=$('f4Bell');b.setAttribute('aria-pressed',String(f4Snd.on));b.title=f4Snd.on?'소리 알림 켜짐':'소리 알림 꺼짐'}
-$('f4Bell').addEventListener('click',()=>{f4Snd.on=!f4Snd.on;try{localStorage.setItem('f4Bell',f4Snd.on?'1':'0')}catch(e){}f4Bell();
-  if(f4Snd.on)f4Ring(true);msg(f4Snd.on?'소리 알림을 켰습니다. 갈아탈 역과 도착역의 바로 앞 역을 떠날 때 지금 같은 소리가 납니다.':'소리 알림을 껐습니다.')});
-document.addEventListener('pointerup',()=>{if(f4Snd.cx&&f4Snd.cx.state!=='running')f4SndReady()});f4Bell();
-// ── 아이폰 타이머(12.27-3): 화면이 꺼지거나 다른 앱을 써도 울리게, 단축어 '지하철알림'에 남은 초를 넘겨 시계 앱의 타이머를 시작 ──
-// 울리는 때 = 갈아탈 역·도착역의 바로 앞 정차역을 떠나는 예상 시각(소리 알림과 같은 때, 앞당기지 않음). 안드로이드는 웹에서 시계 앱을 열 수 없어 단추를 숨김
-const F4_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1;
-function f4PrevDep(lg,x,now){
-  const M=x.M,S=M.A.S,i=x.sh?S.findIndex(s=>s.n===x.sh):f4At0(S,lg.g.at(-1));if(i<=M.k||M.dep===Infinity)return null; // 이미 내릴 역이거나, 언제 떠날지 모르는 역(시·종착역 등)에 서 있음
-  let t=M.dep;for(let k=M.k;k<i-1;k++){t+=f4Run(lg,S[k])*1000;if(k===M.k)t=Math.max(t,now);t+=f4Dw(lg.L,M.t,S[k+1].n.name)*1000}return t; // 다음 역에서 신호를 기다리는 중이면 아직 도착하지 않은 것으로
-}
-function f4TmAt(now=Date.now()){
-  const lg=f4.on?f4.legs[f4.cur]:null;if(!F4_IOS||!lg||!lg.ok||lg.state!=='ride'||lg.rang)return null;
-  const x=f4Cands(lg,now).find(x=>x.t.no===lg.mine),t=x&&f4PrevDep(lg,x,now);return t&&t-now>=5000?{lg,t,x}:null;
-}
-// 음성(12.28-1, 시험 기능): 단축어 '지하철음성' = 타이머를 먼저 켜고, 같은 초만큼 기다렸다가 '하차'라고 말함. 기다리다 멈춰도 타이머는 울림
-const f4TmV={on:false};try{f4TmV.on=localStorage.getItem('f4TmV')==='1'}catch(e){}
-function f4TmPick(){document.querySelectorAll('#tmPick [data-tm]').forEach(b=>b.setAttribute('aria-checked',String((b.dataset.tm==='1')===f4TmV.on)))}
-$('tmPick').addEventListener('click',e=>{const b=e.target.closest('[data-tm]');if(!b)return;f4TmV.on=b.dataset.tm==='1';try{localStorage.setItem('f4TmV',f4TmV.on?'1':'0')}catch(e){}f4TmPick();if(f4.on)f4Bar()});
-f4TmPick();
-function f4TmShow(){
-  const b=$('f4Tm'),a=f4TmAt(),h=a?(a.lg.tm?`타이머 맞춤 ${hms(a.lg.tm.t)}<small>지금 예상 ${hms(a.t)} · 눌러서 다시 맞추기</small>`:`타이머${f4TmV.on?'+음성':''} 맞추기 · ${f4Mins(a.t-Date.now())} 뒤<small>${esc((a.x.sh||a.lg.alight).name)} 바로 앞 역을 떠날 때 ${hms(a.t)}</small>`):'';
-  b.hidden=!a;if(lbWas.tm!==h){lbWas.tm=h;b.innerHTML=h}
-}
-$('f4Tm').addEventListener('click',()=>{
-  const now=Date.now(),a=f4TmAt(now);if(!a){f4TmShow();return}const s=Math.max(1,Math.round((a.t-now)/1000)),u=`shortcuts://run-shortcut?name=${encodeURIComponent(f4TmV.on?'지하철음성':'지하철알림')}&input=text&text=${s}`;
-  a.lg.tm={t:a.t};f4Log(`<b>타이머</b>: ${s}초 뒤 ${hms(a.t)}에 울리게 함(${f4TmV.on?'음성도, ':''}${esc((a.x.sh||a.lg.alight).name)} 바로 앞 역 출발 예상)`);f4Bar();f4Tm.open(u);
-});
-const f4Tm={open:u=>{const l=document.createElement('a');l.href=u;l.click()}}; // 시험에서 바꿔 끼움
-$('tmHelp').hidden=$('tmRow').hidden=!F4_IOS;
 function f4Decide(){
   const now=Date.now();
   for(let guard=0;guard<=f4.legs.length;guard++){
@@ -3361,7 +3298,6 @@ function f4Decide(){
       let C=f4Cands(lg,now);f4Pick(lg,C,now);C=f4Cands(lg,now);const m=C.find(x=>x.t.no===lg.mine);
       if(m){
         const s0=m.M.st;if(lg.state==='wait'&&(s0.g>0||(s0.g===0&&now>=m.M.dep)))lg.state='ride'; // 탈 역을 떠남 → 탄 것으로 봄
-        f4Alarm(lg,m,f4.legs[f4.cur+1],now);
         if(lg.state==='ride'&&(Math.abs(m.M.st.g-lg.g.at(-1))<1&&now>=m.M.arr+(m.t.here?0:F4_END))){done=now;guess=!m.t.here}
       }else if(lg.mine&&lg.mt&&lg.state==='ride'){const t=f4Live(lg);if(t&&f4Past(lg,t))done=now} // 받는 사이에 내릴 역을 지나감
     }
@@ -3515,7 +3451,7 @@ function f4Start(){
   live.hops.clear();live.day=(r.days&&r.days[0])||'DAY';
   for(const k of['data','recv','ev','shown','pred','unk'])f4[k].clear();f4.link.clear();f4.dup={};
   Object.assign(f4,{on:true,key:liveKey(),t0:Date.now(),err:'',sample:!liveReal(),log:[],free:false,v:null,html:''});
-  f4Setup(r);f4SndReady();f4Clock();f4.tick=setInterval(()=>{if(!document.hidden)f4Tick()},1000);
+  f4Setup(r);f4Clock();f4.tick=setInterval(()=>{if(!document.hidden)f4Tick()},1000);
   $('tog').classList.add('live');f4N();f4Bar();f4Fetch();
   msg(`따라가기4: 실시간 열차 위치만으로 따라갑니다.${off.length?` ${off.join('·')}는 껐습니다.`:''} 다른 열차를 탔으면 지도에서 그 열차를 눌러 바꾸세요.${f4.sample?' 여기서는 시각표로 만든 샘플 데이터입니다.':''}`);
 }
@@ -3545,8 +3481,8 @@ function f4At(sx,sy){
 function f4MenuClose(){$('f4Menu').hidden=true}
 $('f4Menu').addEventListener('click',e=>{
   const b=e.target.closest('[data-f4]');if(!b||!f4.menu)return;const{lg,no,t}=f4.menu;f4MenuClose();if(!f4.on)return;
-  if(b.dataset.f4==='auto'){lg.rang=false;lg.tm=null;lg.auto=true;lg.mine=null;lg.state='wait';lg.need=Math.min(lg.need,Date.now());lg.dep=Math.max(lg.dep,Date.now())}
-  else{if(no!==lg.mine){lg.rang=false;lg.tm=null}lg.auto=false;lg.mine=no;lg.mt=t;lg.miss=0;lg.state='wait';f4Log(`${esc(no)} 열차로 바꿈(직접 고름)`)}
+  if(b.dataset.f4==='auto'){lg.auto=true;lg.mine=null;lg.state='wait';lg.need=Math.min(lg.need,Date.now());lg.dep=Math.max(lg.dep,Date.now())}
+  else{lg.auto=false;lg.mine=no;lg.mt=t;lg.miss=0;lg.state='wait';f4Log(`${esc(no)} 열차로 바꿈(직접 고름)`)}
   f4Tick(); // 지도는 그대로 둠. 자동 이동은 '열차로'를 눌렀을 때만 다시 켬
 });
 $('f4Menu').addEventListener('pointerdown',e=>e.stopPropagation());
