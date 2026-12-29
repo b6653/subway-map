@@ -315,10 +315,10 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
 .info h2{font-size:28px;font-weight:900;margin-bottom:6px}
 .info .co{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .nb{margin-top:12px}
-.wc{margin-top:12px}.wc h3{font-size:14px;margin:0 0 2px}.wc ul{list-style:none;margin:0;padding:0}
-.wc li{padding:7px 0;border-top:1px solid var(--line,rgba(128,128,128,.25))}.wc .a{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:15px}
-.wc .in,.wc .out{font-size:13px;font-weight:700;padding:1px 7px;border-radius:999px;border:1px solid currentColor}.wc .in{color:var(--acc)}
-.wc .d{font-size:14px;color:var(--mute)}.wc .none{font-size:12px;color:var(--mute);margin:4px 0 0}
+.wc,.pf{margin-top:12px}.wc h3,.pf h3{font-size:14px;margin:0 0 2px}.wc ul,.pf ul{list-style:none;margin:0;padding:0}
+.wc li,.pf li{padding:7px 0;border-top:1px solid var(--line,rgba(128,128,128,.25))}.wc .a,.pf .a{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:15px}
+.wc .in,.wc .out,.pf .in,.pf .out{font-size:13px;font-weight:700;padding:1px 7px;border-radius:999px;border:1px solid currentColor}.wc .in,.pf .in{color:var(--acc)}
+.wc .d,.pf .d{font-size:14px;color:var(--mute)}.wc .none,.pf .none{font-size:12px;color:var(--mute);margin:4px 0 0}
 .nb h3{font-size:14px;margin:10px 0 2px;display:flex;gap:8px;align-items:center}
 .nb .t{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
 .nb .src{font-size:12px;color:var(--mute);white-space:nowrap}
@@ -551,7 +551,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>빠른 환승: <a href="https://www.data.go.kr/data/15151816/fileData.do">국토교통부 철도역 빠른 환승 정보</a>(2026.11.13, 공공데이터포털). "빠른 환승 6-4"는 6번째 칸 4번 문에서 내리면 갈아타는 길이 가장 가깝다는 뜻입니다.</p>
         <p>빠른 하차: <a href="https://www.data.go.kr/data/15143840/openapi.do">서울교통공사 빠른하차정보</a>(2024.12.31 기준, 공공데이터포털, 1~8호선 서울교통공사 역). 지도에서는 마지막 열차를 타는 역(출발역 또는 마지막 환승역) 아래에 도착역의 "자 3-4"(에스컬레이터·자동계단), 그 아래 줄 "계 7-4"(계단)와 가장 가까운 칸-문을 보여 줍니다. 두 칸이 똑같으면 "자·계 1-1·10-4" 한 줄로 씁니다. 경로 화면에는 엘리베이터까지 모두 보여 줍니다. 서울교통공사 역이 아닌 곳(코레일 노선·9호선 등)이나 계단·에스컬레이터 정보가 없는 역(예: 4호선 이촌)은, 그 역의 빠른 환승 칸(환승 통로와 가까운 칸)을 "환 3-1"처럼 참고로 보여 줌(출구와 다를 수 있음). 타고 온 방향 자료가 없으면 반대 방향 자료의 칸을 그대로 씀.</p>
         <p>화장실: 국가철도공단 코레일 장애인화장실(2026.6.30 기준), 국가철도공단 인천교통공사 장애인화장실(2025.9.22 기준), <a href="https://www.data.go.kr/data/15120811/fileData.do">서울교통공사 9호선 2·3단계 역사공중화장실정보</a>(2026.1.31 기준, 언주~중앙보훈병원), 이상 공공데이터포털. 서울교통공사 화장실·서울메트로9호선 화장실(2026.5.31 파일), <a href="https://data.kric.go.kr">철도 데이터 포털</a>. 층과 위치는 원본에 적힌 대로이며, 종합운동장역 환승통로만 상세위치에 맞춰 지하 2층으로 고쳤습니다.</p>
-        <p class="ver">버전 2026.12.29-2 · 경로 찾기: 급행으로 지나쳤다가 되돌아올 때 반대편 승강장까지 걷는 시간 90초를 넣고 되돌아오는 곳을 표시</p>
+        <p class="ver">버전 2026.12.29-3 · 역 정보에 승강장 구조(섬식·상대식 등) 추가, 되돌아갈 때는 모든 역을 건너가는 것으로 계산</p>
       </div></div>
       <div class="pg" id="pgSet" data-pg="5"><div class="card setc" id="setCard">
         <h2>설정</h2>
@@ -656,6 +656,7 @@ const THRUS=new Map(Object.entries(THRU).map(([k,v])=>[k,new Set(v.split(' '))])
 const goesOn=(a,c,b)=>{const S=THRUS.get(c.line+'|'+thruName(c));return!S||S.has(thruName(a)+'>'+thruName(b))}; // a에서 온 열차가 c를 지나 b로 이어서 가나
 const TF_SAME=90; // 같은 노선끼리 갈아타는 걷기: 자료(성수·신도림·강동)가 있으면 그 값(최소 1분), 없으면 90초(사용자 결정)
 const sameSec=c=>{const t=XFER[c.name+'|'+c.line+'|'+c.line];return t!=null?Math.max(60,t):TF_SAME};
+const backSec=c=>Math.max(TF_SAME,sameSec(c)); // 반대 방향으로 되돌아가기: 모든 역을 상대식(건너가야 함)으로 보고 90초 이상(사용자 결정 2026-12-29)
 const XSEP=new Set(['1|신도림','1|구로']); // 완행과 급행 승강장이 떨어져 건너가야 하는 역(사용자 확인 2026-12-28). 나머지 역은 승강장이 이어져 있어 걷기 0
 const sepAt=(n,x,y)=>!x!==!y&&XSEP.has(n.line+'|'+thruName(n)); // x·y = 급행인가
 const deLast=d=>d.e.exp?d.e.path.at(-2):nodes[d.a],deNext=d=>d.e.exp?d.e.path[1]:nodes[d.b]; // 구간의 끝 역 바로 앞 역 / 첫 다음 역
@@ -944,7 +945,7 @@ function tdSearch(seeds,days,few,ex,K=null){
       const pu=rode[u]&&prev[u]>=0?prev[u]%S:-1,pd=pu>=N?DE[pu-N]:null,p0=pd||prev[u]>=0?-1:from0.get(u)??-1,pt=pd||(p0>=N?DE[p0-N]:null); // 방금 내린 열차
       for(const di of DE_OUT[b0]){const d=DE[di];if(ex.has(d.e.line))continue;
         const xx=pt&&pt.e.line===d.e.line&&(pt.e.exp&&d.e.exp||sepAt(n,pt.e.exp,d.e.exp)||deLast(pt)===deNext(d)); // 되돌아가기(반대 방향 승강장으로), 급행에서 다른 급행으로, 승강장이 떨어진 역에서 완행↔급행
-        const turn=pt&&pt.e.line===d.e.line&&!goesOn(deLast(pt),n,deNext(d)),tr=turn||xx?tu+sameSec(n):tu; // 갈림길·급행끼리 갈아타기: 걷는 시간 뒤 열차부터
+        const turn=pt&&pt.e.line===d.e.line&&!goesOn(deLast(pt),n,deNext(d)),tr=turn||xx?tu+(pt&&deLast(pt)===deNext(d)?backSec(n):sameSec(n)):tu; // 갈림길·급행끼리 갈아타기: 걷는 시간 뒤 열차부터
         if(K!=null&&!turn&&pd&&pd.e.line===d.e.line&&!pd.e.exp===!d.e.exp&&!(pd.e.exp&&(pd.nx<0||DE[pd.nx].b!==d.b)))continue; // 같은 노선·같은 종류 열차로 다시 타는 '빈 환승'은 세지 않음
         let dep,arr,es=0,x=NaN;
         if(d.e.exp){const q=sigDep(d,days,tr);if(!q)continue;dep=q.dep;arr=q.arr;x=q.x}
@@ -1015,7 +1016,7 @@ function timedRoute1(a,v,b,t0,days,few,ex,K,bad){
       const prevT=R.prev[s]>=0?R.time[R.prev[s]]:t0;
       cur={line:d.e.line,ns:[nodes[d.a]],stops:[nodes[d.a]],exp:!!d.e.exp,dep:R.board[s],wait:R.board[s]-prevT,est:!!R.est[s],s:0,tfBefore:null,arr:0};
       if(legs.length&&pend){cur.tfBefore={at:pend.at,from:pend.from,to:cur.line,s:pend.walk+cur.wait,walk:pend.walk}}
-      else if(legs.length){const p=legs.at(-1),w=p.line===cur.line&&(p.exp&&cur.exp||sepAt(nodes[d.a],p.exp,cur.exp)||p.ns.at(-2)===deNext(d)||!goesOn(p.ns.at(-2),nodes[d.a],deNext(d)))?Math.min(sameSec(nodes[d.a]),Math.max(0,cur.wait)):0; // 갈림길·급행끼리 갈아타기는 걷는 시간을 나눠 보임
+      else if(legs.length){const p=legs.at(-1),w=p.line===cur.line&&(p.exp&&cur.exp||sepAt(nodes[d.a],p.exp,cur.exp)||p.ns.at(-2)===deNext(d)||!goesOn(p.ns.at(-2),nodes[d.a],deNext(d)))?Math.min((p.ns.at(-2)===deNext(d)?backSec:sameSec)(nodes[d.a]),Math.max(0,cur.wait)):0; // 갈림길·급행끼리 갈아타기는 걷는 시간을 나눠 보임
         cur.wait-=w;cur.tfBefore={at:nodes[d.a].c,from:p.line,to:cur.line,s:w+cur.wait,walk:w}} // 같은 승강장에서 다른 열차(완행↔급행)는 걷기 0
       pend=null;legs.push(cur);
     }
@@ -1535,6 +1536,19 @@ function pickAt(sx,sy){
 // 화면 점(sx,sy)에서 r px 안의 가장 가까운 (보이는) 역
 function stationAt(sx,sy,r){const w=W(),h=H();let best=null,bd=r;for(const c of clusters){if(!visibleC(c))continue;const d=Math.hypot(w/2+(c.x-view.x)*view.k-sx,h/2+(c.y-view.y)*view.k-sy);if(d<bd){bd=d;best=c}}return best}
 
+// 승강장 구조(tools/build_platform.py가 만듦, 손으로 고치지 말 것): 노선 → 종류 → 역 이름들. 1~8호선은 서울교통공사 자료, 9호선은 공식 자료가 아님
+const PF_ST={"1":{"섬":"서울 청량리","상":"시청 종각 종로3가 종로5가 동대문 신설동 제기동 동묘앞"},"2":{"섬":"시청 삼성 서울대입구 봉천 신림 홍대입구 이대 충정로","상":"을지로입구 을지로3가 을지로4가 동대문역사문화공원 신당 상왕십리 왕십리 한양대 뚝섬 건대입구 구의 강변 잠실나루 잠실 잠실새내 종합운동장 선릉 역삼 강남 교대 서초 방배 사당 낙성대 신대방 구로디지털단지 대림 문래 영등포구청 당산 합정 신촌 아현 용답 용두 신답 신설동 도림천 양천구청 신정네거리","복":"성수 신도림"},"3":{"섬":"지축 구파발 연신내 녹번 홍제 독립문 경복궁 안국 종로3가 을지로3가 충무로 동대입구 약수 금호 교대 대치","상":"불광 무악재 옥수 압구정 신사 잠원 고속터미널 남부터미널 양재 매봉 도곡 학여울 대청 일원 가락시장 경찰병원 오금","복":"수서"},"4":{"상":"불암산 상계 노원 창동 쌍문 수유 미아 미아사거리 성신여대입구 혜화 충무로 숙대입구 삼각지 신용산 이촌 동작 이수","섬":"길음 한성대입구 동대문 동대문역사문화공원 명동 회현 서울 사당 남태령"},"5":{"복":"방화 강동 상일동","상":"개화산 김포공항 송정 마곡 발산 우장산 까치산 신정 목동 오목교 양평 영등포구청 영등포시장 신길 여의도 애오개 행당 왕십리 마장 답십리 아차산 광나루 천호 길동 굽은다리 명일 고덕 강일 미사 하남풍산 하남시청 하남검단산 둔촌동 올림픽공원 방이 오금 개롱 거여 마천","섬":"화곡 여의나루 마포 공덕 충정로 서대문 광화문 종로3가 을지로4가 동대문역사문화공원 청구 신금호 장한평 군자"},"6":{"섬":"응암 상수 광흥창 대흥 효창공원앞 삼각지 녹사평 이태원 신당 동묘앞 창신 보문","상":"역촌 불광 독바위 연신내 구산 증산 디지털미디어시티 월드컵경기장 마포구청 망원 합정 공덕 한강진 버티고개 약수 청구 안암 고려대 월곡 돌곶이 석계 태릉입구 화랑대 신내","복":"새절 상월곡 봉화산"},"7":{"상":"장암 도봉산 공릉 태릉입구 먹골 중화 상봉 면목 사가정 용마산 중곡 군자 어린이대공원 건대입구 자양 강남구청 학동 논현 반포 고속터미널 내방 이수 남성 숭실대입구 상도 장승배기 신대방삼거리 신풍 대림 남구로 가산디지털단지 철산 천왕","복":"수락산 청담 광명사거리 온수","섬":"마들 노원 중계 하계 보라매"},"8":{"상":"암사역사공원 암사 천호 강동구청 몽촌토성 잠실 석촌 송파 가락시장 문정 장지 남위례 산성 남한산성입구 단대오거리 신흥 수진 모란","섬":"복정"},"9":{"섬":"개화 당산 국회의사당 석촌고분 석촌 송파나루 한성백제 올림픽공원 둔촌오륜","쌍":"가양 동작","상":"노량진 노들 흑석 언주 선정릉 삼성중앙 봉은사 종합운동장 삼전","층":"김포공항","종":"중앙보훈병원"}};
+const PF_T={섬:['섬식','양방향이 한 승강장'],상:['상대식','반대 방향은 건너가야 함'],쌍:['쌍섬식','같은 방향 완행·급행이 한 승강장, 반대 방향은 건너가야 함'],복:['복합식','승강장이 여러 개, 역 안내판 확인'],층:['방향마다 다른 층','반대 방향은 층을 옮겨야 함'],종:['섬식 + 한쪽 승강장','종점']};
+const PF=new Map();for(const l in PF_ST)for(const k in PF_ST[l])for(const n of PF_ST[l][k].split(' '))PF.set(l+'|'+n,k);
+const PF_ONE=new Set(['역촌','불광','독바위','연신내','구산'].map(n=>'6|'+n)); // 6호선 응암순환: 한 방향으로만 다님
+function pfHtml(c){
+  const no=[],R=[];
+  for(const l of c.lines){const k=c.ns.filter(n=>n.line===l).map(n=>l+'|'+n.name.replace(/\(.*?\)/g,'').trim()).find(k=>PF.has(k));if(!k){no.push(l);continue}
+    const[t,d]=PF_T[PF.get(k)];R.push(`<li><div class="a"><span class="badge" style="background:${COLOR[l]||'#888'}">${esc(lname(l))}</span><b>${t}</b></div><div class="d">${PF_ONE.has(k)?'한 방향으로만 다니는 역':d}</div></li>`)}
+  if(!R.length)return'<section class="pf"><h3>승강장</h3><p class="none">이 역은 아직 자료가 없습니다.</p></section>';
+  const s=[];if(c.lines.some(l=>l!=='9'&&PF_ST[l]))s.push('서울교통공사 역사운영 현황(2026.8.31 파일)');if(c.lines.includes('9')&&!no.includes('9'))s.push('9호선은 위키·동호인 자료(공식 아님)');
+  return`<section class="pf"><h3>승강장</h3><ul>${R.join('')}</ul><p class="none">${no.length?`${no.map(l=>esc(lname(l))).join('·')} 쪽은 아직 자료가 없습니다. `:''}자료: ${s.join(', ')}</p></section>`;
+}
 // ── 역 선택과 정보 패널 ──
 const fmt=s=>s>=60?`${Math.floor(s/60)}분 ${String(s%60).padStart(2,'0')}초`:`${s}초`;
 // ── 휴대폰: 좌우로 넘기는 페이지 (0 지도 · 1 경로 · 2 역 정보 · 3 내 위치) ──
@@ -1572,7 +1586,7 @@ function select(c,pan=true,blink=false){
     nb+=`<h3><span class="badge" style="background:${COLOR[l]||'#888'}">${esc(lname(l))}</span>이웃 역</h3>`;
     nb+=list.map(({e,o,from})=>{const d=Math.hypot(o.x-from.x,o.y-from.y);return`<button data-go="${o.c.i}"><span>${esc(o.name)}</span><span class="src">${(d/1000).toFixed(1)}km · ${SRC[e.src]}</span><span class="t">${fmt(e.s)}</span></button>`}).join('');
   });
-  $('info').innerHTML=`<h2>${esc(c.name)}</h2><div>${badges}</div><div class="setr"><button class="mbtn" data-set="rFrom">출발</button><button class="mbtn" data-set="rVia">경유</button><button class="mbtn" data-set="rTo">도착</button></div><div class="co">위도·경도 ${co}</div>${wcHtml(c)}<div class="nb">${nb}</div>`;
+  $('info').innerHTML=`<h2>${esc(c.name)}</h2><div>${badges}</div><div class="setr"><button class="mbtn" data-set="rFrom">출발</button><button class="mbtn" data-set="rVia">경유</button><button class="mbtn" data-set="rTo">도착</button></div><div class="co">위도·경도 ${co}</div>${pfHtml(c)}${wcHtml(c)}<div class="nb">${nb}</div>`;
   schedule();
 }
 $('info').addEventListener('click',e=>{
