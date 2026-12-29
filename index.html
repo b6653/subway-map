@@ -551,7 +551,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>빠른 환승: <a href="https://www.data.go.kr/data/15151816/fileData.do">국토교통부 철도역 빠른 환승 정보</a>(2026.11.13, 공공데이터포털). "빠른 환승 6-4"는 6번째 칸 4번 문에서 내리면 갈아타는 길이 가장 가깝다는 뜻입니다.</p>
         <p>빠른 하차: <a href="https://www.data.go.kr/data/15143840/openapi.do">서울교통공사 빠른하차정보</a>(2024.12.31 기준, 공공데이터포털, 1~8호선 서울교통공사 역). 지도에서는 마지막 열차를 타는 역(출발역 또는 마지막 환승역) 아래에 도착역의 "자 3-4"(에스컬레이터·자동계단), 그 아래 줄 "계 7-4"(계단)와 가장 가까운 칸-문을 보여 줍니다. 두 칸이 똑같으면 "자·계 1-1·10-4" 한 줄로 씁니다. 경로 화면에는 엘리베이터까지 모두 보여 줍니다. 서울교통공사 역이 아닌 곳(코레일 노선·9호선 등)이나 계단·에스컬레이터 정보가 없는 역(예: 4호선 이촌)은, 그 역의 빠른 환승 칸(환승 통로와 가까운 칸)을 "환 3-1"처럼 참고로 보여 줌(출구와 다를 수 있음). 타고 온 방향 자료가 없으면 반대 방향 자료의 칸을 그대로 씀.</p>
         <p>화장실: 국가철도공단 코레일 장애인화장실(2026.6.30 기준), 국가철도공단 인천교통공사 장애인화장실(2025.9.22 기준), <a href="https://www.data.go.kr/data/15120811/fileData.do">서울교통공사 9호선 2·3단계 역사공중화장실정보</a>(2026.1.31 기준, 언주~중앙보훈병원), 이상 공공데이터포털. 서울교통공사 화장실·서울메트로9호선 화장실(2026.5.31 파일), <a href="https://data.kric.go.kr">철도 데이터 포털</a>. 층과 위치는 원본에 적힌 대로이며, 종합운동장역 환승통로만 상세위치에 맞춰 지하 2층으로 고쳤습니다.</p>
-        <p class="ver">버전 2026.12.29-1 · 1호선 급행 구분: 타는 구간에서 역을 건너뛰거나 급행 승강장을 쓰는 열차만 급행(구로~용산 14xx 포함), 서울역 지상 승강장 표시, 따라가기4의 급 표시를 시각표로 확인</p>
+        <p class="ver">버전 2026.12.29-2 · 경로 찾기: 급행으로 지나쳤다가 되돌아올 때 반대편 승강장까지 걷는 시간 90초를 넣고 되돌아오는 곳을 표시</p>
       </div></div>
       <div class="pg" id="pgSet" data-pg="5"><div class="card setc" id="setCard">
         <h2>설정</h2>
@@ -885,6 +885,9 @@ const xSkip=(a,b)=>{const e=EXPE.get(a+'-'+b);return!!e&&e.path.length>2};
 function xAhead(line,dk,id,from){ // 그 열차가 from부터 앞으로 처음 건너뛰기 시작하는 역(없으면 null)
   const m=XRUN.get(line)?.[dk]?.get(id);for(let z=from,g=0;m&&g<200;g++){const q=m.get(z);if(!q)return null;if(xSkip(z,q[0]))return z;z=q[0]}return null}
 const xFast=(line,dk,id)=>{const F=TT.get(line)?.F?.[dk];return!!F&&F.includes(id)};
+// 같은 노선에서 반대 방향으로 갈아타는 구간(급행으로 내릴 역을 지나쳤다가 되돌아오기 등): back = {at: 되돌아선 역, pass: 지나쳤던 내릴 역, from: 다시 지나는 앞 구간의 탄 역}
+function legBack(legs){legs.forEach((l,i)=>{l.back=null;const p=legs[i-1];if(!p||p.line!==l.line||p.ns.at(-2)!==l.ns[1])return;
+  const e=l.ns.at(-1),s=p.ns[0];l.back={at:thruName(l.ns[0]),pass:p.ns.slice(1,-1).includes(e)?thruName(e):null,from:l.ns.slice(1).includes(s)?thruName(s):null}})}
 function legInfo(l,days){
   l.to=null;l.ex=!!l.exp;l.xf=null;l.up=false;if(l.est)return;let id=0,dk='';
   if(l.exp){const q=expRun(l.ns,days,l.dep,l.dep);if(!q)return;l.to=q.to;const k=q.x&1;dk=days[k];id=(q.x-k)/2}
@@ -940,9 +943,9 @@ function tdSearch(seeds,days,few,ex,K=null){
       const k2=K!=null&&rode[u]?k+1:k;if(k2>=L)continue; // 다시 타면 환승 1번 더
       const pu=rode[u]&&prev[u]>=0?prev[u]%S:-1,pd=pu>=N?DE[pu-N]:null,p0=pd||prev[u]>=0?-1:from0.get(u)??-1,pt=pd||(p0>=N?DE[p0-N]:null); // 방금 내린 열차
       for(const di of DE_OUT[b0]){const d=DE[di];if(ex.has(d.e.line))continue;
-        const xx=pt&&pt.e.line===d.e.line&&(pt.e.exp&&d.e.exp||sepAt(n,pt.e.exp,d.e.exp)); // 급행에서 다른 급행으로, 승강장이 떨어진 역에서 완행↔급행
+        const xx=pt&&pt.e.line===d.e.line&&(pt.e.exp&&d.e.exp||sepAt(n,pt.e.exp,d.e.exp)||deLast(pt)===deNext(d)); // 되돌아가기(반대 방향 승강장으로), 급행에서 다른 급행으로, 승강장이 떨어진 역에서 완행↔급행
         const turn=pt&&pt.e.line===d.e.line&&!goesOn(deLast(pt),n,deNext(d)),tr=turn||xx?tu+sameSec(n):tu; // 갈림길·급행끼리 갈아타기: 걷는 시간 뒤 열차부터
-        if(K!=null&&!turn&&pd&&pd.e.line===d.e.line&&!pd.e.exp===!d.e.exp&&!(xx&&(pd.nx<0||DE[pd.nx].b!==d.b)))continue; // 같은 노선·같은 종류 열차로 다시 타는 '빈 환승'은 세지 않음
+        if(K!=null&&!turn&&pd&&pd.e.line===d.e.line&&!pd.e.exp===!d.e.exp&&!(pd.e.exp&&(pd.nx<0||DE[pd.nx].b!==d.b)))continue; // 같은 노선·같은 종류 열차로 다시 타는 '빈 환승'은 세지 않음
         let dep,arr,es=0,x=NaN;
         if(d.e.exp){const q=sigDep(d,days,tr);if(!q)continue;dep=q.dep;arr=q.arr;x=q.x}
         else{let q=nextDep(d.a,d.b,days,tr);if(BAN)while(q&&!q.est&&BAN.has(d.a+'-'+d.b+'@'+q.dep))q=nextDep(d.a,d.b,days,q.dep+1);if(!q)continue;dep=q.dep;arr=q.dep+d.e.s;es=q.est?1:0}
@@ -1012,7 +1015,7 @@ function timedRoute1(a,v,b,t0,days,few,ex,K,bad){
       const prevT=R.prev[s]>=0?R.time[R.prev[s]]:t0;
       cur={line:d.e.line,ns:[nodes[d.a]],stops:[nodes[d.a]],exp:!!d.e.exp,dep:R.board[s],wait:R.board[s]-prevT,est:!!R.est[s],s:0,tfBefore:null,arr:0};
       if(legs.length&&pend){cur.tfBefore={at:pend.at,from:pend.from,to:cur.line,s:pend.walk+cur.wait,walk:pend.walk}}
-      else if(legs.length){const p=legs.at(-1),w=p.line===cur.line&&(p.exp&&cur.exp||sepAt(nodes[d.a],p.exp,cur.exp)||!goesOn(p.ns.at(-2),nodes[d.a],deNext(d)))?Math.min(sameSec(nodes[d.a]),Math.max(0,cur.wait)):0; // 갈림길·급행끼리 갈아타기는 걷는 시간을 나눠 보임
+      else if(legs.length){const p=legs.at(-1),w=p.line===cur.line&&(p.exp&&cur.exp||sepAt(nodes[d.a],p.exp,cur.exp)||p.ns.at(-2)===deNext(d)||!goesOn(p.ns.at(-2),nodes[d.a],deNext(d)))?Math.min(sameSec(nodes[d.a]),Math.max(0,cur.wait)):0; // 갈림길·급행끼리 갈아타기는 걷는 시간을 나눠 보임
         cur.wait-=w;cur.tfBefore={at:nodes[d.a].c,from:p.line,to:cur.line,s:w+cur.wait,walk:w}} // 같은 승강장에서 다른 열차(완행↔급행)는 걷기 0
       pend=null;legs.push(cur);
     }
@@ -1024,7 +1027,7 @@ function timedRoute1(a,v,b,t0,days,few,ex,K,bad){
   legs.forEach((l,i)=>{if(!l.exp&&!l.est&&LRUN.has(l.line)){const q=locRun(l.ns,days,l.dep,l.dep,false);if(q&&q.n>=0&&q.n<l.ns.length-1)for(const d of new Set([d0[i],l.dep]))bad.push(l.ns[0].i+'-'+l.ns[1].i+'@'+d)}});
   const rl=realLegs(legs,days,t0,few?TF_FEW:TF_PEN,K!=null,false);if(!rl){if(K!=null)return null}else if(rl.chg)legs.splice(0,legs.length,...rl.legs);
   if(K==null)oneTrain(legs,days,t0);
-  legs.forEach(l=>legInfo(l,days));
+  legs.forEach(l=>legInfo(l,days));legBack(legs);
   // 출발역 안에서 승강장만 옮긴 걷기는 첫 승차 대기에 포함
   legs.forEach(l=>l.dir=dirLabel(l.ns[0],l.ns[1],l.ns));
   const first=legs[0],last=legs.at(-1);
@@ -1088,7 +1091,7 @@ function retime(r,firstDep,days){
     t=dep+edgeSec(l.ns[0],l.ns[1]);for(let k=2;k<l.ns.length;k++)t=rideOn(l.ns[k-1].i,l.ns[k].i,days,t,edgeSec(l.ns[k-1],l.ns[k]));const ride=t-dep;return{...l,dep,arr:t,s:ride,wait,tfBefore:tf};
   });
   const rl=realLegs(legs,days,firstDep,TF_PEN,false,true);if(rl&&rl.chg){legs.splice(0,legs.length,...rl.legs);t=legs.at(-1).arr}
-  legs.forEach(l=>legInfo(l,days));
+  legs.forEach(l=>legInfo(l,days));legBack(legs);
   return{...r,legs,tf:legs.length-1,depart:firstDep,arrive:t,t0:firstDep,firstWait:0,total:t-firstDep};
 }
 // 출발역에서 떠나는 급행 출발 시각 전부(이 구간 선로 위 정차역으로 가는 것)
@@ -1721,7 +1724,8 @@ function showRoute0(fit){
     const tm=`<span class="tm">${hhmm(l.dep)}</span>`;
     const head=l.tfBefore?`${tm}<span class="st">${esc(l.ns[0].name)}</span> 환승 ${badge(l.tfBefore.from,i>0&&(r.legs[i-1].ex??r.legs[i-1].exp))} → ${badge(l.line,ex)}${l.est?E:''}<br><span class="m">걷기 약 ${mm(l.tfBefore.walk)} · 기다리기 약 ${mm(Math.max(0,l.wait))} · ${esc(l.dir)}</span>`
                          :`${tm}<span class="st">${esc(l.ns[0].name)}</span> 승차 ${badge(l.line,ex)}${l.est?E:''} <span class="m">${esc(l.dir)}</span>`;
-    h+=`<li${l.tfBefore?' class="tf"':''} style="--c:${COLOR[l.line]||'#888'}">${head}<br>`+
+    const bk=l.back,bkT=bk?`<br><span class="m"><b>${bk.pass?`${esc(josa(bk.pass,'을','를'))} 지나 ${esc(bk.at)}에서 되돌아옴`:bk.from?`${l.ex??l.exp?'급행':'열차'}을 타러 ${esc(bk.at)}까지 간 뒤 ${esc(josa(bk.from,'을','를'))} 다시 지남`.replace('열차을','열차를'):`${esc(bk.at)}에서 반대 방향으로`}</b> · 반대편 승강장</span>`:'';
+    h+=`<li${l.tfBefore?' class="tf"':''} style="--c:${COLOR[l.line]||'#888'}">${head}${bkT}<br>`+
        `<span class="m">${l.to?`<b>${esc(l.to)}행</b>${ex?' ':' · '}`:''}${ex?`급행 · ${l.stops.length-1}개 역 정차(${l.ns.length-1}개 역 구간)`:`${l.ns.length-1}개 역${l.xf?` · ${esc(l.xf)}부터 급행`:''}`}${l.up?` · <b>서울역 지상 승강장</b>에서 ${l.up}`:''} · 약 ${mm(l.s)} · ${hhmm(l.arr)} 도착</span>${l.qx?`<br><span class="qx">빠른 환승 <b>${esc(l.qx.txt)}</b> (${esc(l.qx.at)}에서 ${esc(lname(l.qx.to))} 환승)</span>`:''}${i===r.legs.length-1&&l.qe?`<br><span class="qx qe">빠른 하차 ${qeTxt(l.qe)} <small>(${esc(l.qe.at)}에서 내릴 때)</small></span>`:''} <button class="rxb" data-exl="${esc(l.line)}" aria-label="${esc(lname(l.line))} 빼고 다시 찾기">이 노선 빼고 다시 찾기</button>${mid?`<details><summary>지나는 역 보기</summary><span class="m">${mid}</span></details>`:''}</li>`;
   });
   const last=r.legs.at(-1).ns.at(-1);
