@@ -551,7 +551,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>빠른 환승: <a href="https://www.data.go.kr/data/15151816/fileData.do">국토교통부 철도역 빠른 환승 정보</a>(2026.11.13, 공공데이터포털). "빠른 환승 6-4"는 6번째 칸 4번 문에서 내리면 갈아타는 길이 가장 가깝다는 뜻입니다.</p>
         <p>빠른 하차: <a href="https://www.data.go.kr/data/15143840/openapi.do">서울교통공사 빠른하차정보</a>(2024.12.31 기준, 공공데이터포털, 1~8호선 서울교통공사 역). 지도에서는 마지막 열차를 타는 역(출발역 또는 마지막 환승역) 아래에 도착역의 "자 3-4"(에스컬레이터·자동계단), 그 아래 줄 "계 7-4"(계단)와 가장 가까운 칸-문을 보여 줍니다. 두 칸이 똑같으면 "자·계 1-1·10-4" 한 줄로 씁니다. 경로 화면에는 엘리베이터까지 모두 보여 줍니다. 서울교통공사 역이 아닌 곳(코레일 노선·9호선 등)이나 계단·에스컬레이터 정보가 없는 역(예: 4호선 이촌)은, 그 역의 빠른 환승 칸(환승 통로와 가까운 칸)을 "환 3-1"처럼 참고로 보여 줌(출구와 다를 수 있음). 타고 온 방향 자료가 없으면 반대 방향 자료의 칸을 그대로 씀.</p>
         <p>화장실: 국가철도공단 코레일 장애인화장실(2026.6.30 기준), 국가철도공단 인천교통공사 장애인화장실(2025.9.22 기준), <a href="https://www.data.go.kr/data/15120811/fileData.do">서울교통공사 9호선 2·3단계 역사공중화장실정보</a>(2026.1.31 기준, 언주~중앙보훈병원), 이상 공공데이터포털. 서울교통공사 화장실·서울메트로9호선 화장실(2026.5.31 파일), <a href="https://data.kric.go.kr">철도 데이터 포털</a>. 층과 위치는 원본에 적힌 대로이며, 종합운동장역 환승통로만 상세위치에 맞춰 지하 2층으로 고쳤습니다.</p>
-        <p class="ver">버전 2026.12.29-5 · 지도를 노선 끝단 바깥으로 덜 밀리게, 충남 해안선을 새 자료로</p>
+        <p class="ver">버전 2026.12.30-1 · 지도 배경(바다·산 색·격자)이 노선 둘레의 같은 자리에서 끝나게, 경로가 있을 때도 지도가 바깥으로 밀리지 않게</p>
       </div></div>
       <div class="pg" id="pgSet" data-pg="5"><div class="card setc" id="setCard">
         <h2>설정</h2>
@@ -1208,6 +1208,8 @@ let RELIEF_SVG='';
 fetch('relief.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;
   RELIEF_SVG=j.d.map((d,i)=>`<path class="r${Math.min(i,12)}" d="${d}"/>`).join('');
   const g=document.getElementById('gRelief');if(g)g.innerHTML=RELIEF_SVG}).catch(()=>{});
+// 배경(바다·고도 음영·격자)의 네 변 [서, 동, 북, 남] 미터 = 고도 음영 자료의 경계. PC처럼 가로로 긴 화면에서 셋이 같은 자리에서 끝나게
+const BG=[-77629,89985,-93913,121548];
 // 서해: tools/build_sea.py → sea.json. 한강과 같은 색, 맨 아래(고도·격자·노선보다 밑)
 let SEA_SVG='';
 fetch('sea.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;
@@ -1215,7 +1217,8 @@ fetch('sea.json').then(r=>r.ok?r.json():null).then(j=>{if(!j)return;
   const g=document.getElementById('gSea');if(g)g.innerHTML=SEA_SVG}).catch(()=>{});
 function buildMap(){
   let grid='<g stroke="var(--grid)" stroke-width="1" vector-effect="non-scaling-stroke">';
-  for(let v=-100000;v<=100000;v+=5000){grid+=`<path d="M${v} -120000V120000" vector-effect="non-scaling-stroke"/><path d="M-120000 ${v}H120000" vector-effect="non-scaling-stroke"/>`}
+  for(let v=-75000;v<BG[1];v+=5000)grid+=`<path d="M${v} ${BG[2]}V${BG[3]}" vector-effect="non-scaling-stroke"/>`;
+  for(let v=-90000;v<BG[3];v+=5000)grid+=`<path d="M${BG[0]} ${v}H${BG[1]}" vector-effect="non-scaling-stroke"/>`;
   grid+='</g>';
   let s=`<g id="gSea" aria-hidden="true">${SEA_SVG}</g><g id="gRelief" aria-hidden="true">${RELIEF_SVG}</g>`+grid; // 고도 100m마다 겹쳐 칠한 초록(높을수록 진함), 격자는 그 위
   // 한강: OpenStreetMap 한강 수면 다중 폴리곤(섬은 구멍, 여의도 샛강 포함)을 실제 위경도 그대로
@@ -1414,8 +1417,8 @@ function niceScale(w,k){const target=(w<600?110:150)/k,mag=10**Math.floor(Math.l
 function clampView(){
   view.k=Math.min(Math.max(view.k,kMin()),5);
   const m=niceScale(W(),view.k)<1000?NEAR_R:0; // 주변 지도가 나오는 확대 단계에선 끝 역 바깥으로 750m까지 더
-  // 경로가 없을 때, 많이 줄인 화면에서는 노선 끝단 + 여유 5% 바깥으로 밀리지 않게(사용자 요청 2026-12-29). 네 배 확대부터는 끝단 역을 가운데로 둘 수 있음. 경로가 있으면 아래 창에 가리지 않게 전처럼
-  const z=route.res?1:Math.min(1,Math.max(0,Math.log2(view.k/kMin())/2));
+  // 많이 줄인 화면에서는 노선 끝단 + 여유 5% 바깥으로 밀리지 않게(사용자 요청 2026-12-29). 네 배 확대부터는 끝단 역을 가운데로 둘 수 있음. 경로가 있어도 같음(사용자 결정)
+  const z=Math.min(1,Math.max(0,Math.log2(view.k/kMin())/2));
   const lim=(v,a,b,px)=>{const h=px*.45/view.k,mid=(a+b)/2,lo=Math.min(a+h,mid),hi=Math.max(b-h,mid);return Math.min(Math.max(v,lo+(a-m-lo)*z),hi+(b+m-hi)*z)};
   view.x=lim(view.x,BX0,BX1,W());view.y=lim(view.y,BY0,BY1,H());
 }
