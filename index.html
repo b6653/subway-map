@@ -573,8 +573,8 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>빠른 환승: <a href="https://www.data.go.kr/data/15151816/fileData.do">국토교통부 철도역 빠른 환승 정보</a>(2026.11.13, 공공데이터포털). "빠른 환승 6-4"는 6번째 칸 4번 문에서 내리면 갈아타는 길이 가장 가깝다는 뜻입니다.</p>
         <p>빠른 하차: <a href="https://www.data.go.kr/data/15143840/openapi.do">서울교통공사 빠른하차정보</a>(2024.12.31 기준, 공공데이터포털, 1~8호선 서울교통공사 역). 지도에서는 마지막 열차를 타는 역(출발역 또는 마지막 환승역) 아래에 도착역의 "자 3-4"(에스컬레이터·자동계단), 그 아래 줄 "계 7-4"(계단)와 가장 가까운 칸-문을 보여 줍니다. 두 칸이 똑같으면 "자·계 1-1·10-4" 한 줄로 씁니다. 경로 화면에는 엘리베이터까지 모두 보여 줍니다. 서울교통공사 역이 아닌 곳(코레일 노선·9호선 등)이나 계단·에스컬레이터 정보가 없는 역(예: 4호선 이촌)은, 그 역의 빠른 환승 칸(환승 통로와 가까운 칸)을 "환 3-1"처럼 참고로 보여 줌(출구와 다를 수 있음). 타고 온 방향 자료가 없으면 반대 방향 자료의 칸을 그대로 씀.</p>
         <p>화장실: 국가철도공단 코레일 장애인화장실(2026.6.30 기준), 국가철도공단 인천교통공사 장애인화장실(2025.9.22 기준), <a href="https://www.data.go.kr/data/15120811/fileData.do">서울교통공사 9호선 2·3단계 역사공중화장실정보</a>(2026.1.31 기준, 언주~중앙보훈병원), 이상 공공데이터포털. 서울교통공사 화장실·서울메트로9호선 화장실(2026.5.31 파일), <a href="https://data.kric.go.kr">철도 데이터 포털</a>. 이 자료들에 없는 역과 코레일·인천 역의 일반 화장실은 <a href="https://www.data.go.kr/data/15165846/fileData.do">국토교통부 철도역 화장실</a>(2026.9.17 파일, 공공데이터포털). 층과 위치는 원본에 적힌 대로이며, 종합운동장역 환승통로만 상세위치에 맞춰 지하 2층으로 고쳤습니다.</p>
-        <p>승강장 구조: 서울교통공사 역사운영 현황(2026.8.31). 이 자료에 없는 역은 <a href="https://ko.everybodywiki.com/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%EC%9D%98_%EC%8A%B9%EA%B0%95%EC%9E%A5_%EA%B5%AC%EC%A1%B0%EB%B3%84_%EC%97%AD%EC%82%AC_%EB%AA%A9%EB%A1%9D">대한민국의 승강장 구조별 역사 목록</a>(에브리바디위키, 원문 한국어 위키백과, 작성자는 문서의 편집 역사 참고)에서 골라 앱의 역 이름과 분류에 맞게 고쳤으며, 이 부분에는 <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ko">CC BY-SA 3.0</a>이 적용됩니다. 공식 자료가 아니라 실제와 다를 수 있습니다.</p>
-        <p class="ver">버전 2026.12.30-7 · 앱 이름을 지하철 길라잡이로</p>
+        <p>승강장 구조: 1~8호선 서울교통공사 역은 서울교통공사 역사운영 현황(2026.8.31). 9호선과 승강장 번호·방면 설명(신도림·구로 등)은 위키·동호인 자료. 그 밖의 역은 <a href="https://ko.everybodywiki.com/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%EC%9D%98_%EC%8A%B9%EA%B0%95%EC%9E%A5_%EA%B5%AC%EC%A1%B0%EB%B3%84_%EC%97%AD%EC%82%AC_%EB%AA%A9%EB%A1%9D">대한민국의 승강장 구조별 역사 목록</a>(에브리바디위키, 원문 한국어 위키백과, 작성자는 문서의 편집 역사 참고)에서 골라 앱의 역 이름과 분류에 맞게 고쳤으며, 이 목록에서 가져온 부분에는 <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ko">CC BY-SA 3.0</a>이 적용됩니다. 서울교통공사 자료 말고는 공식 자료가 아니라 실제와 다를 수 있습니다.</p>
+        <p class="ver">버전 2026.12.30-8 · 자료 출처는 정보 화면에만 표시</p>
       </div></div>
     </aside>
   </div>
@@ -1614,12 +1614,11 @@ const PF_NOTE=new Map([ // 종류 하나로 말할 수 없는 역: [제목, 설�
   ['2|신도림',['복합식','가운데 섬식이 본선(<b>1번</b> 내선, <b>2번</b> 외선), 양옆 <b>3번</b>은 까치산 방면 등, <b>4번</b>은 일부 출발·종착 열차']]]);
 const PF_ONE=new Set(['역촌','불광','독바위','연신내','구산'].map(n=>'6|'+n)); // 6호선 응암순환: 한 방향으로만 다님
 function pfHtml(c){
-  const no=[],R=[],src=new Set();
+  const no=[],R=[];
   for(const l of c.lines){const k=c.ns.filter(n=>n.line===l).map(n=>l+'|'+n.name.replace(/\(.*?\)/g,'').trim()).find(k=>PF.has(k)||PF_NOTE.has(k));if(!k){no.push(l);continue}
-    const nt=PF_NOTE.get(k),wk=PF_W.has(k)||!PF.has(k);let[t,d]=nt||PF_T[PF.get(k)];if(nt)src.add('w');if(wk&&!nt&&PF.get(k)==='쌍'&&!PF_OK.has(k))d='보통 '+d; /* 위키만 보고는 방향별인지 노선별인지 모름 */ src.add(wk?'w':l==='9'?'9':'o');R.push(`<li><div class="a"><span class="badge" style="background:${COLOR[l]||'#888'}">${esc(lname(l))}</span><b>${t}</b></div><div class="d">${PF_ONE.has(k)?'한 방향으로만 다니는 역':d}${PF_GATE.has(k)?' · <b>개찰구 안에서는 건너갈 수 없음</b>':''}</div></li>`)}
+    const nt=PF_NOTE.get(k),wk=PF_W.has(k)||!PF.has(k);let[t,d]=nt||PF_T[PF.get(k)];if(wk&&!nt&&PF.get(k)==='쌍'&&!PF_OK.has(k))d='보통 '+d; /* 위키만 보고는 방향별인지 노선별인지 모름 */R.push(`<li><div class="a"><span class="badge" style="background:${COLOR[l]||'#888'}">${esc(lname(l))}</span><b>${t}</b></div><div class="d">${PF_ONE.has(k)?'한 방향으로만 다니는 역':d}${PF_GATE.has(k)?' · <b>개찰구 안에서는 건너갈 수 없음</b>':''}</div></li>`)}
   if(!R.length)return'<section class="pf"><h3>승강장</h3><p class="none">이 역은 아직 자료가 없습니다.</p></section>';
-  const s=[['o','서울교통공사 역사운영 현황(2026.8.31 파일)'],['9','9호선은 위키·동호인 자료(공식 아님)'],['w',src.has('o')?'나머지는 위키 자료(공식 아님)':'위키 자료(공식 아님)']].filter(x=>src.has(x[0])).map(x=>x[1]);
-  return`<section class="pf"><h3>승강장</h3><ul>${R.join('')}</ul><p class="none">${no.length?`${no.map(l=>esc(lname(l))).join('·')} 쪽은 아직 자료가 없습니다. `:''}자료: ${s.join(', ')}</p></section>`;
+  return`<section class="pf"><h3>승강장</h3><ul>${R.join('')}</ul>${no.length?`<p class="none">${no.map(l=>esc(lname(l))).join('·')} 쪽은 아직 자료가 없습니다.</p>`:''}</section>`;
 }
 // 승강장 구조 · 위키 자료(tools/build_platform_wiki.py가 만듦, 손으로 고치지 말 것)
 // 이 아래 PF_WK 자료에만 CC BY-SA 3.0 적용: https://creativecommons.org/licenses/by-sa/3.0/
@@ -1643,12 +1642,12 @@ function clearSel(){if(!sel)return;sel=null;selBlink=false;$('gSel').innerHTML='
 // 일반 화장실만 있는 자리에 적을, 같은 노선 쪽 장애인 화장실의 자리
 const wcDis=R=>[...new Set(R.filter(r=>/장애인/.test(WC.src[r[5]][0])||r[6]===1||r[6]===2).map(r=>esc(`${r[0]} 게이트 ${r[1]?'안':'밖'}${r[2]?` ${r[2]}${/\d$/.test(r[2])?'번 출입구':''} 근처`:''}${r[3]?`(${r[3]})`:''}`)))].join(', ');
 function wcHtml(c){
-  const M=new Map(),src=new Set(),bd=l=>`<span class="badge" style="background:${COLOR[l]||'#888'}">${esc(lname(l))}</span>`,no=[];
+  const M=new Map(),bd=l=>`<span class="badge" style="background:${COLOR[l]||'#888'}">${esc(lname(l))}</span>`,no=[];
   for(const l of c.lines){const R=c.ns.filter(n=>n.line===l).map(n=>WC.st[l+'|'+n.name.replace(/\(.*?\)/g,'').trim()]).find(Boolean);if(!R){no.push(l);continue}
-    for(const r of R){const k=r.join('|');src.add(r[5]);if(r[8])src.add(5);if(!M.has(k))M.set(k,{r,L:[],R});M.get(k).L.push(l)}}
+    for(const r of R){const k=r.join('|');if(!M.has(k))M.set(k,{r,L:[],R});M.get(k).L.push(l)}}
   if(!M.size)return'<section class="wc"><h3>화장실</h3><p class="none">이 역은 아직 자료가 없습니다.</p></section>';
   const many=c.lines.length>1,row=({r:[fl,ins,ex,de,sx,s,dis,work,gen],L,R})=>`<li><div class="a"><b>${esc(fl)}</b><span class="${ins?'in':'out'}">게이트 ${ins?'안':'밖'}</span>${ex?`<span>${esc(ex)}${/\d$/.test(ex)?'번 출입구':''} 근처</span>`:''}${many?L.map(bd).join(''):''}</div>${de?`<div class="d">${esc(de)}</div>`:''}<div class="d">${gen&&gen===sx?`${esc(sx)} · 장애인 칸 있음`:gen?`일반 ${esc(gen)} · 장애인 ${esc(sx)}${gen.length<4?'(원본에 적힌 대로)':''}`:/장애인/.test(WC.src[s][0])?`장애인 화장실만 ${esc(sx)}`:dis===4?`${esc(sx)} · 일반 화장실만</div><div class="d">장애인용: ${wcDis(R)}`:esc(sx)+['',' · 장애인 칸 있음',' · 장애인 칸 남녀 공용',' · 장애인 칸 없음'][dis]}${work?' · 자료에 공사 중으로 적힘':''}</div></li>`;
-  return`<section class="wc"><h3>화장실</h3><ul>${[...M.values()].map(row).join('')}</ul><p class="none">${no.length?`${no.map(l=>esc(lname(l))).join('·')} 쪽은 아직 자료가 없습니다. `:''}자료: ${[...src].map(i=>`${WC.src[i][0]}(${WC.src[i][1]})`).join(', ')}</p></section>`;
+  return`<section class="wc"><h3>화장실</h3><ul>${[...M.values()].map(row).join('')}</ul>${no.length?`<p class="none">${no.map(l=>esc(lname(l))).join('·')} 쪽은 아직 자료가 없습니다.</p>`:''}</section>`;
 }
 function select(c,pan=true,blink=false){
   if(isPager()&&curPg!==2)$('infoDot').hidden=false; // 역 정보 탭에 새 소식 표시
