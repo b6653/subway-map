@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>지하철 길잡이</title>
+<link rel="icon" type="image/png" sizes="48x48" href="icon/icon-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icon/apple-180.png">
+<link rel="manifest" href="icon/manifest.json">
+<meta name="apple-mobile-web-app-title" content="지하철 길잡이">
 <meta name="claude:search" content="수도권 지하철 노선도와 경로 찾기 앱. 실제 위도·경도 위에 25개 노선을 그리고, 시각표로 가장 빠른 경로와 환승을 찾으며, 열차 위치를 지도에서 따라갑니다. 설정 화면에서 따라가기 값을 조정합니다. Seoul metro subway map, route planner, live train tracker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -551,7 +556,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>빠른 환승: <a href="https://www.data.go.kr/data/15151816/fileData.do">국토교통부 철도역 빠른 환승 정보</a>(2026.11.13, 공공데이터포털). "빠른 환승 6-4"는 6번째 칸 4번 문에서 내리면 갈아타는 길이 가장 가깝다는 뜻입니다.</p>
         <p>빠른 하차: <a href="https://www.data.go.kr/data/15143840/openapi.do">서울교통공사 빠른하차정보</a>(2024.12.31 기준, 공공데이터포털, 1~8호선 서울교통공사 역). 지도에서는 마지막 열차를 타는 역(출발역 또는 마지막 환승역) 아래에 도착역의 "자 3-4"(에스컬레이터·자동계단), 그 아래 줄 "계 7-4"(계단)와 가장 가까운 칸-문을 보여 줍니다. 두 칸이 똑같으면 "자·계 1-1·10-4" 한 줄로 씁니다. 경로 화면에는 엘리베이터까지 모두 보여 줍니다. 서울교통공사 역이 아닌 곳(코레일 노선·9호선 등)이나 계단·에스컬레이터 정보가 없는 역(예: 4호선 이촌)은, 그 역의 빠른 환승 칸(환승 통로와 가까운 칸)을 "환 3-1"처럼 참고로 보여 줌(출구와 다를 수 있음). 타고 온 방향 자료가 없으면 반대 방향 자료의 칸을 그대로 씀.</p>
         <p>화장실: 국가철도공단 코레일 장애인화장실(2026.6.30 기준), 국가철도공단 인천교통공사 장애인화장실(2025.9.22 기준), <a href="https://www.data.go.kr/data/15120811/fileData.do">서울교통공사 9호선 2·3단계 역사공중화장실정보</a>(2026.1.31 기준, 언주~중앙보훈병원), 이상 공공데이터포털. 서울교통공사 화장실·서울메트로9호선 화장실(2026.5.31 파일), <a href="https://data.kric.go.kr">철도 데이터 포털</a>. 층과 위치는 원본에 적힌 대로이며, 종합운동장역 환승통로만 상세위치에 맞춰 지하 2층으로 고쳤습니다.</p>
-        <p class="ver">버전 2026.12.30-1 · 지도 배경(바다·산 색·격자)이 노선 둘레의 같은 자리에서 끝나게, 경로가 있을 때도 지도가 바깥으로 밀리지 않게</p>
+        <p class="ver">버전 2026.12.30-2 · 앱 아이콘 추가</p>
       </div></div>
       <div class="pg" id="pgSet" data-pg="5"><div class="card setc" id="setCard">
         <h2>설정</h2>
