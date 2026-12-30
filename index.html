@@ -119,7 +119,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
   .stage>.mapbox,.pg{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
   .stage>.mapbox{order:0;height:var(--pgh)!important;min-height:300px}
   .pg{display:flex;flex-direction:column;gap:12px;height:var(--pgh);min-height:300px;overflow-y:auto;overscroll-behavior-y:contain;padding:0 2px 12px;box-sizing:border-box}
-  #pgRoute{order:1}#pgInfo{order:2}#pgMe{order:3}#pgAbout{order:4}#pgSet{order:6}
+  #pgRoute{order:1}#pgInfo{order:2}#pgMe{order:3}#pgSet{order:4}#pgAbout{order:5}
   .pg>.card{order:0}
   .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(0,0,0,.06)}
   .tabbar button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;border:0;background:none;color:var(--mute);font-size:12px;cursor:pointer;border-radius:10px}
@@ -318,7 +318,6 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
 .res button:hover,.nb button:hover{background:var(--bg)}
 .badge{display:inline-block;font-size:12px;font-weight:700;color:#fff;border-radius:999px;padding:1px 8px;white-space:nowrap}
 .info h2{font-size:28px;font-weight:900;margin-bottom:6px}
-.info .co{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
 .nb{margin-top:12px}
 .wc,.pf{margin-top:12px}.wc h3,.pf h3{font-size:14px;margin:0 0 2px}.wc ul,.pf ul{list-style:none;margin:0;padding:0}
 .wc li,.pf li{padding:7px 0;border-top:1px solid var(--line,rgba(128,128,128,.25))}.wc .a,.pf .a{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:15px}
@@ -489,7 +488,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
       </div>
 <div class="card info" id="info" aria-live="polite">
         <h2>역을 눌러 보세요</h2>
-        <p class="hint">지도의 역을 누르거나 검색하면 노선, 좌표, 이웃 역까지의 소요시간이 나옵니다. 끌어서 이동하고, 휠이나 두 손가락으로 확대합니다.</p>
+        <p class="hint">지도의 역을 누르거나 검색하면 노선, 승강장 구조, 화장실, 이웃 역까지의 소요시간이 나옵니다. 끌어서 이동하고, 휠이나 두 손가락으로 확대합니다.</p>
       </div>
       </div>
       <div class="pg" id="pgRoute" data-pg="1"><div class="card route" id="routeCard">
@@ -539,7 +538,25 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <div id="mList"></div>
       </div>
       </div>
-      <div class="pg" id="pgAbout" data-pg="4"><div class="card about" id="aboutCard">
+      <div class="pg" id="pgSet" data-pg="4"><div class="card setc" id="setCard">
+        <h2>설정</h2>
+        <h3>지도 글자 크기</h3>
+        <div class="seg" id="fsPick" role="radiogroup" aria-label="지도 글자 크기"><button data-fs="0" role="radio" type="button">보통</button><button data-fs="1" role="radio" type="button">크게</button><button data-fs="2" role="radio" type="button">아주 크게</button></div>
+        <h3>따라가기4</h3>
+        <p class="hint">바꾸면 바로 적용되고 이 기기에만 저장됩니다. 따라가기 1·2·3은 비교할 수 있게 이 값을 쓰지 않습니다.</p>
+        <div class="srow scol"><div class="stx"><b>자동으로 켜기</b><small>찾은 경로의 출발 시각이 아래 '켜기 시간' 안이면 따라가기4가 저절로 켜집니다. 직접 끄면 같은 경로에서는 2시간 동안 다시 켜지지 않습니다.</small></div>
+        <div class="seg" id="autoPick" role="radiogroup" aria-label="따라가기4 자동으로 켜기"></div></div>
+        <div class="srow scol"><div class="stx"><b>정보창</b><small>따라가기4를 켜면 지도 아래에 뜨는 열차 상태 창입니다. 꺼도 지도의 열차는 그대로 움직이며, 따라가기4는 지도 메뉴에서 끕니다.</small></div>
+        <div class="seg" id="barPick" role="radiogroup" aria-label="따라가기4 정보창"></div></div>
+        <div id="setList"></div>
+        <div class="srow scol"><div class="stx"><b>진입 시간</b><small>자동은 '진입'부터 '도착'까지 걸린 시간을 역마다 재어 씁니다. 직접은 위의 '진입 거리'와 '진입 → 도착' 값을 씁니다.</small></div>
+        <div class="seg" id="entPick" role="radiogroup" aria-label="진입 시간"></div></div>
+        <div class="srow scol"><div class="stx"><b>지연 방식</b><small>실시간 신호가 늦게 오는 정도를 어떻게 볼지. 신호별은 진입·도착·출발을 따로 재어 씁니다.</small></div>
+        <div class="seg" id="lagPick" role="radiogroup" aria-label="지연 방식"></div></div>
+        <div class="srow scol"><div class="stx"><b>노선별 신호 지연</b><small>신호가 생긴 뒤 받기까지 걸린 시간의 중앙값입니다. 괄호는 표본 수(최근 100개까지)이고, 이 기기에만 저장됩니다.</small></div><div id="lagTab"></div></div>
+        <div class="sfoot"><span id="setN" role="status"></span><button class="mbtn" id="setReset" type="button">기본값으로</button></div>
+      </div></div>
+      <div class="pg" id="pgAbout" data-pg="5"><div class="card about" id="aboutCard">
         <h2>지하철 길잡이</h2>
         <p>도식 노선도가 아니라 각 역의 실제 위도·경도 위에 수도권 지하철 25개 노선, 659개 역을 그렸습니다.</p>
         <ul>
@@ -556,21 +573,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>빠른 환승: <a href="https://www.data.go.kr/data/15151816/fileData.do">국토교통부 철도역 빠른 환승 정보</a>(2026.11.13, 공공데이터포털). "빠른 환승 6-4"는 6번째 칸 4번 문에서 내리면 갈아타는 길이 가장 가깝다는 뜻입니다.</p>
         <p>빠른 하차: <a href="https://www.data.go.kr/data/15143840/openapi.do">서울교통공사 빠른하차정보</a>(2024.12.31 기준, 공공데이터포털, 1~8호선 서울교통공사 역). 지도에서는 마지막 열차를 타는 역(출발역 또는 마지막 환승역) 아래에 도착역의 "자 3-4"(에스컬레이터·자동계단), 그 아래 줄 "계 7-4"(계단)와 가장 가까운 칸-문을 보여 줍니다. 두 칸이 똑같으면 "자·계 1-1·10-4" 한 줄로 씁니다. 경로 화면에는 엘리베이터까지 모두 보여 줍니다. 서울교통공사 역이 아닌 곳(코레일 노선·9호선 등)이나 계단·에스컬레이터 정보가 없는 역(예: 4호선 이촌)은, 그 역의 빠른 환승 칸(환승 통로와 가까운 칸)을 "환 3-1"처럼 참고로 보여 줌(출구와 다를 수 있음). 타고 온 방향 자료가 없으면 반대 방향 자료의 칸을 그대로 씀.</p>
         <p>화장실: 국가철도공단 코레일 장애인화장실(2026.6.30 기준), 국가철도공단 인천교통공사 장애인화장실(2025.9.22 기준), <a href="https://www.data.go.kr/data/15120811/fileData.do">서울교통공사 9호선 2·3단계 역사공중화장실정보</a>(2026.1.31 기준, 언주~중앙보훈병원), 이상 공공데이터포털. 서울교통공사 화장실·서울메트로9호선 화장실(2026.5.31 파일), <a href="https://data.kric.go.kr">철도 데이터 포털</a>. 층과 위치는 원본에 적힌 대로이며, 종합운동장역 환승통로만 상세위치에 맞춰 지하 2층으로 고쳤습니다.</p>
-        <p class="ver">버전 2026.12.30-2 · 앱 아이콘 추가</p>
-      </div></div>
-      <div class="pg" id="pgSet" data-pg="5"><div class="card setc" id="setCard">
-        <h2>설정</h2>
-        <h3>지도 글자 크기</h3>
-        <div class="seg" id="fsPick" role="radiogroup" aria-label="지도 글자 크기"><button data-fs="0" role="radio" type="button">보통</button><button data-fs="1" role="radio" type="button">크게</button><button data-fs="2" role="radio" type="button">아주 크게</button></div>
-        <h3>따라가기4</h3>
-        <p class="hint">바꾸면 바로 적용되고 이 기기에만 저장됩니다. 따라가기 1·2·3은 비교할 수 있게 이 값을 쓰지 않습니다.</p>
-        <div id="setList"></div>
-        <div class="srow scol"><div class="stx"><b>진입 시간</b><small>자동은 '진입'부터 '도착'까지 걸린 시간을 역마다 재어 씁니다. 직접은 위의 '진입 거리'와 '진입 → 도착' 값을 씁니다.</small></div>
-        <div class="seg" id="entPick" role="radiogroup" aria-label="진입 시간"></div></div>
-        <div class="srow scol"><div class="stx"><b>지연 방식</b><small>실시간 신호가 늦게 오는 정도를 어떻게 볼지. 신호별은 진입·도착·출발을 따로 재어 씁니다.</small></div>
-        <div class="seg" id="lagPick" role="radiogroup" aria-label="지연 방식"></div></div>
-        <div class="srow scol"><div class="stx"><b>노선별 신호 지연</b><small>신호가 생긴 뒤 받기까지 걸린 시간의 중앙값입니다. 괄호는 표본 수(최근 100개까지)이고, 이 기기에만 저장됩니다.</small></div><div id="lagTab"></div></div>
-        <div class="sfoot"><span id="setN" role="status"></span><button class="mbtn" id="setReset" type="button">기본값으로</button></div>
+        <p class="ver">버전 2026.12.30-3 · 따라가기4 자동으로 켜기, 정보창 켜고 끄기, 역 좌표 표시 삭제</p>
       </div></div>
     </aside>
   </div>
@@ -579,8 +582,8 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
     <button data-go-pg="1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>경로</button>
     <button data-go-pg="2"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>역 정보<i class="dotn" id="infoDot" hidden></i></button>
     <button data-go-pg="3"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="10" r="2.3" fill="currentColor"/></svg>내 위치</button>
-    <button data-go-pg="4"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.3" fill="currentColor"/></svg>정보</button>
-    <button data-go-pg="5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h2m5 0h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="15.5" cy="7" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="17" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>설정</button>
+    <button data-go-pg="4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m5 0h2M4 17h2m5 0h9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="15.5" cy="7" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="17" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>설정</button>
+    <button data-go-pg="5"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.3" fill="currentColor"/></svg>정보</button>
   </nav>
 </section>
 
@@ -1594,7 +1597,6 @@ function select(c,pan=true,blink=false){
     :dot(c.x,c.y,22,'var(--acc)')+dot(c.x,c.y,c.tr?11:9,'#fff');
   if(pan){view.x=c.x;view.y=c.y;view.k=Math.max(view.k,.12)}
   const badges=c.lines.map(l=>`<span class="badge" style="background:${COLOR[l]||'#888'}">${esc(lname(l))}</span>`).join(' ');
-  const co=`${c.ns[0].lat.toFixed(6)}, ${c.ns[0].lon.toFixed(6)}`;
   let nb='';
   c.lines.forEach(l=>{
     const list=c.ns.filter(n=>n.line===l).flatMap(n=>adj[n.i].map(e=>({e,o:nodes[e.a===n.i?e.b:e.a],from:n})));
@@ -1602,7 +1604,7 @@ function select(c,pan=true,blink=false){
     nb+=`<h3><span class="badge" style="background:${COLOR[l]||'#888'}">${esc(lname(l))}</span>이웃 역</h3>`;
     nb+=list.map(({e,o,from})=>{const d=Math.hypot(o.x-from.x,o.y-from.y);return`<button data-go="${o.c.i}"><span>${esc(o.name)}</span><span class="src">${(d/1000).toFixed(1)}km · ${SRC[e.src]}</span><span class="t">${fmt(e.s)}</span></button>`}).join('');
   });
-  $('info').innerHTML=`<h2>${esc(c.name)}</h2><div>${badges}</div><div class="setr"><button class="mbtn" data-set="rFrom">출발</button><button class="mbtn" data-set="rVia">경유</button><button class="mbtn" data-set="rTo">도착</button></div><div class="co">위도·경도 ${co}</div>${pfHtml(c)}${wcHtml(c)}<div class="nb">${nb}</div>`;
+  $('info').innerHTML=`<h2>${esc(c.name)}</h2><div>${badges}</div><div class="setr"><button class="mbtn" data-set="rFrom">출발</button><button class="mbtn" data-set="rVia">경유</button><button class="mbtn" data-set="rTo">도착</button></div>${pfHtml(c)}${wcHtml(c)}<div class="nb">${nb}</div>`;
   schedule();
 }
 $('info').addEventListener('click',e=>{
@@ -2065,7 +2067,7 @@ function setMe(lat,lon,acc,label,mode='fit'){
   $('mList').innerHTML=ranked.map((r,i)=>`<button data-go="${r.c.i}"><span class="rk">${i+1}</span><span><span class="nm">${esc(r.c.name)}</span> ${r.c.lines.map(l=>`<span class="badge" style="background:${COLOR[l]||'#888'}">${esc(lname(l))}</span>`).join(' ')}</span><span class="d">${dist(r.d)}<small>${r.d<3000&&!(acc>1000)?`걸어서 약 ${Math.max(1,Math.round(r.d*1.3/80))}분`:'직선거리'}</small></span></button>`).join('');
   const top=ranked[0];follow.top=top;
   const say=(mode==='follow'||label==='따라가기')?(t=>{$('mMsg').textContent=t}):msg; // 따라가기 중엔 지도 위 안내창 대신 상태줄만
-  say(`${label} 기준 (위도 ${lat.toFixed(5)}, 경도 ${lon.toFixed(5)}${acc?`, 오차 약 ${dist(acc)}`:''})${acc>1000?' · 오차가 커서 순위가 실제와 다를 수 있습니다.':''}${ranked[0].d>5000?' · 가장 가까운 역도 5km 넘게 떨어져 있습니다.':''}`,`가장 가까운 역: <b>${esc(top.c.name)}</b> ${dist(top.d)}${acc>1000?' (위치 오차가 큼)':''}`);
+  say(`${label} 기준${acc?` (오차 약 ${dist(acc)})`:''}${acc>1000?' · 오차가 커서 순위가 실제와 다를 수 있습니다.':''}${ranked[0].d>5000?' · 가장 가까운 역도 5km 넘게 떨어져 있습니다.':''}`,`가장 가까운 역: <b>${esc(top.c.name)}</b> ${dist(top.d)}${acc>1000?' (위치 오차가 큼)':''}`);
   if(fol){if(sel&&selBlink){selBlink=false;schedule()}} // 따라가기 중에는 가까운 역을 고르거나 깜빡이지 않음
   else if(mode!=='follow'||near!==lastNear)select(near,false,true);
   lastNear=near;
@@ -3124,7 +3126,7 @@ $('nLag').addEventListener('click',()=>{if(f4.on){if(cfg.lag==='0')cfgSet('lag',
 //  ⑧ 코레일 노선에서는 그 열차의 시각표를 '얼마나 오래 서는가'에만 씀(f4Wait: 군포에서 급행을 먼저 보내는 완행 등). 위치는 언제나 실시간 신호로 정함
 //  ⑨ 추정만으로 내릴 역에 닿은 것으로는 따라가기를 끝내거나 갈아타지 않고 신호를 기다림(5분까지)
 // 거리 g는 '타는 역 = 0'인 한 줄 좌표(타기 전 −, 탄 뒤 +)라 앞뒤 열차도 같은 좌표로 비교함.
-const f4={on:false,legs:[],cur:0,key:'',t0:0,timer:0,sample:false,err:'',data:new Map(),recv:new Map(),prev:new Map(),ev:new Map(),shown:new Map(),pred:new Map(),drawn:[],log:[],logOpen:false,free:false,v:null,lag:{},nxt:{},cont:{},ed:{},edm:{},unk:new Map(),lagWas:'state',rt:{},rtm:{},dup:{},ft:0,link:new Map()};
+const f4={on:false,legs:[],cur:0,key:'',t0:0,timer:0,sample:false,err:'',data:new Map(),recv:new Map(),prev:new Map(),ev:new Map(),shown:new Map(),pred:new Map(),drawn:[],log:[],logOpen:false,free:false,v:null,lag:{},nxt:{},cont:{},ed:{},edm:{},unk:new Map(),lagWas:'state',rt:{},rtm:{},dup:{},ft:0,link:new Map(),auto:true,no:null};
 const F4_JUMP=300,F4_VMAX=30,F4_LOST=40*60000,F4_MIN=10,F4_KEEP=100,F4_RELAY=60000,F4_OVER=600000,F4_GAP=300000,F4_END=300000;
 try{const o=JSON.parse(localStorage.getItem('f4Lag')||'null');if(o&&o.lag){f4.lag=o.lag;f4.nxt=o.nxt||{};f4.ed=o.ed||{};f4.rt=o.rt||{};for(const L in f4.rt)for(const k in f4.rt[L])if(!k.endsWith('~'))delete f4.rt[L][k];else if(o.v!==6){const n=liveNode(L,k.split('>')[0]);if(n&&liveNb(n).length===1)delete f4.rt[L][k]}if(o.v!==6){delete f4.ed['9'];delete f4.rt['9']}}}catch(e){} // 노선별로 잰 값(이 기기에만). 역 사이는 도착 → 도착에서 잰 것('~')만 남김(12.25-3의 출발 → 도착은 버림). v = 6부터: 급행 통과가 섞인 9호선의 진입 → 도착·역 사이 값을 한 번 버리고 다시 잼
 const f4Med=a=>{const b=[...a].sort((x,y)=>x-y);return b[b.length>>1]};
@@ -3524,7 +3526,7 @@ function f4Show(lg,t,M,now){
 // ── 1초마다: 위치·상태 줄·지도 가운데 ──
 function f4Tick(){
   if(!f4.on)return;
-  if(f4.key!==liveKey()){f4Stop('경로가 바뀌어 따라가기4를 껐습니다. 새 경로로 다시 켜 주세요.');return}
+  if(f4.key!==liveKey()){f4Stop(`경로가 바뀌어 따라가기4를 껐습니다. ${cfg.auto==='on'?'새 경로의 출발이 가까우면 저절로 다시 켜집니다.':'새 경로로 다시 켜 주세요.'}`,true);return}
   f4Decide();if(!f4.on)return;
   const lg=f4.legs[f4.cur],now=Date.now(),m=lg&&lg.ok&&f4Cands(lg,now).find(x=>x.t.no===lg.mine);
   if(m&&m.M.wait)f4.pred.delete(lg.L+'|'+m.t.no); // 도착 신호를 기다린 시간이 섞인 추정은 맞춤 확인에서 뺌
@@ -3573,6 +3575,7 @@ function f4RtText(lg,x){const m=f4.rt[lg.L]||{},n=Object.values(m).filter(a=>a.l
   return`역 사이(도착 → 도착): ${c?`${esc(c.n.name)} → ${esc(x.M.nx.n.name)} ${v!=null?`${Math.round(v+cfg.dwell)}초`:`재는 중(시각표 ${Math.round(f4Run(lg,c)+cfg.dwell)}초)`} · `:''}잰 구간 ${n}`}
 const f4UnkLine=L=>{const a=[...f4.unk].filter(x=>x[0].startsWith(L+'|'));return a.length?`<br>모르는 이름(후보에서 뺌): ${a.map(([k,c])=>`${esc(k.slice(L.length+1))} ${c}`).join(', ')}`:''};
 function f4Bar(){
+  if(cfg.bar==='off'){$('lBar').hidden=true;box.style.removeProperty('--lbh');return} // 설정에서 정보창을 끔: 지도의 열차와 '열차로' 단추는 그대로
   const now=Date.now(),rows=[];
   for(const lg of f4.legs){if(!lg.show)continue;const badge=`<span class="badge" style="background:${COLOR[lg.L]||'#888'}">${esc(lname(lg.L))}</span> `;
     if(!lg.ok){rows.push(badge+`실시간 정보가 없는 노선 · ${esc(lg.alight.name)} ${hms(lg.arr).slice(0,5)} 도착 예정(경로)`);continue}
@@ -3587,29 +3590,49 @@ function f4Bar(){
 }
 
 // ── 켜기·끄기 ──
-function f4Start(){
-  const r=route.res;
-  if(!r||!r.timed||!r.legs||!r.legs.length){msg('따라가기4는 경로가 있을 때만 켜집니다. 먼저 경로를 찾아 주세요.');return}
+// 켤 수 없는 까닭(켤 수 있으면 빈 글)
+function f4Why(r){
+  if(!r||!r.timed||!r.legs||!r.legs.length)return'따라가기4는 경로가 있을 때만 켜집니다. 먼저 경로를 찾아 주세요.';
   const dd=r.depart-nowSvc();
-  if(Math.abs(dd)>cfg.win*60){msg(`따라가기4는 경로 출발 시각이 지금 ±${cfg.win}분 안일 때만 켜집니다. 이 경로는 ${hhmm(r.depart)} 출발(${dd>0?`${Math.round(dd/60)}분 뒤`:`${Math.round(-dd/60)}분 전`})입니다. '지금 출발'로 다시 찾거나 설정에서 '켜기 시간'을 늘려 주세요.`);return}
-  if(!r.legs.some(l=>LIVE_API[l.line])){msg(`경로의 노선(${r.legs.map(l=>lname(l.line)).join('·')})에는 실시간 열차 정보가 없습니다.`);return}
+  if(Math.abs(dd)>cfg.win*60)return`따라가기4는 경로 출발 시각이 지금 ±${cfg.win}분 안일 때만 켜집니다. 이 경로는 ${hhmm(r.depart)} 출발(${dd>0?`${Math.round(dd/60)}분 뒤`:`${Math.round(-dd/60)}분 전`})입니다. '지금 출발'로 다시 찾거나 설정에서 '켜기 시간'을 늘려 주세요.`;
+  if(!r.legs.some(l=>LIVE_API[l.line]))return`경로의 노선(${r.legs.map(l=>lname(l.line)).join('·')})에는 실시간 열차 정보가 없습니다.`;
+  return'';
+}
+// 자동으로 켜기(12.30-3, 설정 auto 기본 켜기): 켤 수 있는 경로가 3초 동안 그대로면 켬(이전·다음 열차를 넘겨 보는 동안에는 켜지 않음)
+// 지도는 옮기지 않음(free) — '열차로'를 눌러야 열차를 따라감. 사용자가 껐거나 도착했으면 같은 출발·경유·도착은 2시간 동안 다시 켜지 않음(새로 고쳐도)
+const F4NO='f4no',f4Trip=()=>['rFrom','rVia','rTo'].map(k=>route.pt[k]?route.pt[k].name:'').join('|');
+function f4No(on){try{if(on)localStorage.setItem(F4NO,JSON.stringify([f4Trip(),Date.now()]));else localStorage.removeItem(F4NO)}catch(e){}f4.no=on?[f4Trip(),Date.now()]:null}
+try{f4.no=JSON.parse(localStorage.getItem(F4NO)||'null')}catch(e){}
+let f4Same='',f4SameN=0;
+function f4Auto(){
+  if(!f4.auto||cfg.auto==='off'||f4.on||document.hidden)return;
+  const k=liveKey();if(!k||k!==f4Same){f4Same=k;f4SameN=0;return}
+  if(live.on||follow.on){f4No(true);return} // 다른 따라가기를 쓰는 중: 그것을 끈 뒤에도 저절로 켜지 않음
+  if(++f4SameN<3||tsel.ov||f4Why(route.res))return; // 시각표 종류를 손으로 고른 경로는 오늘 열차가 아닐 수 있음
+  if(f4.no&&f4.no[0]===f4Trip()&&Math.abs(Date.now()-f4.no[1])<LIVE_MAX_MIN*60000)return;
+  f4Start(true);
+}
+function f4Start(auto){
+  const r=route.res,why=f4Why(r);if(why){msg(why);return}
   const off=[follow.on&&!live.on&&'따라가기',live.on&&`따라가기${live.mode}`].filter(Boolean);
   if(live.on)liveStop();if(follow.on)stopFollow(); // 단독으로 실행
   live.hops.clear();live.day=(r.days&&r.days[0])||'DAY';
   for(const k of['data','recv','ev','shown','pred','unk'])f4[k].clear();f4.link.clear();f4.dup={};
-  Object.assign(f4,{on:true,key:liveKey(),t0:Date.now(),err:'',sample:!liveReal(),log:[],free:false,v:null,html:''});
-  f4Setup(r);f4Clock();f4.tick=setInterval(()=>{if(!document.hidden)f4Tick()},1000);
+  Object.assign(f4,{on:true,key:liveKey(),t0:Date.now(),err:'',sample:!liveReal(),log:[],free:auto===true,v:null,html:''});
+  f4No(false);f4Setup(r);f4Clock();f4.tick=setInterval(()=>{if(!document.hidden)f4Tick()},1000);
   $('tog').classList.add('live');f4N();f4Bar();f4Fetch();
-  msg(`따라가기4: 실시간 열차 위치만으로 따라갑니다.${off.length?` ${off.join('·')}는 껐습니다.`:''} 다른 열차를 탔으면 지도에서 그 열차를 눌러 바꾸세요.${f4.sample?' 여기서는 시각표로 만든 샘플 데이터입니다.':''}`);
+  if(auto===true)msg(`따라가기4가 저절로 켜졌습니다. '열차로'를 누르면 지도가 열차를 따라갑니다.${f4.sample?' 여기서는 시각표로 만든 샘플 데이터입니다.':''}`);
+  else msg(`따라가기4: 실시간 열차 위치만으로 따라갑니다.${off.length?` ${off.join('·')}는 껐습니다.`:''} 다른 열차를 탔으면 지도에서 그 열차를 눌러 바꾸세요.${f4.sample?' 여기서는 시각표로 만든 샘플 데이터입니다.':''}`);
 }
 function f4Clock(){clearInterval(f4.timer);f4.timer=setInterval(f4Poll,cfg.every*1000)}
 const f4Poll=()=>{if(Math.abs(Date.now()-f4.ft)>=5000)f4Fetch()}; // 화면이 다시 켜질 때와 호출 주기가 겹쳐도 한 번만
-function f4Stop(why){
-  if(!f4.on)return;f4.on=false;clearInterval(f4.timer);clearInterval(f4.tick);f4.drawn=[];f4.legs=[];f4MenuClose();
+function f4Stop(why,changed){
+  if(!f4.on)return;f4.on=false;if(!changed)f4No(true);clearInterval(f4.timer);clearInterval(f4.tick);f4.drawn=[];f4.legs=[];f4MenuClose();
   $('f4Back').hidden=true;$('lBar').hidden=true;box.style.removeProperty('--lbh');$('tog').classList.toggle('live',follow.on);f4N();schedule();if(why)msg(why);
 }
 function f4Toggle(){if(f4.on)f4Stop('따라가기4를 껐습니다.');else f4Start()}
-function f4CfgChanged(k){f4N();if(!f4.on)return;if(k==='every')f4Clock();f4Tick()}
+setInterval(f4Auto,1000);
+function f4CfgChanged(k){f4N();if(k==='auto')f4No(false);if(!f4.on)return;if(k==='every')f4Clock();f4Tick()}
 // 지도 왼쪽 위 N 버튼: 따라가기4를 켠 동안은 설정의 '지연 방식'을 0초 ↔ 신호별로
 function f4N(){const b=$('nLag'),on=f4.on?cfg.lag==='0':live.noLag;b.setAttribute('aria-pressed',String(on));b.textContent=on?'지연0':'N ↑'}
 $('f4Back').addEventListener('click',()=>{f4.free=false;f4.v=null;f4Tick()});
@@ -3645,12 +3668,12 @@ const SET4=[
   ['dec','감속','역에 닿기 전 느려지는 정도. 줄이면 일찍부터 느려집니다.',.97,.37,1.57,.05,'m/s²'],
   ['every','호출 주기','실시간 정보를 새로 받는 간격. 짧을수록 하루 1,000건 한도를 빨리 씁니다.',30,20,60,5,'초'],
   ['win','켜기 시간','경로 출발 시각이 지금부터 앞뒤로 이 시간 안일 때만 켜집니다.',10,5,60,5,'분']];
-const LAGM=[['state','신호별'],['all','전체'],['0','0초']],ENTM=[['auto','자동'],['man','직접']]; // 지연 방식, 진입 시간
-const cfgDef=()=>Object.assign(Object.fromEntries(SET4.map(s=>[s[0],s[3]])),{lag:'state',ent:'auto'});
+const LAGM=[['state','신호별'],['all','전체'],['0','0초']],ENTM=[['auto','자동'],['man','직접']],ONOFF=[['on','켜기'],['off','끄기']]; // 지연 방식, 진입 시간, 켜고 끄는 항목(자동 켜기 auto, 정보창 bar)
+const cfgDef=()=>Object.assign(Object.fromEntries(SET4.map(s=>[s[0],s[3]])),{lag:'state',ent:'auto',auto:'on',bar:'on'});
 const cfg=cfgDef();
 try{const o=JSON.parse(localStorage.getItem('set4')||'{}');
   for(const s of SET4)if(Number.isFinite(o[s[0]]))cfg[s[0]]=Math.min(s[5],Math.max(s[4],o[s[0]]));
-  if(LAGM.some(m=>m[0]===o.lag))cfg.lag=o.lag;if(ENTM.some(m=>m[0]===o.ent))cfg.ent=o.ent}catch(e){}
+  if(LAGM.some(m=>m[0]===o.lag))cfg.lag=o.lag;if(ENTM.some(m=>m[0]===o.ent))cfg.ent=o.ent;for(const k of['auto','bar'])if(o[k]==='off')cfg[k]='off'}catch(e){}
 const cfgChanged=()=>{const d=cfgDef();return Object.keys(d).filter(k=>cfg[k]!==d[k]).length};
 function cfgSet(k,v){
   const s=SET4.find(x=>x[0]===k);cfg[k]=s?Math.min(s[5],Math.max(s[4],Math.round(v*100)/100)):v;
@@ -3664,6 +3687,7 @@ function cfgPaint(){
     r.querySelector('[data-d="-1"]').disabled=v<=s[4];r.querySelector('[data-d="1"]').disabled=v>=s[5]}
   document.querySelectorAll('#lagPick [data-lag]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.lag===cfg.lag)));
   document.querySelectorAll('#entPick [data-ent]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.ent===cfg.ent)));
+  for(const k of['auto','bar'])document.querySelectorAll(`#${k}Pick [data-v]`).forEach(b=>b.setAttribute('aria-checked',String(b.dataset.v===cfg[k])));
   const n=cfgChanged();$('setN').textContent=n?`기본값과 다른 항목 ${n}개`:'모두 기본값입니다';$('setReset').disabled=!n;
 }
 $('setList').innerHTML=SET4.map(s=>`<div class="srow" data-k="${s[0]}"><div class="stx"><b>${s[1]}</b><small>${s[2]}</small><small class="sdef"></small></div><div class="sct"><button type="button" data-d="-1" aria-label="${s[1]} 줄이기">−</button><output aria-live="polite"></output><button type="button" data-d="1" aria-label="${s[1]} 늘리기">+</button></div></div>`).join('');
@@ -3672,6 +3696,8 @@ $('setList').addEventListener('click',e=>{const b=e.target.closest('[data-d]');i
 $('lagPick').addEventListener('click',e=>{const b=e.target.closest('[data-lag]');if(b)cfgSet('lag',b.dataset.lag)});
 $('entPick').innerHTML=ENTM.map(m=>`<button type="button" role="radio" data-ent="${m[0]}">${m[1]}</button>`).join('');
 $('entPick').addEventListener('click',e=>{const b=e.target.closest('[data-ent]');if(b)cfgSet('ent',b.dataset.ent)});
+for(const k of['auto','bar']){$(k+'Pick').innerHTML=ONOFF.map(m=>`<button type="button" role="radio" data-v="${m[0]}">${m[1]}</button>`).join('');
+  $(k+'Pick').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)cfgSet(k,b.dataset.v)})}
 $('setReset').addEventListener('click',()=>{const d=cfgDef();for(const k in d)if(cfg[k]!==d[k])cfgSet(k,d[k])});
 $('fsPick').addEventListener('click',e=>{const f=e.target.closest('[data-fs]');if(f)setFS(+f.dataset.fs)}); // 지도 글자 크기(둥근 메뉴에서 옮김)
 // 노선별 신호 지연(잰 값): 진입·도착·출발·전역 출발 중앙값과 표본 수. 표본 10개가 안 되면 흐리게
