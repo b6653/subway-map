@@ -68,7 +68,7 @@ button,input{font:inherit}
 /* PC: 오른쪽 칸 순서 = 검색, 경로, 내 위치, 역 정보 */
 .pg{display:contents}
 .ver{margin-top:14px;font-size:12px;color:var(--mute)}
-.card.search{order:1}#routeCard{order:2}#meCard{order:3}#info{order:4}#setCard{order:5}#aboutCard{order:6}
+.card.search{order:1}#routeCard{order:2}#meCard,#fndCard{order:3}#info{order:4}#setCard{order:5}#aboutCard{order:6}
 .about h2{font-size:18px;margin:0 0 6px}.about h3{font-size:15px;margin:14px 0 4px}.about p,.about li{font-size:13px;line-height:1.6;color:var(--mute)}.about ul{margin:6px 0;padding-left:18px}.about b{color:var(--ink)}.about a{color:var(--acc)}
 .tabbar{display:none}
 /* 지도 위 경로 시간 + 이전/다음 열차: 왼쪽 방위 표시와 오른쪽 메뉴 사이에만 놓음 (오른쪽 여백은 메뉴 폭에 맞춰 계산) */
@@ -405,9 +405,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
 .mebtns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .mbtn{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-size:15px}
 .mbtn.pri,.mbtn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
-.mbtn:focus-visible,#mCo:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.mform{display:flex;gap:6px;margin-bottom:8px}
-#mCo{flex:1;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px;font-size:16px}
+.mbtn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #mList button{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:52px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);text-align:left;padding:8px 4px;cursor:pointer}
 #mList button:first-child{border-top:0}
 #mList .rk{font-weight:900;color:var(--acc);font-size:18px}
@@ -419,6 +417,18 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
 /* 경로 화면 빠른 환승 */
 .rsteps .qx{display:inline-block;margin-top:3px;font-size:13px;color:#2563eb}.rsteps .qx b{font-size:14px}
 .rtimes .rlater{display:block;color:var(--acc);font-weight:700;font-size:13px}
+/* 역 주변에서 찾기 (09_find.js) */
+.fnd h2{font-size:18px;margin-bottom:10px}.fnd input{width:100%;box-sizing:border-box;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px;font-size:16px}
+.fnd input:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.fndc{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.fndc button{min-height:36px;padding:0 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font-size:14px;cursor:pointer}
+.fndl button{display:block;width:100%;min-height:48px;padding:8px 4px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.fndl .a{display:flex;gap:8px;align-items:baseline;justify-content:space-between}.fndl .a b{font-size:15px;overflow-wrap:anywhere}.fndl .d{flex:none;font-size:14px;font-variant-numeric:tabular-nums}.fndl .b{display:block;font-size:13px;color:var(--mute)}
+.fndl button[aria-pressed=true] b{color:#d6246e}#fndMore{width:100%;margin-top:8px}
+.fndTag{position:absolute;left:12px;bottom:96px;z-index:5;display:flex;align-items:center;gap:4px;max-width:calc(100% - 90px);background:var(--panel);color:var(--ink);border:1.5px solid #d6246e;border-radius:12px;padding:4px 2px 4px 10px;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.fndTag[hidden]{display:none}.fndTag b{display:block;font-size:14px;overflow-wrap:anywhere}.fndTag button{flex:none;width:40px;height:40px;border:0;background:transparent;color:var(--mute);font-size:20px;cursor:pointer}
+#fndZip{width:100%;margin:2px 0 8px}
+#fndSort{margin:6px 0 8px}
+.fndc:empty{display:none}#fndSt button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
 </style>
 <section class="band" style="padding-top:4px">
   <div class="wrap stage">
@@ -442,6 +452,7 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
       <button class="cbtn mswap" id="mSwap" hidden aria-label="출발역과 도착역 바꾸기" title="출발·도착 바꾸기">⇅</button>
       <div class="scale" id="scale" role="img" aria-label="축척"><div class="sb"><i></i><i></i><i></i><i></i></div><div class="sl"><span style="left:0">0</span><span id="sMid" style="left:50%"></span><span id="sEnd" style="left:100%"></span></div></div>
       <div class="nearTag" id="nearTag" role="status" hidden></div>
+      <div class="fndTag" id="fndTag" hidden><span></span><button type="button" aria-label="찾은 곳 표시 지우기">×</button></div>
       <div class="lpring" id="lpRing" hidden aria-hidden="true"></div>
       <div class="radial" id="radial" hidden role="menu" aria-label="지도 메뉴">
         <button class="rdi" data-act="me" role="menuitem" aria-label="내 위치"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>내 위치</span></button>
@@ -530,12 +541,19 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
           <button class="mbtn pri" id="mGps">기기 위치로 찾기</button>
           <button class="mbtn" id="mTap" aria-pressed="false">지도에서 찍기</button>
         </div>
-        <form id="mForm" class="mform">
-          <input id="mCo" inputmode="decimal" placeholder="위도, 경도 (예: 37.8546, 126.7875)" aria-label="위도와 경도">
-          <button class="mbtn">적용</button>
-        </form>
         <p class="hint" id="mMsg">위치를 정하면 가장 가까운 역 3곳을 거리순으로 보여 줍니다.</p>
         <div id="mList"></div>
+      </div>
+      <div class="card fnd" id="fndCard">
+        <h2 id="fndT">주변에서 찾기</h2>
+        <p class="hint" id="fndNo">위에서 내 위치를 찾거나 지도에서 역을 누르면, 그 역에서 750m 안의 가게와 장소를 찾을 수 있습니다.</p>
+        <div id="fndBody" hidden>
+          <div class="fndc" id="fndSt"></div>
+          <form id="fndForm"><input id="fndQ" type="search" placeholder="상호, 업종, 장소, 주소, 우편번호" autocomplete="off" aria-label="역 주변에서 찾기"></form>
+          <div class="fndc" id="fndCats"><button type="button">카페</button><button type="button">편의점</button><button type="button">약국</button><button type="button">식당</button><button type="button">병원</button></div>
+          <p class="hint">역에서 750m 안에서 찾습니다. 주소는 "학동로 426", "삼성동 16-1"처럼 적습니다.</p>
+          <div id="fndOut" aria-live="polite"></div>
+        </div>
       </div>
       </div>
       <div class="pg" id="pgSet" data-pg="4"><div class="card setc" id="setCard">
@@ -573,8 +591,9 @@ s.pass{text-decoration:none;opacity:.55}s.pass::after{content:'(통과)';font-si
         <p>빠른 환승: <a href="https://www.data.go.kr/data/15151816/fileData.do">국토교통부 철도역 빠른 환승 정보</a>(2026.11.13, 공공데이터포털). "빠른 환승 6-4"는 6번째 칸 4번 문에서 내리면 갈아타는 길이 가장 가깝다는 뜻입니다.</p>
         <p>빠른 하차: <a href="https://www.data.go.kr/data/15143840/openapi.do">서울교통공사 빠른하차정보</a>(2024.12.31 기준, 공공데이터포털, 1~8호선 서울교통공사 역). 지도에서는 마지막 열차를 타는 역(출발역 또는 마지막 환승역) 아래에 도착역의 "자 3-4"(에스컬레이터·자동계단), 그 아래 줄 "계 7-4"(계단)와 가장 가까운 칸-문을 보여 줍니다. 두 칸이 똑같으면 "자·계 1-1·10-4" 한 줄로 씁니다. 경로 화면에는 엘리베이터까지 모두 보여 줍니다. 서울교통공사 역이 아닌 곳(코레일 노선·9호선 등)이나 계단·에스컬레이터 정보가 없는 역(예: 4호선 이촌)은, 그 역의 빠른 환승 칸(환승 통로와 가까운 칸)을 "환 3-1"처럼 참고로 보여 줌(출구와 다를 수 있음). 타고 온 방향 자료가 없으면 반대 방향 자료의 칸을 그대로 씀.</p>
         <p>화장실: 국가철도공단 코레일 장애인화장실(2026.6.30 기준), 국가철도공단 인천교통공사 장애인화장실(2025.9.22 기준), <a href="https://www.data.go.kr/data/15120811/fileData.do">서울교통공사 9호선 2·3단계 역사공중화장실정보</a>(2026.1.31 기준, 언주~중앙보훈병원), 이상 공공데이터포털. 서울교통공사 화장실·서울메트로9호선 화장실(2026.5.31 파일), <a href="https://data.kric.go.kr">철도 데이터 포털</a>. 이 자료들에 없는 역과 코레일·인천 역의 일반 화장실은 <a href="https://www.data.go.kr/data/15165846/fileData.do">국토교통부 철도역 화장실</a>(2026.9.17 파일, 공공데이터포털). 층과 위치는 원본에 적힌 대로이며, 종합운동장역 환승통로만 상세위치에 맞춰 지하 2층으로 고쳤습니다.</p>
+        <p>역 주변 상가: <a href="https://www.data.go.kr/data/15083033/fileData.do">소상공인시장진흥공단 상가(상권)정보</a>(2026.9, 공공데이터포털). 역에서 750m 안의 가게만 쓰고, 사무실 성격의 업종은 뺐습니다. 문을 닫았거나 새로 연 가게는 다를 수 있습니다. 그 밖의 장소 이름은 OpenStreetMap입니다. 주소와 우편번호도 이 상가 자료의 것이라, 가게가 없는 건물은 나오지 않을 수 있습니다.</p>
         <p>승강장 구조: 1~8호선 서울교통공사 역은 서울교통공사 역사운영 현황(2026.8.31). 9호선과 승강장 번호·방면 설명(신도림·구로 등)은 위키·동호인 자료. 그 밖의 역은 <a href="https://ko.everybodywiki.com/%EB%8C%80%ED%95%9C%EB%AF%BC%EA%B5%AD%EC%9D%98_%EC%8A%B9%EA%B0%95%EC%9E%A5_%EA%B5%AC%EC%A1%B0%EB%B3%84_%EC%97%AD%EC%82%AC_%EB%AA%A9%EB%A1%9D">대한민국의 승강장 구조별 역사 목록</a>(에브리바디위키, 원문 한국어 위키백과, 작성자는 문서의 편집 역사 참고)에서 골라 앱의 역 이름과 분류에 맞게 고쳤으며, 이 목록에서 가져온 부분에는 <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ko">CC BY-SA 3.0</a>이 적용됩니다. 서울교통공사 자료 말고는 공식 자료가 아니라 실제와 다를 수 있습니다.</p>
-        <p class="ver">버전 2026.12.30-8 · 자료 출처는 정보 화면에만 표시</p>
+        <p class="ver">버전 2026.12.31-5 · 주변에서 찾기 660개 역 모두(천안·아산·춘천 쪽 추가)</p>
       </div></div>
     </aside>
   </div>
@@ -1282,7 +1301,7 @@ function buildMap(){
     const pts=c.ns.map(n=>`${n.x.toFixed(1)} ${n.y.toFixed(1)}`).join('L');
     return`<g data-c="${c.i}"><path d="M${pts}" stroke="${TRC}" stroke-width="3" stroke-dasharray="3 4" fill="none" vector-effect="non-scaling-stroke"/>${c.ns.map(n=>mk(n.x,n.y)).join('')}</g>`;
   }).join('')+'</g>';
-  s+='<g id="gRoute"></g><g id="gLive"></g><g id="gMe"></g><g id="gSel"></g><g id="gPick"></g>';
+  s+='<g id="gRoute"></g><g id="gLive"></g><g id="gMe"></g><g id="gSel"></g><g id="gFnd"></g><g id="gPick"></g>';
   gMap.innerHTML=s;
 }
 buildMap();
@@ -1370,7 +1389,7 @@ function nearUpdate(want){
   }).catch(()=>{if(near.c!==c)return;near.loading=null;tag.innerHTML=`<b>${esc(c.name)}</b> 주변 지도를 불러오지 못했습니다`});
 }
 // 지도 위 버튼·범례·시간 막대 자리 (그 밑에는 글자를 두지 않음)
-function uiBoxes(){const out=[],mb=box.getBoundingClientRect();box.querySelectorAll('.ctrls,.nearTag,.scale,.legend2,.mswap,.stmenu,.north,.fbar,.toast,.rbar,.lbar').forEach(el=>{if(el.hidden||!el.offsetParent)return;
+function uiBoxes(){const out=[],mb=box.getBoundingClientRect();box.querySelectorAll('.ctrls,.fndTag,.nearTag,.scale,.legend2,.mswap,.stmenu,.north,.fbar,.toast,.rbar,.lbar').forEach(el=>{if(el.hidden||!el.offsetParent)return;
   if(el.classList.contains('rbar')){el.querySelectorAll('button').forEach(b=>{const r=b.getBoundingClientRect();if(r.width)out.push([r.left-mb.left-4,r.top-mb.top-4,r.right-mb.left+4,r.bottom-mb.top+4])});return}
   const r=el.getBoundingClientRect();if(r.width)out.push([r.left-mb.left-4,r.top-mb.top-4,r.right-mb.left+4,r.bottom-mb.top+4])});return out}
 // 지도 글자 크기: 0 보통 · 1 크게(+2px) · 2 아주 크게(+4px). 이 기기에 저장
@@ -1498,6 +1517,7 @@ function render(){
   $('sMid').textContent=nice*k<90?'':num(nice/2);$('sEnd').textContent=num(nice)+(km?' km':' m');
   bar.setAttribute('aria-label',`축척: 막대 길이 ${num(nice)}${km?'km':'m'}`);
   nearUpdate(nice<1000);
+  L+=fndLabel(w,h,k,LB);
   if(near.c&&near.d)L+=nearLabels(w,h,k,nice,LB);
   gLbl.innerHTML=L;
   liveRender(k); // 따라가기2 열차 (11_live.js)
@@ -1530,7 +1550,7 @@ function fitTo(items,pad=50){
 // ── 이동·확대 (마우스, 터치, 휠, 키보드) ──
 const ptrs=new Map();let drag=null,moved=false,pinch=null,lpT=0;
 box.addEventListener('pointerdown',e=>{
-  if(e.target.closest('button,select,input,a,label,.ctrls,.fbar,.rbar,.stmenu,.lbar'))return; // 지도 위 버튼·입력은 지도 끌기·역 고르기로 처리하지 않음
+  if(e.target.closest('button,select,input,a,label,.ctrls,.fbar,.rbar,.stmenu,.lbar,.fndTag'))return; // 지도 위 버튼·입력은 지도 끌기·역 고르기로 처리하지 않음
   box.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;
   if(ptrs.size===1){drag={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y};
     // 역을 길게(0.6초) 누르면 출발·도착·경유 메뉴
@@ -1651,7 +1671,7 @@ function wcHtml(c){
 }
 function select(c,pan=true,blink=false){
   if(isPager()&&curPg!==2)$('infoDot').hidden=false; // 역 정보 탭에 새 소식 표시
-  sel=c;selBlink=blink;
+  sel=c;selBlink=blink;fndAt(c); // 주변에서 찾기도 이 역으로
   $('gSel').innerHTML=blink
     ?`<g class="halo">${dot(c.x,c.y,14,'#E8336D')}</g><g class="blink">${dot(c.x,c.y,24,'#E8336D')}${dot(c.x,c.y,c.tr?11:10,'#fff')}</g>`
     :dot(c.x,c.y,22,'var(--acc)')+dot(c.x,c.y,c.tr?11:9,'#fff');
@@ -2112,7 +2132,7 @@ function hav(la1,lo1,la2,lo2){const r=Math.PI/180,a=Math.sin((la2-la1)*r/2)**2+M
 const dist=m=>m<1000?`${Math.round(m/10)*10}m`:`${(m/1000).toFixed(m<10000?1:0)}km`;
 let lastNear=null;
 function setMe(lat,lon,acc,label,mode='fit'){
-  if(!isFinite(lat)||!isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){msg('좌표를 읽을 수 없습니다. "37.8546, 126.7875"처럼 입력해 주세요.');return}
+  if(!isFinite(lat)||!isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180){msg('위치 값을 읽을 수 없습니다. 다시 찾아 주세요.');return}
   const ranked=clusters.map(c=>({c,d:Math.min(...c.ns.map(n=>hav(lat,lon,n.lat,n.lon)))})).sort((a,b)=>a.d-b.d).slice(0,3);
   let[x,y]=P([0,0,lat,lon]);const near=ranked[0].c;
   const fol=follow.on; // 따라가기 중: 가까운 역 점선·역 이름 깜빡임 없이 내 위치만 깜빡임
@@ -2125,7 +2145,7 @@ function setMe(lat,lon,acc,label,mode='fit'){
   me={x,y,name:'내 위치',t:Date.now(),near,d:ranked[0].d,acc};
   hereToRoute(near,ranked[0].d,acc);
   $('mList').innerHTML=ranked.map((r,i)=>`<button data-go="${r.c.i}"><span class="rk">${i+1}</span><span><span class="nm">${esc(r.c.name)}</span> ${r.c.lines.map(l=>`<span class="badge" style="background:${COLOR[l]||'#888'}">${esc(lname(l))}</span>`).join(' ')}</span><span class="d">${dist(r.d)}<small>${r.d<3000&&!(acc>1000)?`걸어서 약 ${Math.max(1,Math.round(r.d*1.3/80))}분`:'직선거리'}</small></span></button>`).join('');
-  const top=ranked[0];follow.top=top;
+  const top=ranked[0];follow.top=top;fnd.near=ranked.map(r=>r.c);if(!fol||!fnd.at)fndAt(near);fndHead();if(!fol)fndPaint(); // 찾을 역과 거리 기준
   const say=(mode==='follow'||label==='따라가기')?(t=>{$('mMsg').textContent=t}):msg; // 따라가기 중엔 지도 위 안내창 대신 상태줄만
   say(`${label} 기준${acc?` (오차 약 ${dist(acc)})`:''}${acc>1000?' · 오차가 커서 순위가 실제와 다를 수 있습니다.':''}${ranked[0].d>5000?' · 가장 가까운 역도 5km 넘게 떨어져 있습니다.':''}`,`가장 가까운 역: <b>${esc(top.c.name)}</b> ${dist(top.d)}${acc>1000?' (위치 오차가 큼)':''}`);
   if(fol){if(sel&&selBlink){selBlink=false;schedule()}} // 따라가기 중에는 가까운 역을 고르거나 깜빡이지 않음
@@ -2153,7 +2173,7 @@ function geoErr(err){
   return '기기가 지금 위치를 확인하지 못했습니다. 위치 서비스가 켜져 있는지 확인하고 다시 눌러 주세요.';
 }
 function findMe(){
-  if(!navigator.geolocation){msg('이 브라우저는 위치 기능을 지원하지 않습니다. 아래 다른 방법을 쓰세요.');return}
+  if(!navigator.geolocation){msg('이 브라우저는 위치 기능을 지원하지 않습니다. "지도에서 찍기"를 이용하세요.');return}
   msg('기기 위치를 요청하는 중…');
   try{
     navigator.geolocation.getCurrentPosition(
@@ -2165,7 +2185,7 @@ function findMe(){
         }else msg(geoErr(err));
       },
       {enableHighAccuracy:true,timeout:15000,maximumAge:30000});
-  }catch(err){msg('이 화면에서는 기기 위치를 쓸 수 없습니다. 다른 방법을 이용하세요.')}
+  }catch(err){msg('이 화면에서는 기기 위치를 쓸 수 없습니다. "지도에서 찍기"를 이용하세요.')}
 }
 $('mGps').addEventListener('click',findMe);
 $('vMe').addEventListener('click',findMe);
@@ -2196,6 +2216,132 @@ function updRide(lat,lon,acc){
 }
 function clearRide(){ride.track=[];ride.miss=0;if(ride.lines.size){ride.lines=new Set();applyLines()}}
 
+
+// ── 역 주변에서 찾기 (2026-12-31): 상가 자료(shop/, tools/build_shop.py) + OSM 이름(near/)을 함께 검색. 역 = 마지막으로 고른 역(내 위치를 찾으면 가장 가까운 역) ──
+const FIND_N=30;
+const fnd={at:null,near:[],c:null,L:null,ex:[],err:'',load:null,pick:null,all:false};
+// 표기가 여럿인 상호는 한 모양으로: 찾는 말과 상호 양쪽에 같이 씀
+const FIND_AL=[[/지에스gs25|지에스25|지에스이십오/g,'gs25'],[/씨유/g,'cu'],[/세븐일레븐|7eleven|7일레븐/g,'세븐일레븐'],[/이마트이십사|emart24/g,'이마트24'],[/파리바게트|파리바게뜨/g,'파리바게뜨'],[/베스킨라빈스|배스킨라빈스/g,'배스킨라빈스'],[/starbucks/g,'스타벅스']];
+const fNorm=s=>{let t=String(s).toLowerCase().replace(/[^0-9a-z가-힣ㄱ-ㅎ]/g,'');for(const[a,b]of FIND_AL)t=t.replace(a,b);return t};
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',fCho=s=>[...s].map(ch=>{const k=ch.charCodeAt(0)-44032;return k>=0&&k<11172?CHO[k/588|0]:ch}).join('');
+// 업종으로 찾는 말 → 업종 이름(소·중·대분류를 이은 글)에서 찾을 것
+const FIND_CAT={커피:/카페/,커피숍:/카페/,식당:/^(?!.*(주점|카페)).*음식$/,음식점:/^(?!.*(주점|카페)).*음식$/,밥집:/한식|기타간이/,빵집:/빵도넛/,술집:/주점/,병원:/의원|병원/,의원:/의원|병원/,마트:/슈퍼마켓/,헬스장:/헬스/,미용실:/미용실/,학원:/학원|교육$/,세탁소:/세탁/,숙소:/숙박$/,호텔:/호텔|숙박$/};
+let fndSort='name';try{if(localStorage.getItem('fndSort')==='dist')fndSort='dist'}catch(e){} // 가나다순(처음) · 거리순, 이 기기에 저장
+const fCmp=new Intl.Collator('ko',{numeric:true}).compare;
+let fndCats=null,fndHas=null,fndK=1; // shop/index.json: 업종 이름(모든 역이 함께 씀), 상가 자료가 있는 역, 한 파일에 묶은 역 수
+const fndJson=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()});
+function fndLoad(c){
+  if(fnd.c===c&&(fnd.L||fnd.load))return fnd.load||Promise.resolve();
+  Object.assign(fnd,{c,L:null,A:[],ex:[],err:''});
+  const shop=(fndCats?Promise.resolve():fndJson('shop/index.json').then(d=>{fndCats=d.c;fndK=d.k;fndHas=new Set(d.s)})).then(()=>fndHas.has(c.i)?fndJson(`shop/p${c.i/fndK|0}.json`).then(d=>d[c.i]):null).catch(()=>null),osm=nearLoad(c).catch(()=>null);
+  return fnd.load=Promise.all([shop,osm]).then(([S,O])=>{
+    if(fnd.c!==c)return; // 받는 사이에 다른 역으로 바뀜
+    fnd.load=null;if(!S&&!O){fnd.err='자료를 받지 못했습니다. 인터넷 연결을 확인하고 다시 해 보세요.';fnd.c=null;return}
+    if(!S)fnd.err=fndHas&&!fndHas.has(c.i)?'이 역은 상가 자료가 없어 지도에 있는 이름만 찾습니다.':'상가 자료를 받지 못해 지도에 있는 이름만 찾습니다.';
+    const L=[],seen=new Map(),add=(x,y,n,cat,kind,near,ad)=>{if(Math.hypot(x,y)>NEAR_R)return;const m=fNorm(n);if(!m)return;
+      const P=seen.get(m)||[];if(P.some(q=>Math.hypot(q.x-x-c.x,q.y-y-c.y)<near))return; // 가까이 있는 같은 이름은 하나로
+      const o={x:x+c.x,y:y+c.y,n,m,h:fCho(m),cat,k:fNorm(kind),ad};if(ad)ad.n1++;P.push(o);seen.set(m,P);L.push(o)};
+    if(S)for(const l of S.t.split('\n')){const[h,...N]=l.split('|'),v=h.split(','),x=+v[0],y=+v[1],n=S.r[v[2]]+' '+v[3],jib=S.j[v[4]]+' '+v[5];
+      const a={x:x+c.x,y:y+c.y,n,jib,zip:S.z[v[6]],rk:fKey(n),jk:fKey(jib),n1:0};fnd.A.push(a);
+      for(const s of N){const k=fndCats[parseInt(s.slice(0,2),36)];add(x,y,s.slice(2),k[0],k.join(''),15,a)}}
+    if(O){for(const[x,y,n,r]of O.t||[])if(n!==c.name&&n!==c.name+'역')add(x,y,n,r===0?'지명':'','',80);
+      fnd.ex=(O.e||[]).filter(e=>e[2]).map(([x,y,r])=>({x:x+c.x,y:y+c.y,r}))}
+    fnd.L=L;
+  });
+}
+// ── 주소·우편번호 ── 앞의 시·구와 '번지'는 떼고 띄어쓰기 없이 견줌(붙임표는 남김: 16-1)
+const fKey=s=>String(s).replace(/[^0-9a-zA-Z가-힣-]/g,'');
+function fAdr(s){
+  const T=String(s).trim().split(/[\s,]+/);
+  while(T.length>1&&/^[가-힣]/.test(T[1])&&/^(서울|경기|인천|충남|강원)$|(도|시|군|구|읍|면)$/.test(T[0]))T.shift();
+  let t=fKey(T.join('')).replace(/번지$/,''),u=t.replace(/^(서울(특별시|시)?|경기도?|인천(광역시|시)?|충남|충청남도|강원(특별자치도|도)?)(?=[가-힣]{2})/,''); // 띄어쓰기 없이 적은 주소
+  if(u!==t)u=u.replace(/^[가-힣]{2,3}시(?=[가-힣]{2})/,'');
+  return u.replace(/^(강남|강동|강북|강서|관악|광진|구로|금천|노원|도봉|동대문|동작|마포|서대문|서초|성동|성북|송파|양천|영등포|용산|은평|종로|중|중랑|일산동|일산서|덕양|분당|수정|중원|장안|권선|팔달|영통|만안|동안|상록|단원|기흥|수지|처인|원미|소사|오정|부평|계양|미추홀|남동|연수|서북|동남|서|동)구(?=[가-힣]{2})/,'');
+}
+// 돌려주는 것: {R:[주소…], zip, note} 또는 null(주소로 볼 수 없는 말)
+function fndAddr(q,o){
+  const byD=L=>L.map(p=>({p,d:Math.hypot(p.x-o.x,p.y-o.y)})).sort((a,b)=>a.d-b.d),z=q.replace(/\s/g,'');
+  if(/^\d{5}$/.test(z)){const L=byD(fnd.A.filter(p=>p.zip===z));return{R:L,zip:L.length?z:'',note:L.length?'':`우편번호 ${z}는 이 역 750m 안의 자료에 없습니다.`}}
+  const a=fAdr(q.replace(/\d+층.*$/,'')),m=/^(.*[가-힣])(\d+)(?:-(\d+))?$/.exec(a);
+  if(/^\d+-\d+$/.test(a))return{R:byD(fnd.A.filter(p=>p.jk.replace(/^.*[가-힣]/,'')===a))};
+  if(!m){const L=/(로|길|동)$/.test(a)?byD(fnd.A.filter(p=>p.rk.replace(/\d+(-\d+)?$/,'')===a||p.jk.replace(/\d+(-\d+)?$/,'')===a)):[];return L.length?{R:L,wide:true}:null}
+  const ex=fnd.A.filter(p=>p.rk===a||p.jk===a);if(ex.length)return{R:byD(ex)};
+  const S=fnd.A.filter(p=>p.rk.startsWith(a+'-')||p.jk.startsWith(a+'-'));if(S.length)return{R:byD(S)}; // 부번을 빼고 적음
+  const num=k=>+/(\d+)(?:-\d+)?$/.exec(k)[1],same=fnd.A.filter(p=>/(로|길)$/.test(m[1])&&p.rk.replace(/\d+(-\d+)?$/,'')===m[1]);
+  if(same.length){const g=p=>Math.abs(num(p.rk)-+m[2])+(num(p.rk)%2===+m[2]%2?0:.5);return{R:same.sort((x,y)=>g(x)-g(y)).slice(0,3).map(p=>({p,d:Math.hypot(p.x-o.x,p.y-o.y)})),note:`${esc(q.trim())}은(는) 자료에 없어, 같은 길의 가까운 번호를 보여 줍니다.`}}
+  return/(로|길|동|가)$/.test(m[1])&&!fnd.L.some(p=>p.m.includes(fNorm(q)))?{R:[],note:'이 역 750m 안의 자료에 없는 주소입니다.'}:null;
+}
+const fSub=p=>p.jib?`${esc(p.jib)} · 우편번호 ${esc(p.zip)}`:esc(p.cat);
+// 거리 기준: 내 위치가 이 역에서 2km 안이면 내 위치, 아니면 역 가운데
+const fndFrom=()=>me&&Math.hypot(me.x-fnd.c.x,me.y-fnd.c.y)<2000?{x:me.x,y:me.y,t:'내 위치'}:{x:fnd.c.x,y:fnd.c.y,t:'역'};
+function fndSearch(q){
+  const m=fNorm(q);if(!m||!fnd.L)return[];
+  const cho=/^[ㄱ-ㅎ]+$/.test(m),re=FIND_CAT[m],num=/^\d/.test(m),o=fndFrom(),R=[];
+  for(const p of fnd.L){
+    if(!num&&/^\d+동$/.test(p.m))continue; // 아파트 동 번호는 숫자로 찾을 때만
+    let t=9;
+    if(cho){if(m.length>1&&p.h.includes(m))t=0}
+    else if(re?re.test(p.k):m.length>1&&p.k.includes(m))t=0;
+    else if(p.m.includes(m))t=0;
+    if(t<9)R.push({p,d:Math.hypot(p.x-o.x,p.y-o.y)});
+  }
+  return R.sort(fndSort==='name'?(a,b)=>fCmp(a.p.n,b.p.n)||a.d-b.d:(a,b)=>a.d-b.d);
+}
+function fndExit(p){let b=null,bd=Infinity;for(const e of fnd.ex){const d=Math.hypot(e.x-p.x,e.y-p.y);if(d<bd){bd=d;b=e}}return b?`${esc(b.r)}번 출구에서 ${dist(bd)}`:''}
+let fndR=[];
+function fndPaint(){
+  const q=$('fndQ').value,out=$('fndOut');
+  if(!fnd.at||!fNorm(q)){fndR=[];out.innerHTML='';return}
+  if(!fnd.L){out.innerHTML=`<p class="hint">${fnd.err||'자료를 받는 중…'}</p>`;return}
+  const o=fndFrom(),ad=fndAddr(q,o),shops=ad&&!ad.wide?[]:fndSearch(q);
+  fndR=[...shops,...(ad?ad.R:[])];const S=fnd.all?fndR:fndR.slice(0,FIND_N);
+  out.innerHTML=(fnd.err?`<p class="hint">${fnd.err}</p>`:'')+(ad&&ad.note?`<p class="hint">${ad.note}</p>`:'')+(fndR.length?`<p class="hint">${ad?(ad.zip?`우편번호 ${ad.zip} · `:'')+(shops.length?`이름 ${shops.length}곳, 주소 `:'주소 ')+ad.R.length:fndR.length}곳 · 거리는 ${o.t}에서 직선으로</p>`+(shops.length>1?`<div class="seg" id="fndSort" role="radiogroup" aria-label="상호 순서">${[['name','가나다순'],['dist','거리순']].map(([k,t])=>`<button type="button" role="radio" data-s="${k}" aria-checked="${fndSort===k}">${t}</button>`).join('')}</div>`:''):ad&&ad.note?'':`<p class="hint">${/^[가-힣]$/.test(fNorm(q))||/^[ㄱ-ㅎ]$/.test(fNorm(q))?'두 글자 이상 적어 보세요.':'찾은 곳이 없습니다. 이름을 짧게 줄이거나 업종(약국, 카페)으로 찾아 보세요.'}</p>`)+
+    (ad&&ad.zip?`<button type="button" class="mbtn" id="fndZip">우편번호 ${ad.zip} 구역을 지도에서 보기</button>`:'')+
+    `<div class="fndl">${S.map(({p,d},i)=>`<button type="button" data-f="${i}" aria-pressed="${fnd.pick===p}"><span class="a"><b>${esc(p.n)}</b><span class="d">${dist(d)}</span></span><span class="b">${[fSub(p),p.jib&&p.n1?`가게 ${p.n1}곳`:'',fndExit(p)].filter(Boolean).join(' · ')}</span></button>`).join('')}</div>`+
+    (S.length<fndR.length?`<button type="button" class="mbtn" id="fndMore">나머지 ${fndR.length-S.length}곳 더 보기</button>`:'');
+}
+// 고른 곳을 지도에: 표시 + 이름표. 이름표 옆 ×로 지움
+function fndShow(p){
+  fnd.pick=p;if(p&&p.zone){fndZone(p);return}
+  $('gFnd').innerHTML=p?dot(p.x,p.y,24,'#fff')+dot(p.x,p.y,18,'#d6246e')+dot(p.x,p.y,6,'#fff'):'';
+  const t=$('fndTag');t.hidden=!p;
+  if(p){t.querySelector('span').innerHTML=`<b>${esc(p.n)}</b>${[fSub(p),fndExit(p)].filter(Boolean).join(' · ')}${p.ad?`<br>${esc(p.ad.n)} · 우편번호 ${esc(p.ad.zip)}`:''}`;
+    mapUserMoved();if(f4.on)f4.free=true;view.x=p.x;view.y=p.y;view.k=Math.max(view.k,1.1)}
+  schedule();
+}
+// 우편번호 구역: 그 번호를 쓰는 건물을 모두 점으로
+function fndZone(z){
+  $('gFnd').innerHTML=z.zone.map(p=>dot(p.x,p.y,13,'#fff')+dot(p.x,p.y,9,'#d6246e')).join('');
+  $('fndTag').hidden=false;$('fndTag').querySelector('span').innerHTML=`<b>우편번호 ${esc(z.zip)}</b>자료에 있는 건물 ${z.zone.length}곳`;
+const X=z.zone.map(p=>p.x),Y=z.zone.map(p=>p.y),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y);
+  mapUserMoved();if(f4.on)f4.free=true;view.x=(x0+x1)/2;view.y=(y0+y1)/2;view.k=Math.min((W()-100)/Math.max(x1-x0,1),(H()-260)/Math.max(y1-y0,1),1.1);schedule();
+}
+function fndLabel(w,h,k,LB){
+  const p=fnd.pick;if(!p||p.zone)return'';const sx=w/2+(p.x-view.x)*k,sy=h/2+(p.y-view.y)*k;if(sx<-80||sx>w+80||sy<-20||sy>h+30)return'';
+  const n=p.n.length>16?p.n.slice(0,15)+'…':p.n,f=14+FO(),hw=twd(n,f)/2+3;LB.push([sx-hw,sy-14-f,sx+hw,sy+13]);
+  return`<text class="lbl s" style="fill:#d6246e;font-size:${f}px" x="${sx.toFixed(1)}" y="${(sy-16).toFixed(1)}" text-anchor="middle">${esc(n)}</text>`;
+}
+const fndGo=()=>{fnd.all=false;if(!fnd.at||!fNorm($('fndQ').value)){fndPaint();return}const p=fndLoad(fnd.at);fndPaint();p.then(fndPaint)};
+// 찾을 역: 역을 고를 때마다(지도, 역 검색, 내 위치) 그 역으로. 단추 = 내 위치에서 가까운 세 역
+const fndName=c=>c.name.replace(/(\(.*\))?$/,'역$1');
+function fndHead(){
+  const c=fnd.at;$('fndT').textContent=c?`${fndName(c)} 주변에서 찾기`:'주변에서 찾기';$('fndBody').hidden=!c;$('fndNo').hidden=!!c;
+  const S=fnd.near.length?[...new Set([...fnd.near,...(c?[c]:[])])]:[];
+  $('fndSt').innerHTML=S.map(s=>`<button type="button" data-st="${s.i}" aria-pressed="${s===c}">${esc(s.name)}</button>`).join('');
+}
+function fndAt(c){if(!c)return;const same=fnd.at===c;fnd.at=c;fndHead();if(!same)fndGo()}
+$('fndSt').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(b)fndAt(clusters[+b.dataset.st])});
+$('fndQ').addEventListener('input',fndGo);
+$('fndForm').addEventListener('submit',e=>{e.preventDefault();$('fndQ').blur()});
+$('fndCats').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('fndQ').value=b.textContent;fndGo()}});
+$('fndOut').addEventListener('click',e=>{
+  const so=e.target.closest('[data-s]');if(so){fndSort=so.dataset.s;fnd.all=false;try{localStorage.setItem('fndSort',fndSort)}catch(x){}fndPaint();return}
+  if(e.target.closest('#fndMore')){fnd.all=true;fndPaint();return}
+  const toMap=()=>{if(!goPage(0))box.scrollIntoView({behavior:'smooth',block:'nearest'})};
+  if(e.target.closest('#fndZip')){const Z=fndR.map(r=>r.p);fndShow({zone:Z,zip:Z[0].zip});toMap();return}
+  const b=e.target.closest('[data-f]');if(!b)return;const r=fndR[+b.dataset.f];if(!r)return;fndShow(r.p);$('fndOut').querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));toMap();
+});
+$('fndTag').querySelector('button').addEventListener('click',()=>{fndShow(null);fndPaint()});
 // ── 따라가기 모드 ──
 const follow={on:false,watch:null,timer:null,lowTimer:null,tick:null,last:0,first:true,top:null,err:null,fails:0,low:false,lowAt:0,acc:null,count:0,nextAt:0,
   fix:null,moveAt:0,goodAt:0,est:null,estAt:0,usingEst:false};
@@ -2512,13 +2658,6 @@ fInt.addEventListener('change',()=>{try{localStorage.setItem('followInterval',fI
 // 다른 탭으로 갔다 오면 바로 한 번 갱신
 document.addEventListener('visibilitychange',()=>{if(follow.on&&!document.hidden)runFollow()});
 $('mTap').addEventListener('click',()=>{setTap(!tapMode);if(tapMode)goPage(0)});
-$('mForm').addEventListener('submit',e=>{
-  e.preventDefault();
-  const m=$('mCo').value.match(/-?\d+(?:\.\d+)?/g);
-  if(!m||m.length<2){msg('위도와 경도 두 숫자를 입력해 주세요.');return}
-  let a=+m[0],b=+m[1];if(a>90){[a,b]=[b,a]} // 경도, 위도 순서로 넣어도 처리
-  setMe(a,b,null,'입력한 좌표');
-});
 
 // 예전 버튼 줄은 숨기고(기능은 그대로 둠), 오른쪽 위 ☰ 버튼은 지도 가운데에 둥근 메뉴를 엶
 $('ctrls').dataset.open='false';box.classList.add('cclosed');
